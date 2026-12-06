@@ -22,7 +22,8 @@
     var max = scroller.scrollHeight - scroller.clientHeight;
     var p = max > 0 ? Math.min(1, scroller.scrollTop / max) : 0;
     if (bar) bar.style.transform = 'scaleX(' + p.toFixed(4) + ')';
-    story.classList.toggle('scrolled', scroller.scrollTop > 24);
+    // the "Scroll" hint stays until the reader moves past where the story took them by itself (story.js intro)
+    story.classList.toggle('scrolled', scroller.scrollTop > (Number(scroller.dataset.hintUntil) || 0) + 24);
   }
   scroller.addEventListener('scroll', function () {
     if (!ticking) { ticking = true; requestAnimationFrame(progress); }

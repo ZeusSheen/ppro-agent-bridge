@@ -148,6 +148,20 @@ footer.site .more { display: flex; flex-wrap: wrap; justify-content: center; gap
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+/* Phones (from Emil Kowalski's mobile-native list). Each line has its reason:
+   - no grey flash over a tapped link or button (every control has its own :active state);
+   - type keeps its size when the phone is turned sideways;
+   - links and buttons never wait for a double-tap, so a tap is not delayed;
+   - a long press on a control does not select its label (page text stays selectable). */
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+a, button, summary { touch-action: manipulation; }
+button, .btn, summary { -webkit-user-select: none; user-select: none; }
+@media (pointer: coarse) {
+  a:not(.btn):active { opacity: 0.6; }                                   /* the press feedback the flash used to give */
+  footer.site .more a { display: inline-block; padding: 10px 6px; }      /* 44 px tall to tap */
+  footer.site .more { gap: 0 10px; }
+}
 /* The changelog and docs pages (build_page.py inlines it after base.css): one reading column, hairlines between
    entries, nothing that moves. Everything is in the HTML; the docs script only adds the search box and the
    copy-link buttons. */
@@ -302,7 +316,7 @@ footer.site .more { display: flex; flex-wrap: wrap; justify-content: center; gap
         <li><p>愿意的话，把 <code>%USERPROFILE%\.ppro-agent-bridge</code> 文件夹也删掉。里面是配对令牌和请求日志（见<a href="#what-we-keep">我们在你电脑上放了什么</a>）。</p></li>
       </ol>
       <div class="notes">
-        <p>会留下来的，因为别的程序可能也要用：Python 和安装时装的 Python 组件、UXP Developer Tool、开发者模式（UXP Developer Tool 和 Premiere 里各一处），以及你自己装的 FFmpeg。没有别的程序用的话，按 Windows 平常的方法卸载即可。</p>
+        <p>会留下来的，因为别的程序可能也要用：Python 和安装时装的 Python 组件、UXP Developer Tool、开发人员模式（UXP Developer Tool 和 Premiere 里各一处），以及你自己装的 FFmpeg。没有别的程序用的话，按 Windows 平常的方法卸载即可。</p>
         <p>AI 助手做出来的东西也会留下：它工作文件夹里的转录稿、导出的画面和剪辑计划；项目里的还原点序列（名字带“[restore 日期 时间]”）；以及从 0.7 起，在 FLAC、Opus、Vorbis 音乐旁边生成的 WAV。</p>
       </div>
       <h3 id="ccx">如果面板是用 .ccx 安装包装的</h3>
@@ -325,10 +339,10 @@ footer.site .more { display: flex; flex-wrap: wrap; justify-content: center; gap
         <li><p><b>AI 助手报 <code>AUTH_FAILED</code>？</b>说明桥拒绝了它的配对令牌。提示是这样开头的：</p><samp>This broker (0.6.0) needs the pairing token and got no pairing token. …</samp><p>这说明 AI 助手用的桥和桥窗口里运行的不是同一份或同一个版本（0.5 以前的命令行根本不发令牌），或者是用另一个 Windows 用户运行的，或者它设置了桥那边没有的 <code>PPRO_BRIDGE_TOKEN</code>。让它用面板第一句话里写的那个桥文件夹，也就是桥窗口运行的那个文件夹。令牌本身千万不要粘贴、复制或发给别人。</p></li>
         <li><p><b>面板过期了？</b>AI 助手检查桥时，会看到 <code>"compatible": false</code>，以及类似这样的提示：</p><samp>Panel is ppro-agent-bridge 0.5.1, CLI is 0.6.0: reload the Agent Bridge panel in UXP Developer Tool.</samp><samp>The panel is stale — its code differs from this checkout's plugin folder: Reload it in UXP Developer Tool.</samp><p>关掉桥的窗口再启动一次：它会自动把当前版本的面板加载进 Premiere。也可以在 UXP Developer Tool 里（要开着）点 Agent Bridge 面板的 <b>Reload</b>。如果面板显示卡住了（stuck），先保存项目，再重新加载。</p></li>
         <li><p><b>面板因为已经有另一个面板连着而被拒绝？</b>状态栏会显示：</p><samp>Refused: A live Agent Bridge panel is already connected — retrying in 30 s</samp><p>桥一次只能给一个面板用。另一个 Premiere 窗口（比如 Premiere Pro Beta）或者面板的第二个副本占着它。退出另一个 Premiere，或者在 UXP Developer Tool 里卸载那个面板：只关掉面板不够，关掉的面板仍然连着。之后这个面板会在 30 秒内接上，点<b>「重新连接」</b>可以马上接上。</p></li>
-        <li><p><b>还是连不上？</b>双击桥文件夹里的 <code>setup_bridge.bat</code>：安装窗口会把 Python、Premiere、UXP Developer Tool 和开发者模式重新检查一遍。然后<a href="https://github.com/ZeusSheen/ppro-agent-bridge/issues">到 GitHub 上告诉我</a>。从 0.7 起，AI 助手可以生成一份问题报告贴在那里，里面绝不会有你的令牌。</p></li>
+        <li><p><b>还是连不上？</b>双击桥文件夹里的 <code>setup_bridge.bat</code>：安装窗口会把 Python、Premiere、UXP Developer Tool 和开发人员模式重新检查一遍。然后<a href="https://github.com/ZeusSheen/ppro-agent-bridge/issues">到 GitHub 上告诉我</a>。从 0.7 起，AI 助手可以生成一份问题报告贴在那里，里面绝不会有你的令牌。</p></li>
       </ol>
       <div class="notes">
-        <p>如果 AI 助手报 <code>NO_BROKER</code>（“Cannot reach broker at … Is broker.py running?”），说明桥窗口没在运行：从第 1 步开始。如果报 <code>NO_PANEL</code>（“No Premiere panel connected. Is Premiere open with the Agent Bridge panel loaded?”），说明桥在运行，但面板不在：在 Premiere 里用<b>窗口 → UXP 增效工具 → Agent Bridge</b> 打开它。菜单里没有的话，运行安装窗口：多半是没装 UXP Developer Tool，或者没开开发者模式。</p>
+        <p>如果 AI 助手报 <code>NO_BROKER</code>（“Cannot reach broker at … Is broker.py running?”），说明桥窗口没在运行：从第 1 步开始。如果报 <code>NO_PANEL</code>（“No Premiere panel connected. Is Premiere open with the Agent Bridge panel loaded?”），说明桥在运行，但面板不在：在 Premiere 里用<b>窗口 → UXP 增效工具 → Agent Bridge</b> 打开它。菜单里没有的话，运行安装窗口：多半是没装 UXP Developer Tool，或者没开开发人员模式。</p>
         <p>关掉面板不会停掉桥，也不会断开连接：在 Premiere 27.1 上，面板关着也在运行，重新打开还是原来的样子。</p>
       </div>
     </article>
@@ -340,7 +354,7 @@ footer.site .more { display: flex; flex-wrap: wrap; justify-content: center; gap
         <li><p><b>配对令牌：</b><code>%USERPROFILE%\.ppro-agent-bridge\token</code>。桥第一次启动时生成的一串随机密钥。AI 助手的命令行每次请求都会带上它，这样别的程序控制不了桥。它会一直留着，直到你删掉；删掉后，桥下次启动会再生成一个。千万不要给别人。</p></li>
         <li><p><b>请求日志：</b><code>%USERPROFILE%\.ppro-agent-bridge\audit\audit-YYYY-MM-DD.jsonl</code>，每天一个文件。每个请求一行：要做什么（文件路径这类长内容会截短）、作用在哪个序列、结果如何、用了多久。<b>保留 30 天：</b>桥启动时会删掉更早的文件。AI 助手靠它了解之前发生了什么。想关掉的话，设置环境变量 <code>PPRO_AUDIT_DIR=off</code>。</p></li>
         <li><p><b>快捷方式：</b>桌面上和开始菜单里的 <b>Premiere Agent Bridge</b>；如果打开了<b>「开机自动启动」</b>，“启动”文件夹里也有一个。它们会一直留着，直到你删掉；安装窗口里也可以再关掉开机自动启动。</p></li>
-        <li><p><b>Premiere 里的面板：</b>每次 Premiere 启动，桥都会通过 UXP Developer Tool 把它加载进去，和在那里点 Load 一样。UXP Developer Tool 和开发者模式会一直装着、开着。如果面板是用 .ccx 装的，Creative Cloud 会一直保留它，直到你移除（见<a href="#uninstall">怎么卸载</a>）。</p></li>
+        <li><p><b>Premiere 里的面板：</b>每次 Premiere 启动，桥都会通过 UXP Developer Tool 把它加载进去，和在那里点 Load 一样。UXP Developer Tool 和开发人员模式会一直装着、开着。如果面板是用 .ccx 装的，Creative Cloud 会一直保留它，直到你移除（见<a href="#uninstall">怎么卸载</a>）。</p></li>
         <li><p><b>音乐的 WAV 副本（从 0.7 起）：</b>Premiere 读不了 FLAC、Opus、Vorbis。导入这类文件时，会在它旁边写一个 48 kHz 24 位的 WAV（<code>song.wav</code>；如果那里已经有一个不同的 <code>song.wav</code>，就叫 <code>song (48k).wav</code>），然后导入这个 WAV。旁边已经有同样长度的 WAV 时直接复用。它会留着，因为你的项目在用它。</p></li>
         <li><p><b>渲染留下的临时文件：</b>Premiere 渲染 H.264 视频时，会先在目标文件旁边写临时文件（文件名后面加一串长代码，扩展名是 <code>.m4v</code> 和 <code>.aac</code>），最后才写出 <code>.mp4</code>。这些是 Premiere 自己的文件，桥不会删它们。如果渲染中途停了，可以手动删掉。</p></li>
         <li><p><b>更新检查的设置（从 0.7 起）：</b><code>%USERPROFILE%\.ppro-agent-bridge\settings.json</code>。桥每天向 GitHub 查一次最新版本号，好让面板在有新版本时告诉你。它不发送任何账号、机器或用户标识。这项检查默认打开，可以关掉；你选择跳过的版本也记在这个文件里。</p></li>

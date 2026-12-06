@@ -148,6 +148,20 @@ footer.site .more { display: flex; flex-wrap: wrap; justify-content: center; gap
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+/* Phones (from Emil Kowalski's mobile-native list). Each line has its reason:
+   - no grey flash over a tapped link or button (every control has its own :active state);
+   - type keeps its size when the phone is turned sideways;
+   - links and buttons never wait for a double-tap, so a tap is not delayed;
+   - a long press on a control does not select its label (page text stays selectable). */
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+a, button, summary { touch-action: manipulation; }
+button, .btn, summary { -webkit-user-select: none; user-select: none; }
+@media (pointer: coarse) {
+  a:not(.btn):active { opacity: 0.6; }                                   /* the press feedback the flash used to give */
+  footer.site .more a { display: inline-block; padding: 10px 6px; }      /* 44 px tall to tap */
+  footer.site .more { gap: 0 10px; }
+}
 /* The changelog and docs pages (build_page.py inlines it after base.css): one reading column, hairlines between
    entries, nothing that moves. Everything is in the HTML; the docs script only adds the search box and the
    copy-link buttons. */

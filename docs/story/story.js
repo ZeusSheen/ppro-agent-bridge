@@ -496,11 +496,33 @@
       throw err;
     }
 
+    // The opening frame is only clouds, so on opening the story scrolls itself to the first beat ("1776"): the
+    // clouds part and the year is there within a second. Only from the very top, and any wheel, touch, click or
+    // key stops it, so it never fights the reader. (User, 7 Dec 2026: "改成停在 1776".)
+    var introOff = null;
+    function intro() {
+      if (!st || !scroller || introOff) return;
+      var y = st.labelToScroll ? st.labelToScroll('year') : 0;
+      if (!(y > 0) || scroller.scrollTop > 2) return;
+      var events = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+      var stop = function () { gsap.killTweensOf(scroller); done(); };
+      var done = function () {
+        events.forEach(function (e) { scroller.removeEventListener(e, stop); });
+        introOff = null;
+      };
+      events.forEach(function (e) { scroller.addEventListener(e, stop, { passive: true }); });
+      introOff = stop;
+      scroller.dataset.hintUntil = Math.round(y);   // overlay.js keeps the "Scroll" hint on until the reader goes past
+      gsap.to(scroller, { scrollTop: y, duration: 0.9, delay: 0.3, ease: 'power2.inOut', onComplete: done });
+    }
+    cleanups.push(function () { if (introOff) introOff(); });
+
     return {
       undo: function () {
         runCleanups();
         ctx.revert();
       },
+      intro: intro,
       // after the overlay opens: measure again and land on the scroll position at once (no scrub catch-up)
       sync: function () {
         ScrollTrigger.refresh();
@@ -554,6 +576,7 @@
         try {
           if (!built) build();
           if (built) built.sync();
+          if (built && built.intro) built.intro();
           call(engine, 'start');
         } catch (err) {
           warn('opening the story failed', err);
@@ -562,7 +585,7 @@
       function onClose() { call(engine, 'stop'); }
 
       // build now if the overlay is open (overlay.js opens it before story.js runs), else on the first open
-      if (overlayOpen()) build();
+      if (overlayOpen()) { build(); if (built && built.intro) built.intro(); }
       if (overlay) {
         overlay.addEventListener('storyoverlay:open', onOpen);
         overlay.addEventListener('storyoverlay:close', onClose);
