@@ -587,13 +587,19 @@ class RemovalsTest(unittest.TestCase):
         self.assertNotIn("remove_transition", [a for a, _ in rpc.calls])
 
     def test_a_removal_the_otio_export_disagrees_with_is_a_committed_failure(self):
-        for takes, key in ((0, "stillThere"), (2, "alsoGone")):
-            with self.subTest(takes=takes):
-                panel = RemovalPanel(takes=takes, existing=[(10.0, (0, 12), self.DIP), (15.0, (30, 0), self.FILM)])
-                with self.assertRaises(BridgeError) as cm:
-                    ops.remove_transition(stub_rpc(panel.handlers()), track="V2", at=12.0, edge="end")
-                self.assertEqual((cm.exception.code, cm.exception.outcome), ("VERIFY_FAILED", "committed"))
-                self.assertTrue(cm.exception.data[key])
+        panel = RemovalPanel(takes=0, existing=[(10.0, (0, 12), self.DIP), (15.0, (30, 0), self.FILM)])
+        with self.assertRaises(BridgeError) as cm:
+            ops.remove_transition(stub_rpc(panel.handlers()), track="V2", at=12.0, edge="end")
+        self.assertEqual((cm.exception.code, cm.exception.outcome), ("VERIFY_FAILED", "committed"))
+        self.assertTrue(cm.exception.data["stillThere"])
+
+    def test_a_second_transition_the_removal_took_is_put_back(self):
+        panel = RemovalPanel(takes=2, existing=[(10.0, (0, 12), self.DIP), (15.0, (30, 0), self.FILM)])
+        rpc = stub_rpc(panel.handlers())
+        data = ops.remove_transition(rpc, track="V2", at=12.0, edge="end")
+        self.assertEqual((data["verified"], [r["status"] for r in data["restored"]]), (True, ["restored"]))
+        self.assertEqual([m for _, _, m in panel.transitions], [self.DIP])
+        self.assertEqual(data["undoSteps"], 2)
 
     def test_effect_and_keyframe_read_backs_that_disagree_are_committed_failures(self):
         handlers = {"ping": ping_reply(),
@@ -644,7 +650,8 @@ class RemovalsTest(unittest.TestCase):
         self.assertEqual((dry["transition"]["owner"], dry["neighbour"]["start"]), ("previous", a["start"]))
         self.assertEqual(len(fake.STATE["transitions"]), 1)
         done = ops.remove_transition(rpc, track="V2", at=b_mid, edge="start")
-        self.assertEqual((done["verified"], done["via"], fake.STATE["transitions"]), (True, "clip", []))
+        self.assertEqual((done["verified"], done["via"], fake.STATE["transitions"]), (True, "neighbour", []))
+        self.assertEqual([(x["side"], x["edge"]) for x in dry["asks"]], [("neighbour", "end"), ("clip", "start")])
 
         rpc("set_params", {"videoTrack": 0, "atSeconds": 5.0, "components": [
             {"matchName": "AE.ADBE Gaussian Blur 2", "occurrence": 2, "params": [{"index": 0, "value": 3.0}]},
@@ -1113,7 +1120,7 @@ class SubclipOpsTest(unittest.TestCase):
         self.assertEqual(cm.exception.data["item"], "city 2")
         fake.FAIL_TRANSACTIONS.clear()
         listed = ops.list_project_items(rpc)["items"]
-        self.assertIn({"name": "city", "bin": "Selects", "mediaPath": "/fake/broll_city.mp4"}, listed)
+        self.assertIn({"name": "city", "bin": "Selects", "mediaPath": "/fake/broll_city.mp4", "inputLutId": None}, listed)
         with self.assertRaises(BridgeError) as cm:  # the name is taken there now: refused by the dry run
             ops.subclip(rpc, item="broll_city.mp4", in_s=1, out_s=2, name="city", bin="Selects",
                         probe_media=lambda p: BROLL)
@@ -2657,21 +2664,6 @@ class RemoveTransitionByOtioTest(unittest.TestCase):
         self.assertEqual(ops.remove_transition(rpc, track="V1", at=5.0, edge="start", dry_run=True)["wouldRefuse"], "NOT_FOUND")
         self.assertNotIn("remove_transition", [a for a, _ in calls])
 
-    def test_the_neighbours_edge_is_asked_when_the_clips_own_call_changes_nothing(self):
-        rpc, fake, calls = self.placed()
-        real, sides = fake.HANDLERS["remove_transition"], []
-
-        def filed_under_the_neighbour(p):
-            sides.append(p.get("side"))
-            if p.get("side") == "neighbour":
-                return real(p)
-            return dict(dryRun=False, track="V1", edge=p["edge"], cut=0.0, clip={}, neighbour={"name": "x"}, removed=None,
-                        via="clip", transitionCount={"before": 0, "after": 0})
-        fake.HANDLERS["remove_transition"] = filed_under_the_neighbour
-        data = ops.remove_transition(rpc, track="V1", at=5.0, edge="start")
-        self.assertEqual(sides, [None, "neighbour"])
-        self.assertEqual((data["verified"], data["via"]), (True, "neighbour"))
-
     def test_still_there_afterwards_is_verify_failed(self):
         rpc, fake, calls = self.placed()
         fake.HANDLERS["remove_transition"] = lambda p: dict(dryRun=False, track="V1", edge=p["edge"], cut=0.0, clip={}, neighbour=None,
@@ -2679,6 +2671,185 @@ class RemoveTransitionByOtioTest(unittest.TestCase):
         with self.assertRaises(BridgeError) as cm:
             ops.remove_transition(rpc, track="V1", at=5.0, edge="start")
         self.assertEqual((cm.exception.code, cm.exception.outcome), ("VERIFY_FAILED", "committed"))
+
+
+class RemoveTransitionAtACutTest(unittest.TestCase):
+    """B3 (27.1 b49, 17 Nov 2026): V1 held A|B|C… with a transition across every cut, and removing the one at C's start
+    took the one at B's start too, 4 times of 4. The incoming clip's START call leaves a transition across its cut
+    (live 9 and 17 Nov), and the follow-up on the outgoing clip's END ran without a look at OTIO in between. Now the
+    edge Premiere files the transition under is asked first, OTIO is read after every call, and a call after which
+    another transition is missing ends the command."""
+    DISSOLVE = "AE.ADBE Cross Dissolve New"
+
+    def chain(self, collateral=None, dissolves=True):
+        """V2: four 2-s pieces A|B|C|D from 10 s, a dissolve across each of the three cuts (added from the incoming
+        clip's start, two-sided, as on the job); the panel as 27.1 files and counts transitions."""
+        rpc, fake, calls = fake_rpc()
+        piece = {"itemName": "title.mov", "binPath": "EN", "videoTrack": 1, "audioTrack": 1, "inSeconds": 1.0,
+                 "outSeconds": 3.0}
+        at = 10.0
+        for _ in range(4):
+            rpc("insert_clip", dict(piece, atSeconds=at))
+            at = max(c["end"] for c in fake.STATE["video"][1])
+        clips = sorted(fake.STATE["video"][1], key=lambda c: c["start"])
+        self.assertEqual(len(clips), 4)
+        if dissolves:
+            for c in clips[1:]:
+                ops.add_transition(rpc, track="V2", at=self.mid(c), match_name=self.DISSOLVE, duration=0.3, edge="start",
+                                   double_sided=True)
+            self.assertEqual(self.cuts(fake), [round(c["start"], 4) for c in clips[1:]])
+        fake.STATE.update(transitionsInvisible=True, transitionFiling=True)
+        if collateral:
+            fake.STATE["transitionCollateral"] = collateral
+        calls.clear()
+        return rpc, fake, calls, clips
+
+    @staticmethod
+    def mid(clip):
+        return (clip["start"] + clip["end"]) / 2
+
+    @staticmethod
+    def cuts(fake):
+        return sorted(round(t["cut"], 4) for t in fake.STATE["transitions"] if t["videoTrack"] == 1)
+
+    @staticmethod
+    def sides(calls):
+        return [p.get("side", "clip") for a, p in calls if a == "remove_transition" and not p.get("dryRun")]
+
+    def fade(self, rpc, clip, at_start):
+        rpc("add_transition", {"videoTrack": 1, "atSeconds": self.mid(clip), "matchName": self.DISSOLVE,
+                               "durationSeconds": 20.1 * FRAME, "applyToStart": at_start})
+
+    def test_the_one_at_the_cut_goes_and_its_neighbours_stay(self):
+        """The job's case: C's start, with a transition at B's start and at D's start. One call, on B's END. With
+        "start" the blind START call would have taken the one at B's start: it is not made."""
+        for collateral in (None, "start"):
+            with self.subTest(collateral=collateral):
+                rpc, fake, calls, (a, b, c, d) = self.chain(collateral)
+                data = ops.remove_transition(rpc, track="V2", at=self.mid(c), edge="start", label="one off")
+                self.assertEqual(self.sides(calls), ["neighbour"])
+                self.assertEqual((data["verified"], data["via"], data["undoSteps"]), (True, "neighbour", 1))
+                self.assertEqual(self.cuts(fake), [round(b["start"], 4), round(d["start"], 4)])
+                call, = data["calls"]
+                self.assertEqual((call["side"], call["edge"], call["clip"]["start"], call["removed"], call["alsoGone"]),
+                                 ("neighbour", "end", b["start"], True, []))
+
+    def test_a_remove_and_add_loop_keeps_every_other_transition(self):
+        """What the job ran: at each cut in turn, take the dissolve off and put another transition there."""
+        rpc, fake, calls, clips = self.chain("start")
+        for c in clips[1:]:
+            ops.remove_transition(rpc, track="V2", at=self.mid(c), edge="start")
+            ops.add_transition(rpc, track="V2", at=self.mid(c), match_name="AE.ADBE Film Dissolve", duration=0.4,
+                               edge="start", double_sided=True)
+        self.assertEqual([(round(t["cut"], 4), t["matchName"]) for t in sorted(fake.STATE["transitions"], key=lambda t: t["cut"])],
+                         [(round(c["start"], 4), "AE.ADBE Film Dissolve") for c in clips[1:]])
+
+    def test_what_a_call_takes_besides_is_put_back(self):
+        """27.1 (live 17 Nov build 49 and 7 Dec build 68, every time): B's END call takes the transition at C's start
+        AND the one at B's own start. The one at B's start is put back at once (one more undo step) and checked."""
+        rpc, fake, calls, (a, b, c, d) = self.chain("end")
+        data = ops.remove_transition(rpc, track="V2", at=self.mid(c), edge="start", label="one off")
+        self.assertEqual(self.sides(calls), ["neighbour"])
+        self.assertEqual((data["verified"], data["via"], data["undoSteps"]), (True, "neighbour", 2))
+        self.assertEqual(self.cuts(fake), [round(b["start"], 4), round(d["start"], 4)])
+        row, = data["restored"]
+        self.assertEqual((row["status"], round(row["transition"]["at"], 4)), ("restored", round(b["start"], 4)))
+        self.assertEqual([round(t["at"], 4) for t in data["calls"][0]["alsoGone"]], [round(b["start"], 4)])
+        self.assertIn("Effect Controls", data["note"])
+        back = [p for a_, p in calls if a_ == "add_transition"]
+        self.assertEqual(len(back), 1)
+        self.assertEqual((back[0]["applyToStart"], back[0]["forceSingleSided"], back[0]["undoLabel"]),
+                         (True, False, f"one off [put back the one at {b['start']:.3f}s]"))
+
+    def test_the_job_loop_works_when_end_calls_take_two(self):
+        """The job's remove-and-add loop on a build whose END calls take the clip's start transition too (7 Dec b68)."""
+        rpc, fake, calls, clips = self.chain("end")
+        for c in clips[1:]:
+            ops.remove_transition(rpc, track="V2", at=self.mid(c), edge="start")
+            ops.add_transition(rpc, track="V2", at=self.mid(c), match_name="AE.ADBE Film Dissolve", duration=0.4,
+                               edge="start", double_sided=True)
+        self.assertEqual([(round(t["cut"], 4), t["matchName"]) for t in sorted(fake.STATE["transitions"], key=lambda t: t["cut"])],
+                         [(round(c["start"], 4), "AE.ADBE Film Dissolve") for c in clips[1:]])
+
+    def test_one_that_cannot_be_put_back_is_verify_failed(self):
+        rpc, fake, calls, (a, b, c, d) = self.chain("end")
+        real = fake.HANDLERS["add_transition"]
+        fake.HANDLERS["add_transition"] = lambda p: (_ for _ in ()).throw(fake.Coded("TRANSACTION_FAILED", "no"))
+        try:
+            with self.assertRaises(BridgeError) as cm:
+                ops.remove_transition(rpc, track="V2", at=self.mid(c), edge="start")
+        finally:
+            fake.HANDLERS["add_transition"] = real
+        e = cm.exception
+        self.assertEqual((e.code, e.outcome), ("VERIFY_FAILED", "committed"))
+        self.assertEqual([r["status"] for r in e.data["restored"]], ["missing"])
+        self.assertEqual([round(t["at"], 4) for t in e.data["alsoGone"]], [round(b["start"], 4)])
+        self.assertIn(f"add_transition --track V2 --at {self.mid(b):.3f} --match-name {self.DISSOLVE}", e.hint)
+        self.assertIn("--edge start --double-sided", e.hint)
+        self.assertEqual(self.cuts(fake), [round(d["start"], 4)])
+
+    def test_the_dry_run_lists_the_edges_in_the_order_they_are_asked(self):
+        rpc, fake, calls, (a, b, c, d) = self.chain()
+        dry = ops.remove_transition(rpc, track="V2", at=self.mid(c), edge="start", dry_run=True)
+        self.assertEqual((dry["dryRun"], dry["transition"]["owner"]), (True, "shared"))
+        self.assertEqual([(x["side"], x["edge"], x["clip"]["start"]) for x in dry["asks"]],
+                         [("neighbour", "end", b["start"]), ("clip", "start", c["start"])])
+        dry = ops.remove_transition(rpc, track="V2", at=self.mid(b), edge="end", dry_run=True)  # the same one, from B
+        self.assertEqual([(x["side"], x["edge"], x["clip"]["start"]) for x in dry["asks"]],
+                         [("clip", "end", b["start"]), ("neighbour", "start", c["start"])])
+        dry = ops.remove_transition(rpc, track="V2", at=self.mid(d), edge="end", dry_run=True)  # nothing after D
+        self.assertEqual(dry["wouldRefuse"], "NOT_FOUND")
+        self.assertEqual((self.sides(calls), len(fake.STATE["transitions"])), ([], 3))
+
+    def test_a_one_sided_fade_goes_with_the_clip_it_lies_on(self):
+        """A fade-in on C's head is C's START, a fade-out on B's tail is B's END, from whichever clip it is named."""
+        cases = [(True, "c", "start", "clip", "clip"), (True, "b", "end", "next", "neighbour"),
+                 (False, "c", "start", "previous", "neighbour"), (False, "b", "end", "clip", "clip")]
+        for fade_in, named, edge, owner, side in cases:
+            with self.subTest(fade_in=fade_in, named=named):
+                rpc, fake, calls, (a, b, c, d) = self.chain(dissolves=False)
+                self.fade(rpc, c if fade_in else b, fade_in)
+                calls.clear()
+                at = self.mid(c if named == "c" else b)
+                self.assertEqual(ops.remove_transition(rpc, track="V2", at=at, edge=edge, dry_run=True)["transition"]["owner"],
+                                 owner)
+                data = ops.remove_transition(rpc, track="V2", at=at, edge=edge)
+                self.assertEqual((self.sides(calls), data["via"], data["verified"], fake.STATE["transitions"]),
+                                 ([side], side, True, []))
+
+    def test_the_other_edge_is_asked_only_when_the_first_call_changed_nothing(self):
+        """A build that files a transition across the cut under the incoming clip: B's END changes nothing (OTIO says
+        so), then C's own START takes it. Two calls, two undo steps."""
+        rpc, fake, calls, (a, b, c, d) = self.chain()
+        fake.STATE["transitionFiling"] = False
+        real = fake.HANDLERS["remove_transition"]
+
+        def under_the_incoming_clip(p):
+            if p.get("side") != "neighbour":
+                return real(p)
+            return dict(dryRun=False, track="V2", edge=p["edge"], cut=c["start"], clip={}, neighbour={}, removed=None,
+                        via="neighbour", problems=[], transitionCount={"before": 0, "after": 0})
+        fake.HANDLERS["remove_transition"] = under_the_incoming_clip
+        data = ops.remove_transition(rpc, track="V2", at=self.mid(c), edge="start")
+        self.assertEqual(self.sides(calls), ["neighbour", "clip"])
+        self.assertEqual((data["verified"], data["via"], data["undoSteps"]), (True, "clip", 2))
+        self.assertEqual([x["removed"] for x in data["calls"]], [False, True])
+        self.assertEqual(self.cuts(fake), [round(b["start"], 4), round(d["start"], 4)])
+
+    def test_a_neighbour_the_panel_does_not_see_is_skipped(self):
+        rpc, fake, calls, (a, b, c, d) = self.chain()
+        fake.STATE["transitionFiling"] = False
+        real = fake.HANDLERS["remove_transition"]
+
+        def no_neighbour(p):
+            if p.get("side") == "neighbour":
+                raise fake.Coded("NOT_FOUND", "No clip touches the start of title.mov on V2; nothing was changed.")
+            return real(p)
+        fake.HANDLERS["remove_transition"] = no_neighbour
+        data = ops.remove_transition(rpc, track="V2", at=self.mid(c), edge="start")
+        self.assertEqual((data["verified"], data["via"], data["undoSteps"]), (True, "clip", 1))
+        self.assertIn("No clip touches", data["calls"][0]["skipped"])
+        self.assertEqual(self.cuts(fake), [round(b["start"], 4), round(d["start"], 4)])
 
 
 
@@ -2726,6 +2897,13 @@ class OpenProjectTest(unittest.TestCase):
         p = self.file(xml="<PremiereData><FilePath>\\\\host\\s\\a.mp4</FilePath></PremiereData>")
         fake.STATE["project"]["path"] = str(p)
         self.assertEqual(ops.open_project(rpc, path=str(p), sleep=lambda s: None)["switched"], False)
+
+    def test_it_opens_from_the_start_screen(self):
+        # 7 Dec 2026, live: with no project open (Premiere's start screen) get_project is NO_PROJECT; 0.7.2 gave up there
+        rpc, fake, calls = fake_rpc()
+        fake.STATE["project"] = None
+        data = ops.open_project(rpc, path=str(self.file()), sleep=lambda s: None)
+        self.assertEqual((data["switched"], data["confirmed"], data["previous"]), (True, True, None))
 
     def test_it_becomes_the_active_project_and_is_confirmed(self):
         rpc, fake, calls = fake_rpc()

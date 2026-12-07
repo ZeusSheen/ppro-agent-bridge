@@ -287,14 +287,22 @@ def open_project(rpc, *, path, sleep=time.sleep) -> dict:
     def same(p):
         text = str(p or "")
         return os.path.normcase(text[4:] if text.startswith("\\\\?\\") else text) == os.path.normcase(str(target))
-    if not same((rpc("get_project") or {}).get("path")):          # the active project is already open: nothing to vet
+    def active_path():
+        """The active project's path; None on Premiere's start screen (no project open: NO_PROJECT)."""
+        try:
+            return (rpc("get_project") or {}).get("path")
+        except BridgeError as e:
+            if e.code == "NO_PROJECT":
+                return None
+            raise
+    if not same(active_path()):          # the active project is already open: nothing to vet
         _check_project_file(target)
     data = rpc("open_project", {"path": str(target)})
     reads = []
     for delay in (0.0, *SWITCH_CONFIRM_DELAYS):
         if delay:
             sleep(delay)
-        reads.append((rpc("get_project") or {}).get("path"))
+        reads.append(active_path())
         if same(reads[-1]):
             data.update(confirmed=True, confirmReads=len(reads))
             return data
@@ -1072,6 +1080,131 @@ def relink(rpc, *, item, to, force=False, dry_run=False, probe_media=None) -> di
     return result
 
 
+_LUT_ID = re.compile(r"^\{?[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}\}?$")
+# A saved project keeps every LUT it uses as a LUTAsset (id, display name, file name, then the LUT itself), and names
+# it again on each video stream that has one as its input LUT.
+_LUT_ENTRIES = (
+    re.compile(rb"<LUTAsset\b[^>]{0,200}>\s*<Id>([^<]{1,80})</Id>\s*<Displayname>([^<]{0,400})</Displayname>\s*"
+               rb"<Filename>([^<]{0,400})</Filename>"),
+    re.compile(rb"<InputLUTID>([^<]{1,80})</InputLUTID>\s*<InputLUTDisplayName>([^<]{0,400})</InputLUTDisplayName>\s*"
+               rb"<InputLUTFileName>([^<]{0,400})</InputLUTFileName>"),
+)
+
+
+def _xml_text(raw: bytes) -> str:
+    text = raw.decode("utf-8", "replace").strip()
+    for entity, char in (("&lt;", "<"), ("&gt;", ">"), ("&quot;", '"'), ("&apos;", "'"), ("&amp;", "&")):
+        text = text.replace(entity, char)
+    return text
+
+
+def project_luts(path) -> list[dict]:
+    """The LUTs a saved Premiere project knows, [{id, name, file}] in file order: its LUTAsset entries and the input
+    LUT named on its video streams (a .prproj is gzip'd XML; read as a stream, like _check_project_file). Premiere
+    gives one LUT file the same id in every project on a machine (seen for two LUTs across nine projects, Nov 2026),
+    so a name found here is the id set_input_lut needs."""
+    with open(path, "rb") as raw:
+        packed = raw.read(2) == b"\x1f\x8b"
+    found, total, tail = {}, 0, b""
+    with (gzip.open if packed else open)(path, "rb") as f:
+        while True:
+            chunk = f.read(1 << 20)
+            if not chunk:
+                break
+            total += len(chunk)
+            if total > _PROJECT_SCAN_LIMIT:
+                break
+            buf = tail + chunk
+            for pattern in _LUT_ENTRIES:
+                for m in pattern.finditer(buf):
+                    lut_id = _xml_text(m.group(1)).strip("{}").lower()
+                    if _LUT_ID.match(lut_id) and lut_id.strip("0-"):
+                        found.setdefault(lut_id, {"id": lut_id, "name": _xml_text(m.group(2)),
+                                                  "file": _xml_text(m.group(3))})
+            tail = buf[-4096:]
+    return list(found.values())
+
+
+def _resolve_lut(rpc, lut) -> dict:
+    """--lut: an id (a GUID) is taken as it is; anything else is a display name or file name (with or without its
+    extension, any case) looked up among the LUTs the active project's saved file knows (project_luts)."""
+    text = str(lut).strip()
+    if _LUT_ID.match(text):
+        return {"id": text.strip("{}").lower(), "source": "id"}
+    path = str((rpc("get_project") or {}).get("path") or "").removeprefix("\\\\?\\")
+    table, why = [], None
+    if not path:
+        why = "the project has no file yet"
+    else:
+        try:
+            table = project_luts(paths.check(path, what="the project file"))
+        except BridgeError as e:
+            why = f"the project file was not read ({e})"
+        except (OSError, EOFError, zlib.error) as e:
+            why = f"the project file could not be read ({e})"
+    key = text.lower()
+    names = lambda e: {e["name"].lower(), e["file"].lower(), os.path.splitext(e["file"])[0].lower()}  # noqa: E731
+    hits = [e for e in table if key in names(e) or os.path.splitext(key)[0] in names(e)]
+    if len(hits) == 1:
+        return dict(hits[0], source="project file")
+    if hits:
+        raise BridgeError(f'{len(hits)} LUTs in the project file match "{text}": '
+                          + ", ".join(f"{e['name']} ({e['id']})" for e in hits) + ". Pass the id.", code="AMBIGUOUS",
+                          outcome="not_committed", data={"matches": hits})
+    known = ", ".join(e["name"] or e["file"] for e in table) or "none"
+    raise BridgeError(f'No LUT "{text}" among the LUTs the saved project file knows ({why or known}). Nothing was '
+                      "changed.", code="NOT_FOUND", outcome="not_committed", data={"known": table, "projectFile": path},
+                      hint="Pass the LUT's id (list_project_items shows inputLutId on an item that has it), or --like "
+                           "<an item that has it>. A LUT the project has never used: put it on one clip in Premiere "
+                           "(Clip > Modify > Color > Input LUT), save the project, then run this again.")
+
+
+def set_input_lut(rpc, *, item, lut=None, like=None, none=False, dry_run=False, label=None) -> dict:
+    """Set the input LUT of project items (what Premiere's Clip > Modify > Color calls Input LUT): `lut` (its id, or a
+    display / file name the saved project file knows), the one another item has (`like`), or `none` to take it off.
+    Each `item` must name exactly one project item: the LUT belongs to the item, so every clip of it in every
+    sequence changes. One undo step for all items; items that already have it are left alone (`changed`). The panel
+    reads every item back (`verified`; VERIFY_FAILED, committed, when one disagrees). `dry_run` lists each item's
+    input LUT now and whether it would change."""
+    refs = _as_list(item) or []
+    if not refs:
+        raise _bad("Give at least one --item")
+    if sum([lut is not None, like is not None, bool(none)]) != 1:
+        raise _bad("Give exactly one of --lut, --like, --none")
+    if lut is not None and not str(lut).strip():
+        raise _bad("--lut must not be empty (--none takes the input LUT off)")
+    items.require_command(rpc, "set_input_lut")
+    project_items = rpc("list_project_items").get("items", [])
+    picked = []
+    for ref in refs:
+        hit = items.resolve_item(ref, project_items, unique=True)
+        if not any(hit is p for p in picked):
+            picked.append(hit)
+    if none:
+        source = {"id": None, "source": "none"}
+    elif like is not None:
+        src = items.resolve_item(like, project_items, unique=True)
+        if not src.get("inputLutId"):
+            raise BridgeError(f"{items.item_ref(src)} has no input LUT to copy. Nothing was changed (--none takes an "
+                              "input LUT off).", code="PRECONDITION_FAILED", outcome="not_committed")
+        source = {"id": src["inputLutId"], "source": "like", "like": items.item_ref(src)}
+    else:
+        source = _resolve_lut(rpc, lut)
+    params = {"items": [{"name": i["name"], "binPath": i.get("bin") or ""} for i in picked]}
+    if none:
+        params["none"] = True
+    else:
+        params["lutId"] = source["id"]
+    if dry_run:
+        params["dryRun"] = True
+    elif label:
+        params["undoLabel"] = label
+    result = rpc("set_input_lut", params)
+    result.update(lut=source, note="An input LUT belongs to the project item: every clip of these items, in every "
+                                   "sequence, shows it.")
+    return result
+
+
 def add_marker(rpc, *, at, name, comment="", duration=0.0, type="Comment", color=None, label=None) -> dict:
     params = {"atSeconds": at, "name": name, "comments": comment or "", "durationSeconds": duration, "type": type}
     if color is not None:
@@ -1501,16 +1634,64 @@ def _same_transition(a: dict, b: dict, tol: float) -> bool:
             and abs(a["after"] - b["after"]) <= tol)
 
 
+def _transition_asks(edge: str, owner, clip: dict, neighbour: dict | None) -> list[dict]:
+    """The clip edges whose createRemoveVideoTransitionAction can take the transition at a cut, first the one
+    Premiere 27.1 files it under. Live (9 and 17 Nov 2026, builds 41 and 49): a transition lying entirely after its cut
+    goes with the START call of the clip that starts there; any other (across the cut, or entirely before it) with the
+    END call of the clip that ends there, and the other clip's call leaves it where it is. `owner` is
+    cut_transitions' view from `clip`. The second edge is asked only when the first call changed nothing."""
+    view = lambda c: {"name": c["name"], "start": c["start"], "end": c["end"]}  # noqa: E731
+    own = {"side": "clip", "edge": edge, "clip": view(clip)}
+    if neighbour is None:
+        return [own]
+    other = {"side": "neighbour", "edge": "end" if edge == "start" else "start", "clip": view(neighbour)}
+    under_neighbour = owner in ("shared", "previous") if edge == "start" else owner == "next"
+    return [other, own] if under_neighbour else [own, other]
+
+
+def _readd_args(t: dict, clips: list[dict], frame: float) -> dict | None:
+    """add_transition's arguments that put a transition like `t` back at its cut: on the clip it lies on (the incoming
+    clip for one lying across the cut, double-sided), or None when there is none (no match name, no clip there)."""
+    tol = frame / 2
+    right = next((c for c in clips if abs(c["start"] - t["at"]) <= tol), None)
+    left = next((c for c in clips if abs(c["end"] - t["at"]) <= tol), None)
+    lies = "after" if t["before"] < frame / 4 else "before" if t["after"] < frame / 4 else "across"
+    on = right if lies == "after" else left if lies == "before" else (right or left)
+    if not t.get("matchName") or on is None:
+        return None
+    return {"at": (on["start"] + on["end"]) / 2, "match_name": t["matchName"], "duration": t["before"] + t["after"],
+            "edge": "start" if on is right else "end", "double_sided": lies == "across"}
+
+
+def _readd_command(track: str, t: dict, clips: list[dict], frame: float) -> str | None:
+    """The add_transition command that puts a transition like `t` back at its cut, or None when there is none (no match
+    name, no clip at that cut)."""
+    a = _readd_args(t, clips, frame)
+    if a is None:
+        return None
+    return (f"add_transition --track {track} --at {a['at']:.3f} --match-name {a['match_name']} "
+            f"--duration {a['duration']:.4f} --edge {a['edge']}" + (" --double-sided" if a["double_sided"] else ""))
+
+
 def remove_transition(rpc, *, track, at, edge, dry_run=False, label=None, expect_seq=None) -> dict:
-    """Remove the video transition at the start or end of the clip under `at`, in one undo step.
+    """Remove the video transition at the start or end of the clip under `at`.
 
     It is found in an OTIO export first (transition items expose no times over UXP): none within a frame of that edit
     point is NOT_FOUND, and nothing is sent. `transition` says which one goes — matchName, name, `at` (the cut),
     seconds `before` / `after` it, and `owner`: "clip" (it lies on this clip), "shared" (across the cut), or
     "previous" / "next" (the neighbour's single-sided fade at this edit point: an edit point holds one transition,
-    whichever clip it lies on, so that is the one that goes — check the dry run). Afterwards a second export must show
-    it gone and every other transition on the track still there (`verified`), else VERIFY_FAILED (committed). The
-    panel's `via` is "neighbour" when Premiere filed it under the neighbouring clip's edge (one more undo step)."""
+    whichever clip it lies on, so that is the one that goes — check the dry run).
+
+    Premiere removes a transition only through one of the two clips at its cut (`asks`, in the order they are tried:
+    see _transition_asks; the dry run lists them). After EVERY call a fresh export is read. A call that changed nothing
+    is followed by the other edge. A call can take more than the one asked for: on 27.1 a clip's END call also takes
+    the transition at that clip's start (B3; live 17 Nov 2026 build 49, 7 Dec 2026 build 68, every time). Each other
+    transition a call took is put back at once with add_transition (same match name, length and side; `restored`,
+    one undo step each; settings changed in Effect Controls are not kept, which the reply's `note` says) and checked
+    in a fresh export: the transition gone and every other one on the track back as it was is `verified` (`via`: the
+    side whose call took it, `calls`, `undoSteps`). One that cannot be put back exactly, or the transition still
+    there after both edges, is VERIFY_FAILED (committed; `data.restored` / `data.calls` say what happened, `hint` the
+    add_transition command for each one missing; Edit > Undo in Premiere goes back step by step)."""
     _, idx = _track(track, "video", "remove_transition works on video tracks (V1, V2, …); UXP reaches no audio "
                                     "transitions")
     if edge not in ("start", "end"):
@@ -1519,19 +1700,20 @@ def remove_transition(rpc, *, track, at, edge, dry_run=False, label=None, expect
     seq = _sequence(rpc, expect_seq)
     frame = 1.0 / framegrid.fps_from_timebase(seq.get("timebase"), seq.get("fps") or 30)
     track_ = next((t for t in rpc("list_items", {"kinds": ["video"]}).get("video", []) if t["index"] == idx), None)
-    hits = [i for i in (track_ or {}).get("items", []) if i.get("start") is not None and i.get("end") is not None
-            and i["start"] <= at + _replace.EPS and i["end"] > at + _replace.EPS]
+    clips = [i for i in (track_ or {}).get("items", []) if i.get("start") is not None and i.get("end") is not None]
+    hits = [i for i in clips if i["start"] <= at + _replace.EPS and i["end"] > at + _replace.EPS]
     if len(hits) != 1:
         raise BridgeError(f"Expected one clip on {track} at {at}s, found {len(hits)}",
                           code="NOT_FOUND" if not hits else "AMBIGUOUS", outcome="not_committed")
     clip = hits[0]
     cut = clip["start"] if edge == "start" else clip["end"]
-    report = {"track": f"V{idx + 1}", "edge": edge, "cut": round(cut, 6),
+    label_v = f"V{idx + 1}"
+    report = {"track": label_v, "edge": edge, "cut": round(cut, 6),
               "clip": {"name": clip["name"], "start": clip["start"], "end": clip["end"]}}
     before = _replace.otio_transitions(rpc, idx)
     near = sorted((t for t in before if abs(t["at"] - cut) <= frame), key=lambda t: abs(t["at"] - cut))
     if not near:
-        reason = (f"No transition at the {edge} of {clip['name']} ({cut:.3f}s) on V{idx + 1}: the OTIO export shows "
+        reason = (f"No transition at the {edge} of {clip['name']} ({cut:.3f}s) on {label_v}: the OTIO export shows "
                   "none within a frame of that edit point. Nothing was changed.")
         if dry_run:
             return dict(report, dryRun=True, transition=None, wouldRefuse="NOT_FOUND", reason=reason)
@@ -1540,28 +1722,83 @@ def remove_transition(rpc, *, track, at, edge, dry_run=False, label=None, expect
     target = {"matchName": near[0]["matchName"], "name": near[0]["name"], "at": round(near[0]["at"], 6),
               "before": round(near[0]["before"], 6), "after": round(near[0]["after"], 6),
               "owner": owned[0]["owner"] if owned else None}
-    # byOtio: OTIO has just shown it; the panel's own count misses a transition added over UXP (27.1, live 9 Nov 2026)
+    # the one other clip at that edit point, by the panel's own rule (the same tolerance)
+    touching = [c for c in clips if c is not clip
+                and abs((c["end"] if edge == "start" else c["start"]) - cut) <= _replace.EPS]
+    asks = _transition_asks(edge, target["owner"], clip, touching[0] if len(touching) == 1 else None)
+    # byOtio: OTIO has just shown it; the panel's own count misses a transition added over UXP (27.1, live 9 Nov 2026),
+    # and the panel then makes one call per request
     params = {"videoTrack": idx, "atSeconds": at, "edge": edge, "dryRun": bool(dry_run), "byOtio": True}
     if label:
         params["undoLabel"] = label
-    data = rpc("remove_transition", params)
-    data.update(report, transition=target)
     if dry_run:
+        data = rpc("remove_transition", params)
+        data.update(report, transition=target, asks=asks)
         return data
-    after = _replace.otio_transitions(rpc, idx)
-    still = [t for t in after if abs(t["at"] - cut) <= frame]
-    if still and data.get("removed") is None and data.get("neighbour"):  # Premiere filed it under the neighbour's edge
-        data = dict(data, **rpc("remove_transition", dict(params, side="neighbour")))
-        data.update(report, transition=target)
+    data, calls, still, restored = {}, [], near[:1], []
+    others = [t for t in before if t is not near[0]]
+
+    def missing_now(after):
+        return [t for t in others if not any(_same_transition(t, a, frame / 2) for a in after)]
+
+    for ask in asks:
+        try:
+            reply = rpc("remove_transition", dict(params, side="neighbour") if ask["side"] == "neighbour" else params)
+        except BridgeError as e:
+            if ask["side"] == "neighbour" and e.code == "NOT_FOUND" and e.outcome == "not_committed":
+                calls.append(dict(ask, skipped=str(e)))  # the panel finds no clip touching that edge
+                continue
+            raise
+        data = dict(data, **reply)
         after = _replace.otio_transitions(rpc, idx)
         still = [t for t in after if abs(t["at"] - cut) <= frame]
-    gone = [t for t in before if t is not near[0] and not any(_same_transition(t, a, frame / 2) for a in after)]
+        took = missing_now(after)
+        calls.append(dict(ask, removed=not still, alsoGone=took))
+        for t in took:  # B3: put back what the call took besides the one asked for, before anything else
+            row = {"transition": {k: t.get(k) for k in ("matchName", "name", "at", "before", "after")}}
+            args = _readd_args(t, clips, frame)
+            if args is None:
+                row.update(status="missing", reason="no match name or no clip at that cut to put it back on")
+            else:
+                try:
+                    add_transition(rpc, track=label_v, label=f"{label or 'remove_transition'} [put back the one at "
+                                                              f"{t['at']:.3f}s]", **args)
+                    row["status"] = "restored"
+                except BridgeError as e:
+                    row.update(status="missing", reason=f"{e.code}: {e}")
+            restored.append(row)
+        if took:
+            after = _replace.otio_transitions(rpc, idx)
+            still = [t for t in after if abs(t["at"] - cut) <= frame]
+            for row in restored:
+                if row["status"] == "restored" and not any(_same_transition(dict(row["transition"]), a, frame / 2)
+                                                         for a in after):
+                    row.update(status="changed", reason="put back, but not with the same length or side")
+        if not still or any(r["status"] != "restored" for r in restored):
+            break
+    made = [c for c in calls if "skipped" not in c]
+    data.update(report, transition=target, calls=calls, restored=restored,
+                undoSteps=len(made) + sum(r["status"] != "missing" for r in restored))
+    if restored:
+        data["note"] = ("Premiere took " + ", ".join(f"the transition at {r['transition']['at']:.3f}s" for r in restored)
+                        + " along with this one; the bridge put it back as a new transition (same name, length and side;"
+                          " settings changed in Effect Controls are not kept).")
+    gone = missing_now(_replace.otio_transitions(rpc, idx)) if restored else []
     if still or gone:
-        what = ([f"a transition is still at {cut:.3f}s ({still[0]['name'] or still[0]['matchName']})"] if still else []) \
-            + ([f"{len(gone)} other transition(s) on V{idx + 1} went too"] if gone else [])
+        what, hint = [], None
+        if still:
+            what.append(f"a transition is still at {cut:.3f}s ({still[0]['name'] or still[0]['matchName']})")
+        if gone:
+            what.append(f"{len(gone)} other transition(s) on {label_v} are not back as they were ("
+                        + ", ".join(f"{t['name'] or t['matchName']} at {t['at']:.3f}s" for t in gone) + ")")
+            back = [c for c in (_readd_command(label_v, t, clips, frame) for t in gone) if c]
+            hint = ("Edit > Undo in Premiere goes back step by step (the removal is the first step)."
+                    + (" Or add again: " + "; ".join(back) + " (a new transition: settings changed in Effect Controls "
+                                                              "are not kept)." if back else ""))
         raise BridgeError(f"remove_transition ran, but the OTIO export disagrees: {'; '.join(what)}. Check the "
-                          "timeline (Edit > Undo brings it back).", code="VERIFY_FAILED", outcome="committed",
-                          data={"reply": data, "stillThere": still, "alsoGone": gone})
+                          "timeline.", code="VERIFY_FAILED", outcome="committed",
+                          data={"reply": data, "stillThere": still, "alsoGone": gone, "calls": calls,
+                                "restored": restored}, hint=hint)
     data["verified"] = True
     return data
 

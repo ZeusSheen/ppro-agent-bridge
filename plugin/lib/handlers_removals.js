@@ -98,7 +98,11 @@ module.exports = function (deps) {
      * cut, owner) comes from OTIO: ops.remove_transition finds it there first and verifies it is gone.
      * byOtio: on 27.1 a transition added over UXP is not among the track's transition items (count 0, live), so the count
      * cannot refuse or prove anything: the call is made anyway and `removed: null` leaves the proof to the caller's OTIO
-     * export. side "neighbour": only the neighbour's opposite edge is asked (the caller saw the first call change nothing).
+     * export. With byOtio the panel makes ONE call per request, the clip's own edge or (side "neighbour") the
+     * neighbour's opposite edge, and never a second one by itself: the caller reads OTIO after each call and decides.
+     * (B3, live 17 Nov 2026 on 27.1 b49: a transition across a cut is not removed by the incoming clip's START call,
+     * and the follow-up on the outgoing clip's END left the track without that clip's start transition too, 4 of 4.
+     * Which transitions a call takes is Premiere's choice; the panel cannot name one.)
      */
     async remove_transition(params, ctx) {
       const dryRun = !!params.dryRun;
@@ -145,7 +149,7 @@ module.exports = function (deps) {
       attempt(it, params.edge, undo);
       let after = await count();
       let via = after < before ? "clip" : null;
-      if (!via && byOtio && before === 0) {             // nothing to count: the caller's OTIO export says whether it went
+      if (!via && byOtio) {       // the count did not drop (or there is nothing to count): the caller's OTIO export says
         return Object.assign(out, { removed: null, via: "clip", problems, transitionCount: { before, after }, undoLabel: undo });
       }
       if (!via && neighbour && core.isFn(neighbour.it, "createRemoveVideoTransitionAction")) {

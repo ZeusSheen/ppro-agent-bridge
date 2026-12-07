@@ -28,6 +28,7 @@ Usage (from the repo root: python -m ppro_bridge <command> …; from cli/: pytho
   set_fps       --item g01.mov --fps 59.94
   subclip       --item interview.mp4 --in 12.5 --out 31 --name "Answer 3" [--bin "Selects"]
   relink        --item g01.mov --to <renders>/g01_v2.mov [--dry-run]
+  set_input_lut --item C0961.MP4 (--like C0959.MP4 | --lut "<id or name>" | --none) [--dry-run]
   add_marker    --at 9.0 --name "Fact check" --comment "..." --color red
   list_markers | remove_marker --name "Fact check" [--at 9.0] [--dry-run]
   list_sequences | clone_sequence [--name "Seq"] [--keep 5] [--dry-run] | save_project
@@ -137,7 +138,7 @@ def build_parser(only: str | None = None) -> argparse.ArgumentParser:
     pin.add_argument("--to", dest="to_s", type=float, default=None)
     pin.add_argument("--output", default=None, help="Write the (large) result to a JSON file and print a summary")
 
-    add("list_project_items", help="Project panel clips with bin and media path")
+    add("list_project_items", help="Project panel clips with bin, media path and input LUT id")
 
     pf = add("export_frame", help="Export one frame of the active sequence")
     pf.add_argument("--dir", required=True, help="Output directory (created if missing)")
@@ -283,6 +284,18 @@ def build_parser(only: str | None = None) -> argparse.ArgumentParser:
     prl.add_argument("--force", action="store_true",
                      help="Relink even when duration / frame rate / streams differ or cannot be compared")
     prl.add_argument("--dry-run", action="store_true", help="Compare and list the uses, change nothing")
+
+    pil = add("set_input_lut", help="Set project items' input LUT (Clip > Modify > Color), or take it off; read back")
+    pil.add_argument("--item", action="append", required=True,
+                     help='Project item name or "<bin path>/<name>" (repeatable; each must name one item)')
+    g = pil.add_mutually_exclusive_group(required=True)
+    g.add_argument("--lut", default=None,
+                   help="The LUT: its id (a GUID, as list_project_items shows it in inputLutId), or a display / file "
+                        "name the saved project file knows")
+    g.add_argument("--like", default=None, help="Copy the input LUT of this project item")
+    g.add_argument("--none", action="store_true", help="Take the input LUT off")
+    pil.add_argument("--dry-run", action="store_true", help="List each item's input LUT and whether it would change")
+    pil.add_argument("--label", default=None)
 
     pr = add("remove_items", help="Remove clips from tracks within a time range")
     pr.add_argument("--track", action="append", required=True, help="V3, A2, … (repeatable)")

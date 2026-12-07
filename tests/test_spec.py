@@ -167,7 +167,9 @@ class SpecShapeTest(unittest.TestCase):
         for a in ACTIONS:
             with self.subTest(action=a["name"]):
                 self.assertEqual(set(a) - ACTION_KEYS - {"requireOneOf", "vectors", "devOnly", "variantKey",
-                                                         "variants"}, set())
+                                                         "variants", "evidence"}, set())
+                if "evidence" in a:  # what was measured live, on which build and when
+                    self.assertGreaterEqual(len(a["evidence"]), MIN_DOC)
                 if "variantKey" in a:
                     self.assertEqual(variant_problems(a, a["name"], a["params"]), [])
                 self.assertLessEqual(ACTION_KEYS, set(a))
@@ -222,7 +224,8 @@ class SpecShapeTest(unittest.TestCase):
             "import_media.paths", "open_project.path", "export_frame.dir", "export_frame.name", "export_otio.outputPath",
             "relink.newPath", "export_sequence.outputPath", "export_sequence.presetPath",
             "export_aaf.outputPath", "export_xml.outputPath",
-            "api_smoke.copyPath", "api_smoke.outputDir", "api_smoke.mogrtPath"]))
+            "api_smoke.copyPath", "api_smoke.outputDir", "api_smoke.mogrtPath",
+            "api_smoke.lutName", "api_smoke.lutPath"]))
 
     def test_local_path_rule(self):
         b = "\\"

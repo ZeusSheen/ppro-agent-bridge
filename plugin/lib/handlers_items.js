@@ -1,6 +1,7 @@
 /*
- * handlers_items: project item writes — subclips and relinking media. A subclip goes through core.runTransaction
- * (labelled undo steps); relinking cannot: ClipProjectItem#changeMediaFilePath is a direct call, not an action.
+ * handlers_items: project item writes — subclips, relinking media and the input LUT. A subclip and an input LUT go
+ * through core.runTransaction (labelled undo steps); relinking cannot: ClipProjectItem#changeMediaFilePath is a
+ * direct call, not an action.
  * Calling conventions are the live-verified ones of lib/smoke.js (Premiere 27.1, 22 Oct 2026).
  * Factory module returning {actionName: async function (params, ctx)}.
  * deps: { ppro, core, timeline, projectLib, effects }
@@ -69,6 +70,11 @@ module.exports = function (deps) {
     const b = secs(await tryGet(() => clip.getOutPoint(type)));
     return a === null || b === null ? null : { inSeconds: a, outSeconds: b };
   }
+
+  /* Two input LUT ids (null = none) name the same LUT: GUIDs compare without case. */
+  const sameLut = (a, b) => String(a || "").toLowerCase() === String(b || "").toLowerCase();
+  /* What createSetInputLUTIDAction gets to take the input LUT off (NOT measured yet: api_smoke's input_lut case). */
+  const CLEAR_LUT = "";
 
   /* Where the item with `key` is used, per sequence of the project. Informative only (no write depends on it): a
    * read that fails ends the scan with complete: false and the error, never as "not used". */
@@ -273,6 +279,79 @@ module.exports = function (deps) {
         relinked: samePath(after, params.newPath), returned: returned === undefined ? null : returned, refreshed,
         mediaPath: after, offline: await tryGet(() => clip.isOffline(), null), sameMedia: await listSame(true),
       });
+    },
+
+    /*
+     * Set the input LUT of project items (what Clip > Modify > Color calls "Input LUT"), or clear it with `none`:
+     * ClipProjectItem#createSetInputLUTIDAction for every item that does not have it yet, all in ONE undo step, then
+     * every item is read back (getInputLUTID). `lutId` is the id Premiere keeps for a LUT (a GUID;
+     * list_project_items shows the one an item has). The LUT belongs to the item, so every clip of it in every
+     * sequence changes: each reference must name exactly one item. A read-back that disagrees is VERIFY_FAILED
+     * (committed: the step is in Undo).
+     * params: { items: [{ name, binPath? }], lutId? | none?, dryRun?, undoLabel? }
+     */
+    async set_input_lut(params, ctx) {
+      const clear = params.none === true;
+      const want = typeof params.lutId === "string" ? params.lutId.trim() : "";
+      if (clear ? want !== "" : want === "") {
+        throw new BridgeError("BAD_PARAMS", "Give lutId (the LUT's id) or none: true (clear the input LUT), one of the two.");
+      }
+      if (!clear && projectLib.lutIdOf(want) === null) {
+        throw new BridgeError("BAD_PARAMS", `lutId ${want} means "no LUT": pass none: true to clear the input LUT.`);
+      }
+      const target = clear ? null : want;
+      const project = await core.requireProject(ctx);
+      const clips = (await projectLib.walkTree(project)).filter((e) => e.kind === "clip");
+      const hits = [];
+      const notFound = [];
+      for (const r of params.items) {
+        const matches = projectLib.matchClips(clips, r.name, r.binPath);
+        if (!matches.length) notFound.push(r.name);
+        else if (matches.length > 1) {
+          throw new BridgeError("AMBIGUOUS", `${matches.length} project items are named "${r.name}" (` +
+            matches.map((m) => m.path).join(", ") + "). Name one with its bin path.");
+        } else if (hits.indexOf(matches[0]) < 0) hits.push(matches[0]);
+      }
+      if (notFound.length) throw new BridgeError("NOT_FOUND", `No clip named: ${notFound.join(", ")}`);
+      const rows = [];
+      for (const h of hits) {
+        await refuseSequence(h, "an input LUT belongs to footage");
+        if (!core.isFn(h.clip, "getInputLUTID") || !core.isFn(h.clip, "createSetInputLUTIDAction")) {
+          throw new BridgeError("UNSUPPORTED", "This Premiere build has no ClipProjectItem#getInputLUTID / " +
+            "createSetInputLUTIDAction: set the input LUT in Premiere (Clip > Modify > Color). Nothing was changed.");
+        }
+        let before;
+        try { before = projectLib.lutIdOf(await h.clip.getInputLUTID()); } catch (e) {
+          throw new BridgeError("INTERNAL", `[read] the input LUT of "${h.path}" could not be read ` +
+            `(${core.errorMessage(e)}); nothing was changed.`);
+        }
+        rows.push({ entry: h, row: { item: h.path, before, changes: !sameLut(before, target) } });
+      }
+      const todo = rows.filter((r) => r.row.changes);
+      const out = { dryRun: !!params.dryRun, lutId: target, items: rows.map((r) => r.row), changed: todo.length };
+      if (params.dryRun) return out;
+      if (!todo.length) return Object.assign(out, { verified: true });
+
+      const label = params.undoLabel || (clear ? `Agent: clear the input LUT of ${todo.length} item(s)`
+        : `Agent: input LUT ${target} on ${todo.length} item(s)`);
+      try {
+        core.runTransaction(project, label,
+          () => todo.map((r) => r.entry.clip.createSetInputLUTIDAction(clear ? CLEAR_LUT : want)), ctx);
+      } catch (e) {
+        throw e instanceof BridgeError ? e : core.prefixError(e, "[createSetInputLUTIDAction] ");
+      }
+      const wrong = [];
+      for (const r of rows) {
+        const after = await projectLib.inputLutId(r.entry.clip);
+        r.row.after = after === undefined ? null : after;
+        if (after === undefined || !sameLut(after, target)) wrong.push(`${r.row.item} reads ${after || "no input LUT"}`);
+      }
+      Object.assign(out, { verified: !wrong.length, undoLabel: label });
+      if (wrong.length) {
+        throw new BridgeError("VERIFY_FAILED", `The input LUT step ran (${label}), but ${wrong.join("; ")}, not ` +
+          `${target || "no input LUT"}. Check Clip > Modify > Color in Premiere.`, { outcome: "committed", data: out });
+      }
+      return out;
     },
   };
 };

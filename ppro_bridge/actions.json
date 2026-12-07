@@ -2,7 +2,7 @@
  "specVersion": 1,
  "protocol": 2,
  "defaultTimeoutSeconds": 30,
- "doc": "The bridge's action contract. Single source of truth: the panel (plugin/lib/spec.js is generated from it), the fake panel and the CLI are tested against it. Params are a JSON-Schema subset: type, required, default (documentation; handlers apply defaults), enum, minimum, maximum, minItems, items, properties (objects reject unknown keys), pairedWith, deprecated, and on strings localPath (no network, device or stream path: ppro_bridge/paths.py), fileName (a plain file name) and extensions (the value must end in one of them, case-insensitive: an export keeps its file type); requireOneOf at action level means at least one of the names is present (non-empty for arrays). variantKey + variants make a tagged union (an object schema, or an action's params): the variant the tag names is checked, its properties merged over the base ones; an unknown tag is refused (apply_ops' ops, query's what). An action with devOnly: true is a test that changes Premiere: only a dev build of the panel registers it (plugin/lib/build.js says dev: true in the repository, false in release exports and .ccx packages); a release build leaves it out of ping's actions and answers UNKNOWN_ACTION. No CLI command calls one.",
+ "doc": "The bridge's action contract. Single source of truth: the panel (plugin/lib/spec.js is generated from it), the fake panel and the CLI are tested against it. Params are a JSON-Schema subset: type, required, default (documentation; handlers apply defaults), enum, minimum, maximum, minItems, items, properties (objects reject unknown keys), pairedWith, deprecated, and on strings localPath (no network, device or stream path: ppro_bridge/paths.py), fileName (a plain file name) and extensions (the value must end in one of them, case-insensitive: an export keeps its file type); requireOneOf at action level means at least one of the names is present (non-empty for arrays). variantKey + variants make a tagged union (an object schema, or an action's params): the variant the tag names is checked, its properties merged over the base ones; an unknown tag is refused (apply_ops' ops, query's what). An action with devOnly: true is a test that changes Premiere: only a dev build of the panel registers it (plugin/lib/build.js says dev: true in the repository, false in release exports and .ccx packages); a release build leaves it out of ping's actions and answers UNKNOWN_ACTION. No CLI command calls one. An action may carry evidence: what was measured live, on which Premiere build and when.",
  "outcomes": [
   "not_committed",
   "committed",
@@ -1243,7 +1243,7 @@
    "readOnly": true,
    "destructive": false,
    "idempotent": true,
-   "doc": "Project panel clips with bin path and media path.",
+   "doc": "Project panel clips with bin path, media path and input LUT id (inputLutId: null = no input LUT; left out where the build or the item cannot say).",
    "params": {},
    "reply": [
     "items"
@@ -3066,7 +3066,7 @@
    "readOnly": false,
    "destructive": true,
    "idempotent": false,
-   "doc": "Remove the video transition at the start or end edge of the clip under atSeconds (one undo step). Transition items expose no times over UXP, so the panel reads the track's transition count, strictly, before and after: a track without transitions is NOT_FOUND before anything changes, and a removal that leaves the count unchanged is NOT_FOUND too (not_committed). When the clip's own call removes nothing and one clip touches that edge, the neighbour's opposite edge is asked (via: neighbour, one more undo step). ops.remove_transition finds the transition in an OTIO export first and verifies it is gone.",
+   "doc": "Remove the video transition at the start or end edge of the clip under atSeconds (one undo step). Transition items expose no times over UXP, so the panel reads the track's transition count, strictly, before and after: a track without transitions is NOT_FOUND before anything changes, and a removal that leaves the count unchanged is NOT_FOUND too (not_committed). When the clip's own call removes nothing and one clip touches that edge, the neighbour's opposite edge is asked (via: neighbour, one more undo step). With byOtio the panel makes ONE call per request (the clip's own edge, or with side neighbour the neighbour's opposite edge) and reports removed: null when the count did not drop: ops.remove_transition finds the transition in an OTIO export first, asks the edge Premiere files it under, and reads OTIO after every call (B3, 17 Nov 2026: a blind pair of calls took a neighbouring transition too).",
    "params": {
     "videoTrack": {
      "type": "integer",
@@ -3098,7 +3098,7 @@
     "byOtio": {
      "type": "boolean",
      "default": false,
-     "doc": "The caller found the transition in an OTIO export: go on even when the track's transition count reads 0 (a transition added over UXP is not counted on 27.1), and let the caller check OTIO afterwards (removed: null)"
+     "doc": "The caller found the transition in an OTIO export: go on even when the track's transition count reads 0 (a transition added over UXP is not counted on 27.1), make this one call only, and let the caller check OTIO afterwards (removed: null unless the count dropped)"
     },
     "side": {
      "type": "string",
@@ -3107,7 +3107,7 @@
       "neighbour"
      ],
      "default": "clip",
-     "doc": "neighbour: ask only the neighbouring clip's opposite edge (the caller saw the clip's own call leave the transition in OTIO)"
+     "doc": "neighbour: ask only the neighbouring clip's opposite edge (the caller found in OTIO that the transition is filed there, or saw the clip's own call leave it)"
     }
    },
    "reply": [
@@ -4130,6 +4130,183 @@
      "doc": "a device path (\\\\.\\): no media lives there"
     }
    ]
+  },
+  {
+   "name": "set_input_lut",
+   "kind": "write",
+   "since": "0.7.3",
+   "timeoutSeconds": 30,
+   "capability": null,
+   "allowedWhenStuck": false,
+   "allowedWhenDenied": false,
+   "readOnly": false,
+   "destructive": false,
+   "idempotent": true,
+   "doc": "Set the input LUT of project items (what Clip > Modify > Color calls Input LUT), or take it off with none: ClipProjectItem#createSetInputLUTIDAction on every item that does not have it yet, in one undo step, then every item is read back (getInputLUTID; a mismatch is VERIFY_FAILED, committed). lutId is the id Premiere keeps for a LUT (a GUID; list_project_items shows the one an item has as inputLutId). The LUT belongs to the item, so every clip of it in every sequence changes: each reference must name exactly one item. Sequences are refused.",
+   "params": {
+    "items": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string",
+        "required": true
+       },
+       "binPath": {
+        "type": "string"
+       }
+      }
+     },
+     "minItems": 1,
+     "required": true,
+     "doc": "The project items; binPath (\"\" = root) when names repeat"
+    },
+    "lutId": {
+     "type": "string",
+     "doc": "The LUT's id as Premiere keeps it (a GUID), e.g. another item's inputLutId"
+    },
+    "none": {
+     "type": "boolean",
+     "default": false,
+     "doc": "Take the input LUT off instead (no lutId then)"
+    },
+    "dryRun": {
+     "type": "boolean",
+     "default": false,
+     "doc": "Report each item's input LUT now and whether it would change; change nothing"
+    },
+    "undoLabel": {
+     "type": "string",
+     "doc": "Label for Premiere's undo history"
+    }
+   },
+   "requireOneOf": [
+    [
+     "lutId",
+     "none"
+    ]
+   ],
+   "reply": [
+    "dryRun",
+    "lutId",
+    "items",
+    "changed"
+   ],
+   "replyOptional": [
+    "verified",
+    "undoLabel"
+   ],
+   "fakeOnlyReply": [],
+   "errors": [
+    "NO_PROJECT",
+    "NOT_FOUND",
+    "AMBIGUOUS",
+    "UNSUPPORTED",
+    "VERIFY_FAILED",
+    "TRANSACTION_FAILED"
+   ],
+   "example": {
+    "params": {
+     "items": [
+      {
+       "name": "broll_city.mp4"
+      }
+     ],
+     "lutId": "11111111-2222-4333-8444-555555555555",
+     "undoLabel": "Agent: camera LUT on the b-roll"
+    },
+    "reply": {
+     "dryRun": false,
+     "lutId": "11111111-2222-4333-8444-555555555555",
+     "changed": 1,
+     "verified": true,
+     "items": [
+      {
+       "item": "broll_city.mp4",
+       "before": null,
+       "changes": true,
+       "after": "11111111-2222-4333-8444-555555555555"
+      }
+     ],
+     "undoLabel": "Agent: camera LUT on the b-roll"
+    }
+   },
+   "errorExamples": [
+    {
+     "params": {
+      "items": [
+       {
+        "name": "title.mov"
+       }
+      ],
+      "lutId": "11111111-2222-4333-8444-555555555555"
+     },
+     "code": "AMBIGUOUS",
+     "outcome": "not_committed",
+     "doc": "the LUT is the item's, in every sequence: name it with its bin"
+    },
+    {
+     "params": {
+      "items": [
+       {
+        "name": "nope.mp4"
+       }
+      ],
+      "none": true
+     },
+     "code": "NOT_FOUND",
+     "outcome": "not_committed"
+    },
+    {
+     "params": {
+      "items": [
+       {
+        "name": "broll_city.mp4"
+       }
+      ]
+     },
+     "code": "BAD_PARAMS",
+     "outcome": "not_committed",
+     "doc": "needs lutId or none"
+    },
+    {
+     "params": {
+      "items": [
+       {
+        "name": "broll_city.mp4"
+       }
+      ],
+      "lutId": "11111111-2222-4333-8444-555555555555",
+      "none": true
+     },
+     "code": "BAD_PARAMS",
+     "outcome": "not_committed",
+     "doc": "lutId and none exclude each other"
+    },
+    {
+     "params": {
+      "items": [
+       {
+        "name": "broll_city.mp4"
+       }
+      ],
+      "lutId": "00000000-0000-0000-0000-000000000000"
+     },
+     "code": "BAD_PARAMS",
+     "outcome": "not_committed",
+     "doc": "the all-zero id means no LUT: that is none"
+    },
+    {
+     "params": {
+      "items": [],
+      "none": true
+     },
+     "code": "BAD_PARAMS",
+     "outcome": "not_committed"
+    }
+   ],
+   "evidence": "ClipProjectItem#getInputLUTID / createSetInputLUTIDAction / getEmbeddedLUTID exist on Premiere 27.1 b41 and b49 (probe_api); NOT run live yet: api_smoke's input_lut case measures what the getter returns, which ids the action takes and which value takes the LUT off."
   },
   {
    "name": "add_marker",
@@ -6837,6 +7014,7 @@
       "clip_props",
       "project_items",
       "relink",
+      "input_lut",
       "properties",
       "save",
       "converter_exports",
@@ -6863,7 +7041,7 @@
     },
     "itemName": {
      "type": "string",
-     "doc": "Project item for project_items / relink / source_monitor / implicit_track"
+     "doc": "Project item for project_items / relink / input_lut / source_monitor / implicit_track"
     },
     "binPath": {
      "type": "string",
@@ -6873,6 +7051,20 @@
      "type": "string",
      "localPath": true,
      "doc": "relink: a copy of itemName's media file"
+    },
+    "lutId": {
+     "type": "string",
+     "doc": "input_lut: the id (GUID) of a LUT this machine has, to set and take off again"
+    },
+    "lutName": {
+     "type": "string",
+     "fileName": true,
+     "doc": "input_lut: a LUT file name, to see whether the action takes one for an id"
+    },
+    "lutPath": {
+     "type": "string",
+     "localPath": true,
+     "doc": "input_lut: a LUT file's path, to see whether the action takes one for an id"
     },
     "outputDir": {
      "type": "string",
@@ -7075,7 +7267,7 @@
    "requirePanel": false,
    "minProtocol": 1,
    "dryRun": false,
-   "doc": "Project panel clips with bin path and media path"
+   "doc": "Project panel clips with bin path, media path and input LUT id (inputLutId)"
   },
   {
    "name": "export_frame",
@@ -7316,6 +7508,19 @@
    "minProtocol": 2,
    "dryRun": true,
    "doc": "Point a project item at another media file after checking it matches the old one (ffprobe: duration, fps, streams; --force skips); read back, uses listed"
+  },
+  {
+   "name": "set_input_lut",
+   "kind": "write",
+   "calls": [
+    "get_project",
+    "list_project_items",
+    "set_input_lut"
+   ],
+   "requirePanel": true,
+   "minProtocol": 2,
+   "dryRun": true,
+   "doc": "Set project items' input LUT (Clip > Modify > Color) from a LUT id, a LUT name the project file knows or another item (--like), or take it off (--none); one undo step, every item read back"
   },
   {
    "name": "remove_items",

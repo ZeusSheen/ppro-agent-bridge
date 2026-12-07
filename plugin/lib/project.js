@@ -106,6 +106,29 @@ module.exports = function (deps) {
     return `ref:${itemRef(entry)}|${await tryGet(() => entry.clip.getMediaFilePath(), "")}`;
   }
 
+  /* What a LUT getter gave, as an id string (a GUID on 27.1); null for "no LUT": nothing, an empty string or an
+   * all-zero GUID. A host object is read through its toString, else its value / guid. */
+  const NO_LUT = /^(?:\{?0{8}-0{4}-0{4}-0{4}-0{12}\}?)?$/;
+  function lutIdOf(v) {
+    if (v === null || v === undefined) return null;
+    let s = typeof v === "string" ? v : null;
+    for (const read of [() => String(v), () => String(v.value), () => String(v.guid)]) {
+      if (s !== null) break;
+      const t = core.tryGetSync(read);
+      if (typeof t === "string" && t.indexOf("[object") !== 0 && t !== "undefined") s = t;
+    }
+    if (s === null) return null;
+    s = s.trim();
+    return NO_LUT.test(s) ? null : s;
+  }
+
+  /* A project item's input LUT id (ClipProjectItem#getInputLUTID: what Clip > Modify > Color shows as Input LUT);
+   * null for none, undefined when this build has no such getter or the item cannot say (a sequence). */
+  async function inputLutId(clip) {
+    if (!core.isFn(clip, "getInputLUTID")) return undefined;
+    try { return lutIdOf(await clip.getInputLUTID()); } catch (e) { return undefined; }
+  }
+
   /* Speech-to-Text jobs started by transcribe_clip (lost on panel reload). */
   function createJobTable() {
     const list = [];
@@ -132,5 +155,6 @@ module.exports = function (deps) {
     };
   }
 
-  return { walkProject, walkTree, matchClips, itemRef, resolveClip, resolveBin, clipKey, jobs: createJobTable() };
+  return { walkProject, walkTree, matchClips, itemRef, resolveClip, resolveBin, clipKey, lutIdOf, inputLutId,
+    jobs: createJobTable() };
 };

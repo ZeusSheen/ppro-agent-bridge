@@ -991,6 +991,84 @@ module.exports = function (deps) {
       }
     },
 
+    /* A project item's input LUT (Clip > Modify > Color): what the getters return, whether the action takes the id
+     * of a LUT this machine has (lutId: also one the project never used), which value takes the LUT off again, and
+     * whether a file name (lutName) or a path (lutPath) is taken for an id. The item ends as it started. */
+    async input_lut(env) {
+      requireInputs(env.params, ["itemName"], env.name);
+      const { rec } = env;
+      const clip = (await entryFor(env)).clip;
+      const ZERO = "00000000-0000-0000-0000-000000000000";
+      const same = (a, b) => String(a || "").toLowerCase() === String(b || "").toLowerCase();
+      const view = (v) => ({ type: v === null ? "null" : typeof v,
+        raw: v === null || v === undefined || typeof v === "string" ? v : tryGetSync(() => String(v)), id: projectLib.lutIdOf(v) });
+      const read = async () => projectLib.lutIdOf(await clip.getInputLUTID());
+      const put = (id, label) => tx(env, label, () => need(clip, "createSetInputLUTIDAction", "ClipProjectItem").createSetInputLUTIDAction(id));
+      let original;
+      let readable = false;
+      await rec.step("ClipProjectItem#getInputLUTID", async () => {
+        const r = need(clip, "getInputLUTID", "ClipProjectItem").getInputLUTID();
+        const v = await r;
+        original = projectLib.lutIdOf(v);
+        readable = true;
+        return { detail: Object.assign(view(v), { promise: !!(r && typeof r.then === "function") }) };
+      });
+      await rec.step("ClipProjectItem#getEmbeddedLUTID", async () => ({ detail: view(await need(clip, "getEmbeddedLUTID", "ClipProjectItem").getEmbeddedLUTID()) }));
+      const viaInterpretation = async () => {
+        const fi = await need(clip, "getFootageInterpretation", "ClipProjectItem").getFootageInterpretation();
+        return view(await need(fi, "getInputLUTID", "FootageInterpretation").getInputLUTID());
+      };
+      await rec.step("FootageInterpretation#getInputLUTID", async () => ({ detail: await viaInterpretation() }));
+      if (!readable) return;
+      let clearWith = null;  // the value that took the LUT off
+      rec.undo(`input LUT of "${clip.name}"`, async () => {
+        if (same(await read(), original)) return true;
+        for (const v of original === null ? [clearWith === null ? "" : clearWith, ZERO] : [original]) {
+          try { put(v, "input LUT back (cleanup)"); } catch (e) { /* the next value */ }
+          if (same(await read(), original)) return true;
+        }
+        return false;
+      });
+      if (!env.params.lutId) {
+        await rec.step("ClipProjectItem#createSetInputLUTIDAction", async () => ({ skip: "no lutId given" }));
+        return;
+      }
+      const want = env.params.lutId;
+      const set = await rec.step("ClipProjectItem#createSetInputLUTIDAction (a LUT id)", async () => {
+        put(want, "set input LUT");
+        const got = await read();
+        return { pass: same(got, want), detail: { asked: want, got, before: original } };
+      });
+      if (set) await rec.step("FootageInterpretation#getInputLUTID (after the set)", async () => {
+        const got = await viaInterpretation();
+        return { pass: same(got.id, want), detail: got };
+      });
+      for (const value of ["", ZERO]) {
+        await rec.step(`ClipProjectItem#createSetInputLUTIDAction (${JSON.stringify(value)} clears)`, async () => {
+          if ((await read()) === null) {
+            if (!set) return { skip: "the item has no input LUT to take off (the set step did not pass)" };
+            put(want, "set input LUT again");
+          }
+          put(value, `clear input LUT with ${JSON.stringify(value)}`);
+          const v = await clip.getInputLUTID();
+          const got = projectLib.lutIdOf(v);
+          if (got === null && clearWith === null) clearWith = value;
+          return { pass: got === null, detail: view(v) };
+        });
+      }
+      for (const [param, what] of [["lutName", "a file name"], ["lutPath", "a path"]]) {
+        await rec.step(`ClipProjectItem#createSetInputLUTIDAction (${what})`, async () => {
+          const value = env.params[param];
+          if (!value) return { skip: `no ${param} given` };
+          if (clearWith === null) return { skip: "no value clears the input LUT, so a set could not be told from the last one" };
+          if ((await read()) !== null) put(clearWith, "clear input LUT");
+          put(value, `set input LUT by ${what}`);
+          const got = await read();
+          return { pass: got !== null, detail: { asked: value, got } };
+        });
+      }
+    },
+
     /* Custom properties on the sequence: set, read, clear. */
     async properties(env) {
       const { rec, sequence } = env;
@@ -1174,7 +1252,8 @@ module.exports = function (deps) {
 
   const handlers = {
     /* params: { case, videoTrack?, audioTrack?, atSeconds?, itemName?, binPath?, copyPath?, outputDir?,
-     *           displayName?, paramIndex?, value?, mogrtPath?, keepMogrt?, allowTrackAdd?, binName?, allowProject? }
+     *           displayName?, paramIndex?, value?, mogrtPath?, keepMogrt?, allowTrackAdd?, binName?, allowProject?,
+     *           lutId?, lutName?, lutPath? }
      * allowProject: the exact name of one non-PAB_TEST project the user agreed to test in. */
     async api_smoke(params, ctx) {
       const { project, sequence } = await core.requireSequence(ctx);

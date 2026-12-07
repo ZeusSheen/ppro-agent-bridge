@@ -1556,6 +1556,8 @@ class OpsCallsTest(FakeCase):
             "subclip": ({"item": "broll_city.mp4", "in_s": 1.0, "out_s": 3.0, "name": "b-roll 1-3", "bin": "Selects",
                          "probe_media": probe}, None),
             "relink": ({"item": "broll_city.mp4", "to": str(media_file), "probe_media": same_media}, None),
+            "set_input_lut": ({"item": ["broll_city.mp4", "CN/title.mov"],
+                               "lut": "11111111-2222-4333-8444-555555555555", "label": "camera LUT"}, None),
             "remove_items": ({"track": ["V1"], "from_s": 0.0, "to_s": 60.0, "dry_run": True}, None),
             "remove_project_items": ({"bin": ["EN"], "item": ["/broll_city.mp4"]}, None),
             "apply_plan": ({"plan": str(plan_file), "probe_media": probe, "notes_as_markers": True}, None),

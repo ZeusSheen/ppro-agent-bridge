@@ -35,7 +35,8 @@ PATH_DESTS = {"output", "dir", "sheet", "plan", "media_root", "report", "file", 
               "json_file", "ops", "path", "to", "words", "out_dir", "diff"}
 NON_PATH_DESTS = {"as_name", "only_name", "track", "name", "label", "expect_seq", "expect_fingerprint", "comment", "color", "match_name", "bin",
                   "only", "locale", "search", "captions", "format", "job", "item", "with_item", "atrack",
-                  "skip_effects", "guid", "language", "at", "extend"}
+                  "skip_effects", "guid", "language", "at", "extend",
+                  "lut", "like"}  # set_input_lut: a LUT's id or name (looked up, never opened) and a project item
 
 SEEN = []  # every file call that named the share, while RECORDING
 RECORDING = []

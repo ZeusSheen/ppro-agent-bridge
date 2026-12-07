@@ -39,6 +39,8 @@ WATCH = (
     ("SequenceEditor#insertMogrtFromPath", "sequenceEditor", None, "insertMogrtFromPath"),
     ("ClipProjectItem#changeMediaFilePath", "clipProjectItem", None, "changeMediaFilePath"),
     ("ClipProjectItem#createSubClipAction", "clipProjectItem", None, "createSubClipAction"),
+    ("ClipProjectItem#getInputLUTID", "clipProjectItem", None, "getInputLUTID"),
+    ("ClipProjectItem#createSetInputLUTIDAction", "clipProjectItem", None, "createSetInputLUTIDAction"),
     ("FolderItem#createMoveItemAction", "rootFolder", None, "createMoveItemAction"),
     ("FolderItem#createRemoveItemAction", "rootFolder", None, "createRemoveItemAction"),
     ("FolderItem#createRenameBinAction", "rootFolder", None, "createRenameBinAction"),

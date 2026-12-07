@@ -370,16 +370,20 @@ module.exports = function (deps) {
       return out;
     },
 
-    /* Every clip in the project panel with its bin path and media file path. */
+    /* Every clip in the project panel with its bin path, media file path and input LUT id (inputLutId: null = no
+     * input LUT; the key is left out where this build or the item cannot say). */
     async list_project_items(params, ctx) {
       const project = await core.requireProject(ctx);
       const out = [];
       for (const e of await projectLib.walkProject(project)) {
-        out.push({
+        const row = {
           name: e.clip.name,
           bin: e.binPath,
           mediaPath: await tryGet(() => e.clip.getMediaFilePath()),
-        });
+        };
+        const lut = await projectLib.inputLutId(e.clip);
+        if (lut !== undefined) row.inputLutId = lut;
+        out.push(row);
       }
       return { items: out };
     },

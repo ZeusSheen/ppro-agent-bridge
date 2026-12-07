@@ -22,6 +22,7 @@
  * createRemoveVideoTransitionAction leaves a neighbour's single-sided fade at that edit point alone),
  * noAudioFilters (no AudioFilterFactory), videoDisplayNames (what VideoFilterFactory.getDisplayNames returns),
  * relinkFails (changeMediaFilePath returns false and changes nothing), noRelink (canChangeMediaPath answers false),
+ * noInputLut (project items have no getInputLUTID / getEmbeddedLUTID / createSetInputLUTIDAction),
  * subclipLandsInRoot (a new subclip goes to the root bin instead of its source's), failCreate [create*Action names
  * -> creating one throws, inside the transaction callback], ignoreActions [create*Action names -> the action commits
  * and changes nothing, so a read-back disagrees]. Exporters also fail for paths
@@ -131,7 +132,7 @@ function createMocks(options) {
   const record = {
     transactions: [], failedTransactions: [], actionsCreated: 0, violations: [], sttCalls: [],
     exports: [], imports: [], textSegmentsCalls: 0, clones: [], times: [], subclips: [], relinks: [], listeners: [],
-    componentActions: [], projectOpens: [],
+    componentActions: [], projectOpens: [], inputLuts: [],
   };
   let lockDepth = 0;
   let idCounter = 0;
@@ -204,7 +205,12 @@ function createMocks(options) {
     }
     isTimeVarying() { return this._timeVarying; }
     areKeyframesSupported() { return true; }
-    async getStartValue() { return new Keyframe(this._timeVarying && this._keys.length ? this._keys[0].value : this._value); }
+    async getStartValue() {
+      const v = this._timeVarying && this._keys.length ? this._keys[0].value : this._value;
+      // knob pointsAsArrays: a point comes back as [x, y] in float32, as 27.1 did live (1 Dec 2026)
+      if (knobs.pointsAsArrays && v instanceof PointF) return new Keyframe([Math.fround(v.x), Math.fround(v.y)]);
+      return new Keyframe(v);
+    }
     async getValueAtTime(t) {
       if (this._timeVarying && this._keys.length) {
         const keys = this._keys;
@@ -342,6 +348,8 @@ function createMocks(options) {
       this._subRange = null; // a subclip's bounds in media time
       this._fps = null;
       this._transcript = o.transcript || null;
+      this._inputLut = null;
+      if (knobs.noInputLut) this.getInputLUTID = this.getEmbeddedLUTID = this.createSetInputLUTIDAction = undefined;
     }
     getId() { return this._id; }
     getParentBin() { return this._parent || null; }
@@ -356,7 +364,25 @@ function createMocks(options) {
     }
     async refreshMedia() { return true; }
     async isOffline() { return false; }
-    async getFootageInterpretation() { const fps = this._fps || 60000 / 1001; return { getFrameRate() { return fps; }, getPixelAspectRatio() { return 1; } }; }
+    async getFootageInterpretation() {
+      const fps = this._fps || 60000 / 1001;
+      const lut = this._inputLut || "";
+      return { getFrameRate() { return fps; }, getPixelAspectRatio() { return 1; }, getInputLUTID() { return lut; } };
+    }
+    // The input LUT (Clip > Modify > Color). NOT measured yet: "" for none, any other string kept as the id, "" and the
+    // all-zero GUID take it off; a sequence has none to read. Knob noInputLut: a build without these three methods.
+    async getInputLUTID() {
+      if (this._isSequence) throw new Error("not footage");
+      return this._inputLut || "";
+    }
+    async getEmbeddedLUTID() { return ""; }
+    createSetInputLUTIDAction(id) {
+      if (typeof id !== "string") throw new Error("Illegal Parameter type");
+      return makeAction("createSetInputLUTIDAction", () => {
+        record.inputLuts.push({ item: this.name, id });
+        this._inputLut = /^(0{8}-0{4}-0{4}-0{4}-0{12})?$/.test(id) ? null : id;
+      });
+    }
     async getMedia() { const d = this._duration; return { getDuration() { return TickTime.createWithSeconds(d); } }; }
     async getInPoint() { const r = this._range || this._subRange; return TickTime.createWithSeconds(r ? r.in : 0); }
     async getOutPoint() { const r = this._range || this._subRange; return TickTime.createWithSeconds(r ? r.out : this._duration); }

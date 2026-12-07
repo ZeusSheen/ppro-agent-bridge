@@ -5,7 +5,7 @@ Adobe Premiere Pro session for **transcript-driven, closed-loop video editing** 
 built entirely on Premiere's official UXP APIs (GA since 25.6), with fully local
 Whisper transcription.
 
-> **Status: experimental (v0.7.2).** Tested on Premiere Pro 27.1 / Windows 11
+> **Status: experimental (v0.7.3).** Tested on Premiere Pro 27.1 / Windows 11
 > (earlier releases also ran on 26.x). macOS is not supported yet.
 > Forty-seven whitelisted panel operations, checked against one action spec, plus
 > a Python library and CLI on top (edit plans, contact sheets, effect-preserving
@@ -147,8 +147,7 @@ Premiere Pro project      every write is a named entry in Undo history
 
    Without UXP Developer Tool (not tested yet): `python scripts/build_ccx.py`
    packages the panel as a `.ccx` for Creative Cloud's plugin installer; it prints
-   the install command and runs nothing. See "Installing the panel as a .ccx" in
-   `SKILL.md`.
+   the install command and runs nothing. See `manual/install-ccx.md`.
 3. Smoke test (with any project open):
    ```
    cd cli
@@ -213,12 +212,12 @@ only, nothing touches Premiere): `python -m unittest discover -s tests`.
 | `set_params --track V5 --at s --json fx.json [--dry-run]` | Effect params and keyframes on one clip, with an explicit time base (`media`, `clip`, `sequence`), and keyframe interpolation (`"interpolation"`: new or existing keys); validated as a whole before anything changes. Audio tracks too (`A1`: the clip's own Volume) |
 | `set_volume --track A1 --at s --db -6` | Clip volume in dB as Premiere shows it, on one clip or the clips entirely inside `--from/--to` (`--mode overlap`: every clip touching it); verified |
 | `add_transition --track V5 --at s --match-name NAME --duration s --edge start\|end` | A video transition on a clip's start or end, read back from OTIO; refused where the edit point already has one (`TRANSITION_EXISTS`) |
-| `remove_transition --track V5 --at s --edge start\|end [--dry-run]` | Remove the video transition at a clip's start or end in one undo step; found in and verified against OTIO, saying which clip it lay on |
+| `remove_transition --track V5 --at s --edge start\|end [--dry-run]` | Remove the video transition at a clip's start or end in one undo step; found in OTIO and checked there after every call (only that one may go), saying which clip it lay on |
 | `remove_effect --track V5\|A1 --at s --match-name NAME [--occurrence n] [--dry-run]` | Remove one added effect (filter) from a clip in one undo step; built-in Motion / Opacity / volume are refused; the chain is read back |
 | `remove_keyframes --track V5\|A1 --at s --match-name NAME --param i (--all \| --from s --to s --time-base media\|clip\|sequence) [--keep-value]` | Remove one param's keyframes in a time range, or all of them (animation off, optionally keeping the clip's middle value); one undo step, read back |
 | `replace_clip --track V5 --at s --with "item" [--atrack A3] [--skip-effect NAME] [--dry-run]` | "Replace With Clip" that keeps effect params, keyframes, filters and the clip's own transitions without touching a neighbour's, verified by read-back; the new audio goes to a free track or the swap is refused, and so is a component the new clip cannot get |
 | `list_transition_names` | Video transition match names |
-| `list_project_items` | Project panel clips with bin and media path |
+| `list_project_items` | Project panel clips with bin, media path and input LUT id (`inputLutId`) |
 | `list_transcripts [--jobs]` | Every project clip + whether it has a transcript, plus Speech-to-Text jobs |
 | `transcribe.py <media> --output f.json [--language en] [--model large-v3]` | **Local Whisper** → Adobe-format transcript JSON (no cloud, no key) |
 | `transcribe_clip --item "name" [--language en-US] [--wait 600] [--output f.json]` | **Premiere Speech-to-Text** (26.5+) on one clip, waited for and exported |
@@ -236,6 +235,7 @@ only, nothing touches Premiere): `python -m unittest discover -s tests`.
 | `set_fps --item "name" --fps 59.94 [--dry-run]` | Interpret footage (frame-rate override; affects every sequence) |
 | `subclip --item "name" --in s --out s --name "New" [--bin "Bin"] [--dry-run]` | A subclip of a project item (source seconds snapped to its frames) in a bin, read back; a name already in that bin is refused |
 | `relink --item "name" --to "<folder>/new.mov" [--force] [--dry-run]` | Point a project item at another media file once ffprobe finds it matches the old media (duration, fps, streams); lists every use, read back |
+| `set_input_lut --item "name" [--item …] (--lut "<id or name>" \| --like "item" \| --none) [--dry-run]` | A project item's input LUT (Clip › Modify › Color): a LUT id, a name the saved project file knows, or another item's; one undo step, read back |
 | `add_marker --at sec --name "…" [--comment] [--color red]` | Sequence marker |
 | `list_markers` | The active sequence's markers: guid, name, comments, start, duration, type, colour |
 | `remove_marker (--guid g \| --name "…" [--at s]) [--dry-run]` | Remove one marker (a name several markers share needs `--at` or the guid); one undo step, read back |
@@ -291,7 +291,9 @@ discipline, failure handling) ships pre-wired for both major agent ecosystems:
 (and anything else following the AGENTS.md convention) reads `AGENTS.md`.
 Open your agent in the repo root and it can run the loop autonomously;
 `SKILL.md` at the root is the master copy (the copies are generated, see
-"Versioning").
+"Versioning"). It holds what every session needs (preconditions, the command table,
+failures, guards); the detail is in `manual/`, one file per topic, read when a task
+needs it, so an agent does not carry the whole manual into every session.
 
 ## Python library
 
@@ -580,6 +582,20 @@ and Reload the panel in UXP Developer Tool.
 
 ## Changelog
 
+- **0.7.3** — **The manual is split:** `SKILL.md` (and `AGENTS.md`, the skill copies) keeps the preconditions,
+  the command table, failures, guards, coordinates and discipline (40 KB, was 103 KB); the rest moved word for
+  word into `manual/` (12 files: transcripts, rough cuts, cutting, audio, edit plans, finishing, effects,
+  colour, generic ops, rendering, MCP, .ccx), listed in SKILL.md's "Detailed guides" table. `CLAUDE.md` no
+  longer imports SKILL.md, so a Claude Code session in the repository starts without it and loads the skill
+  when Premiere work begins. **`remove_transition` (B3):** on 27.1 a clip's END call also takes the transition at
+  that clip's start (live on builds 49 and 68), so 0.7.2 could take a neighbouring transition. It now asks one edge,
+  reads a fresh OTIO export after every call, puts back at once whatever else the call took (same name, length and
+  side; `restored`, one undo step each) and checks the track again; live on build 68 the job's remove-and-add loop
+  ended as asked at all four cuts. **`set_input_lut`** (new): a project item's input LUT by id, by name or like another item, or
+  `--none`; one undo step, read back; `list_project_items` rows carry `inputLutId`. **`apply_ops param.set`**
+  of a point no longer replies `VERIFY_FAILED` when Premiere 27.1 reads the point back as `[x, y]`; points are
+  reported as `{x, y}`. **`open_project`** works from Premiere's start screen: with no project open it gave up
+  with `NO_PROJECT` before opening anything.
 - **0.7.2** — **Premiere Pro (Beta) 27.1 builds 46 to 48:** in these builds Premiere's own API module does not
   load for any UXP plugin: `require("premierepro")` throws `Cannot read properties of undefined (reading
   'prototype')` inside UXP's own middleware (the host's class table lists `CaptionDataClipTrackItem`, merged from

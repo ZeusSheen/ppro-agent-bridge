@@ -439,7 +439,7 @@ def instructions(all_tools: bool | None = None) -> str:
         "unless a tool says source). Relative paths resolve against this server's working directory: pass absolute "
         "paths. Writes land in Premiere's undo history under `label`. Tools that delete or ripple run as a dry run "
         "unless called with `confirm: true`; the dry-run reply names the call that would make the change: read it "
-        f"before confirming.{reach} The full manual is SKILL.md in the repository. {DATA_RULE}")
+        f"before confirming.{reach} The full manual is SKILL.md in the repository, with one file per topic in manual/. {DATA_RULE}")
     return redact.scrub(text)
 
 

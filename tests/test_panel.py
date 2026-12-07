@@ -642,6 +642,17 @@ class PanelHarnessTest(unittest.TestCase):
         out = call("set_params", {"videoTrack": 2, "atSeconds": 5, "components": [blur]})
         self.assertEqual(out["reply"]["code"], "NOT_FOUND")
 
+    def test_apply_ops_point_read_back_as_array(self):
+        # 0.7.2 replied VERIFY_FAILED (committed) when 27.1 read a point back as [x, y] in float32 (1 Dec 2026)
+        op = {"op": "param.set", "track": "V2", "atSeconds": 12, "matchName": "AE.ADBE Motion", "index": 0,
+              "value": [0.5, 0.475]}
+        d = reply_ok(self, call("apply_ops", {"ops": [op], "undoLabel": "point"}, mock={"pointsAsArrays": True}))
+        self.assertIs(d["verified"], True)
+        got = d["results"][0]["readBack"]["value"]
+        self.assertEqual(sorted(got), ["x", "y"])
+        self.assertAlmostEqual(got["y"], 0.475, places=6)
+        self.assertEqual(sorted(d["results"][0]["before"]["value"]), ["x", "y"])
+
     def test_set_params_occurrence_time_bases_and_read_back(self):
         example = ACTIONS["set_params"]["example"]["params"]
         steps = [
@@ -915,6 +926,23 @@ class PanelHarnessTest(unittest.TestCase):
         self.assertEqual((d["via"], d["transitionCount"]), ("neighbour", {"before": 1, "after": 0}))
         label = "Agent: remove the transition at the start of V2 @20s"
         self.assertEqual(out["transactions"][-2:], [label, label + " [neighbour]"])
+
+    def test_remove_transition_by_otio_makes_one_call_per_request(self):
+        """B3 (27.1 b49, 17 Nov 2026): with byOtio the caller reads OTIO after every call, so the panel never follows
+        the clip's own call with the neighbour's by itself, also when it can count the track's transitions."""
+        b_start = {"videoTrack": 1, "atSeconds": 20, "edge": "start", "byOtio": True}
+        out = batch([self.TRIM_A, self.PLACE_B, self.FADE_OUT_A,
+                     {"action": "remove_transition", "params": b_start},
+                     {"action": "remove_transition", "params": dict(b_start, side="neighbour")}],
+                    mock={"transitionSides": True})
+        n = len(out["transactions"])
+        own, other = (r["data"] if r["ok"] else self.fail(r) for r in out["replies"][3:])
+        self.assertEqual((own["removed"], own["via"], own["transitionCount"]), (None, "clip", {"before": 1, "after": 1}))
+        self.assertEqual((other["removed"], other["via"], other["transitionCount"]),
+                         (True, "neighbour", {"before": 1, "after": 0}))
+        label = "Agent: remove the transition at the start of V2 @20s"
+        self.assertEqual(out["transactions"][n - 2:], [label, label + " [neighbour]"])
+        self.assertEqual(out["transactions"].count(label + " [neighbour]"), 1)  # the first request made no second call
 
     def test_remove_effect_takes_one_instance_and_reads_the_chain_back(self):
         blur = "AE.ADBE Gaussian Blur 2"
@@ -1240,8 +1268,8 @@ const h = require(process.argv[1]);
         self.assertEqual((dry["data"]["dryRun"], dry["data"]["created"], dry["data"]["createsBin"]), (True, False, False))
         self.assertEqual((intro["data"]["item"], intro["data"]["moved"], intro["data"]["undoSteps"]),
                          ("EN/title intro", False, ['Agent: subclip "title intro" of EN/title.mov']))
-        self.assertIn({"name": "city 2-5", "bin": "Selects", "mediaPath": "/fake/media/broll_city.mp4"},
-                      listing["data"]["items"])
+        self.assertIn({"name": "city 2-5", "bin": "Selects", "mediaPath": "/fake/media/broll_city.mp4",
+                       "inputLutId": None}, listing["data"]["items"])
         self.assertEqual(out["transactions"][:3], ["sub", "sub [move to bin]", intro["data"]["undoLabel"]])
         self.assertEqual([(s["name"], s["hard"], s["takeVideo"], s["takeAudio"]) for s in out["subclips"]],
                          [("city 2-5", True, True, False), ("title intro", True, True, True)])
@@ -1562,6 +1590,7 @@ const h = require(process.argv[1]);
             "set_fps": {"items": [{"name": "broll_city.mp4"}], "fps": 25},
             "subclip": {"itemName": "broll_city.mp4", "name": "broll 1-2", "inSeconds": 1, "outSeconds": 2},
             "relink": {"itemName": "broll_city.mp4", "newPath": "/fake/media/broll_city_v2.mp4"},
+            "set_input_lut": {"items": [{"name": "broll_city.mp4"}], "lutId": "11111111-2222-4333-8444-555555555555"},
             "add_marker": {"atSeconds": 2, "name": "flag"},
             "list_markers": {}, "remove_marker": {"name": "harness marker"}, "list_sequences": {},
             "clone_sequence": {"keep": 3}, "save_project": {},
@@ -2335,7 +2364,8 @@ const h = require(process.argv[1]);
 
 SMOKE_PARAMS = {"videoTrack": 1, "audioTrack": 0, "atSeconds": 12, "itemName": "broll_city.mp4",
                 "copyPath": "/fake/media/broll_copy.mp4", "outputDir": "/fake/out", "displayName": "DeNoise",
-                "mogrtPath": "/fake/x.mogrt", "allowAaf": True}
+                "mogrtPath": "/fake/x.mogrt", "allowAaf": True, "lutId": "11111111-2222-4333-8444-555555555555",
+                "lutName": "camera_to_709.cube", "lutPath": "/fake/luts/camera_to_709.cube"}
 # what the mocks do not model (the live run decides): XMP / project metadata, Premiere adding a track
 MOCK_GAPS = {("relink", "Metadata.getXMPMetadata"), ("relink", "Metadata.getProjectMetadata"),
              ("implicit_track", "SequenceEditor#createInsertProjectItemAction past the last track")}

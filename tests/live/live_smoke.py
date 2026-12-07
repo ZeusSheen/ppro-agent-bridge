@@ -421,6 +421,7 @@ class Smoke:
                 self.params_three_time_bases()
                 self.transition()
                 self.replace_title()
+                self.transition_chain()
                 self.marker()
                 self.transcripts()
                 self.speech_to_text()
@@ -750,6 +751,56 @@ class Smoke:
         swapped = after and norm_path(after.get("mediaPath")) == norm_path(self.items["title_cn"].get("mediaPath"))
         self.check(name, bool(rep.get("verified")) and bool(swapped),
                    f"verified {rep.get('verified')}, now {after and after.get('mediaPath')}, problems {rep.get('problems')}")
+
+    def transition_chain(self):
+        """B3 (27.1 b49, 17 Nov 2026): four adjacent pieces A|B|C|D with a transition across each cut, each added from
+        the incoming clip's start as on the job. Taking off the one at C's start must leave the ones at B's and D's
+        start (it took B's along, 4 times of 4, while OTIO was not read between the panel's two calls)."""
+        name = "write: remove_transition takes one transition of a chain (A|B|C|D)"
+        match = self.pick_transition()
+        if not match:
+            return self.record("SKIP", name, "list_transition_names returned nothing")
+        if not self.can_write(name):
+            return
+        self.capture()
+        at = self.snap(max([c["end"] for c in self.placements] + [self.region_start]) + 2.0)
+        mfps = self.media.probe_media(str(self.files["broll"])).get("fps") or self.fps
+        pieces = []
+        for i in range(4):  # one second each, half a second apart in the source: a handle on both sides of every cut
+            in_s = round((1.0 + 0.5 * i) * mfps) / mfps
+            clip = self.insert(f"write: chain piece {i + 1}", "broll", at, in_s, in_s + round(mfps) / mfps)
+            if not clip:
+                return
+            pieces.append(clip)
+            at = clip["end"]
+        cuts = [c["start"] for c in pieces[1:]]
+        duration = (2 * round(0.15 * self.fps) + 0.1) / self.fps  # an even number of frames: half on each side
+
+        def at_cuts(found):
+            return [i for i, cut in enumerate(cuts) if any(abs(t["at"] - cut) <= 1.5 * self.frame for t in found)]
+        try:
+            for c in pieces[1:]:
+                self.ops.add_transition(self.rpc, track=self.vlabel, at=self.mid(c), match_name=match,
+                                        duration=duration, edge="start", double_sided=True,
+                                        label=f"{self.label}: chain {match}", expect_seq=self.seq.get("name"))
+            placed = at_cuts(self.otio_transitions("chain_before"))
+            if placed != [0, 1, 2]:
+                return self.record("FAIL", name, f"setup: transitions at cuts {placed}, wanted [0, 1, 2]")
+            target = self.mid(pieces[2])
+            dry = self.ops.remove_transition(self.rpc, track=self.vlabel, at=target, edge="start", dry_run=True)
+            got = self.ops.remove_transition(self.rpc, track=self.vlabel, at=target, edge="start",
+                                             label=f"{self.label}: chain remove", expect_seq=self.seq.get("name"))
+            left = at_cuts(self.otio_transitions("chain_after"))
+        except Exception as e:  # noqa: BLE001
+            return self.error(name, e, write=True)
+        finally:
+            self.capture()
+        asks = [f"{a.get('side')} {a.get('edge')}" for a in dry.get("asks") or []]
+        calls = [f"{c.get('side')} {c.get('edge')}: " + ("skipped" if "skipped" in c else f"removed {c.get('removed')}")
+                 for c in got.get("calls") or []]
+        self.check(name, bool(got.get("verified")) and left == [0, 2],
+                   f"transitions left at cuts {left} (wanted [0, 2]); owner {(dry.get('transition') or {}).get('owner')}, "
+                   f"asks {asks}, calls {calls}, via {got.get('via')}")
 
     def marker(self):
         name = "write: add_marker"

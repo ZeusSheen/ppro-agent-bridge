@@ -46,7 +46,8 @@ if str(HERE) not in sys.path:
 from live_smoke import PREFIX, REPO, Refused, Smoke, norm_path  # noqa: E402
 
 CASES = ["markers", "clip_props", "track", "selection", "blend_mode", "keyframes", "components", "lumetri",
-         "transitions", "audio_filter", "sequence_points", "properties", "project_items", "relink", "source_monitor",
+         "transitions", "audio_filter", "sequence_points", "properties", "project_items", "relink", "input_lut",
+         "source_monitor",
          "converter_exports", "mogrt", "sequences", "sequence_settings", "implicit_track",
          "save"]  # the bin goes last (remove_bin)
 PREFERRED_AUDIO = ("DeNoise", "降噪", "Parametric Equalizer", "参数均衡器", "Hard Limiter", "强制限幅", "Dynamics", "动态")
@@ -139,6 +140,11 @@ class ApiSmoke(Smoke):
             base["atSeconds"] = round(self.region_start + 1.0, 6)
         if case == "relink":
             base["copyPath"] = str(self.copy)
+        if case == "input_lut":  # without --lut-id the case only reads; a name / path is tried only when given
+            for key, value in (("lutId", self.args.lut_id), ("lutName", self.args.lut_name),
+                               ("lutPath", self.args.lut_path)):
+                if value:
+                    base[key] = value
         if case == "implicit_track":
             base["allowTrackAdd"] = True
         if case == "converter_exports" and self.args.aaf:
@@ -406,6 +412,9 @@ def parse_args(argv=None):
     p.add_argument("--media", required=True, help="folder with broll_audio.mp4 (tests/live/make_media.py)")
     p.add_argument("--case", action="append", choices=CASES, help="only these cases (repeatable; default all)")
     p.add_argument("--audio-effect", help="audio effect display name for audio_filter (default: a known DeNoise/EQ name)")
+    p.add_argument("--lut-id", help="input_lut: the id (GUID) of an input LUT this machine has, to set and take off again")
+    p.add_argument("--lut-name", help="input_lut: a LUT file name, to see whether the action takes one for an id")
+    p.add_argument("--lut-path", help="input_lut: a LUT file's path, to see whether the action takes one for an id")
     p.add_argument("--mogrt", help="'auto' (first template in Premiere's folder) or a .mogrt path; default: no insert")
     p.add_argument("--allow-track-add", action="store_true", help="run implicit_track (may add tracks no API removes)")
     p.add_argument("--phone-media", help="a phone clip to place and export frames from (black-frame check)")

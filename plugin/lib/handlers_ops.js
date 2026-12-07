@@ -192,17 +192,26 @@ module.exports = function (deps) {
       "and colours are not ops (unverified over UXP)");
   }
 
+  /* A point as {x, y}: Premiere 27.1 hands a point param's value back as [x, y] (live, 1 Dec 2026), the bridge
+     writes {x, y}; both shapes are one point here. Anything else: null. */
+  function asPoint(v) {
+    if (Array.isArray(v) && v.length === 2 && v.every((n) => typeof n === "number")) return { x: v[0], y: v[1] };
+    if (core.isPlainObject(v) && typeof v.x === "number" && typeof v.y === "number") return { x: v.x, y: v.y };
+    return null;
+  }
+
   function kindOf(v) {
     if (typeof v === "number") return "number";
     if (typeof v === "boolean") return "boolean";
-    if (core.isPlainObject(v) && typeof v.x === "number" && typeof v.y === "number") return "point";
+    if (asPoint(v)) return "point";
     return null;
   }
 
   function sameValue(got, want) {
     if (want.kind === "number") return typeof got === "number" && Math.abs(got - want.plain) <= VALUE_TOL * Math.max(1, Math.abs(want.plain));
     if (want.kind === "boolean") return got === want.plain;
-    return kindOf(got) === "point" && Math.abs(got.x - want.plain.x) <= VALUE_TOL && Math.abs(got.y - want.plain.y) <= VALUE_TOL;
+    const p = asPoint(got);
+    return !!p && Math.abs(p.x - want.plain.x) <= VALUE_TOL && Math.abs(p.y - want.plain.y) <= VALUE_TOL;
   }
 
   /* The param an op names on a clip: {comp, param, names} or NOT_FOUND. */
@@ -226,7 +235,8 @@ module.exports = function (deps) {
 
   async function paramValue(param) {
     const kf = await tryGet(() => param.getStartValue());
-    return effects.plainValue(kf ? kf.value : await tryGet(() => param.getValueAtTime(ppro.TickTime.createWithSeconds(0))));
+    const v = effects.plainValue(kf ? kf.value : await tryGet(() => param.getValueAtTime(ppro.TickTime.createWithSeconds(0))));
+    return asPoint(v) || v;  // one shape for points in before / readBack: {x, y}
   }
 
   /* ---------- bins ---------- */

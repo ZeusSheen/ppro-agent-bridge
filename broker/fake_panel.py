@@ -78,7 +78,7 @@ if str(REPO) not in sys.path:
 from ppro_bridge import auth, items as pitems, spec  # noqa: E402  (stdlib only)
 
 BROKER_URL = os.environ.get("PPRO_BRIDGE_URL", "ws://127.0.0.1:8017")
-VERSION = "0.7.2"
+VERSION = "0.7.3"
 PLUGIN_ID = "org.pproagentbridge.panel"  # the real panel's manifest id: its hello names it, as this one does
 FPS = 60000 / 1001
 TIMEBASE = "4237833600"  # ticks per frame at 59.94
@@ -233,6 +233,16 @@ STATE = {
     # "shiftKeepsTransitions": True — shift_items carries transitions along (27.1 drops them: B2)
     # "transitionsCentreAtNeighbours": True — add_transition at a cut with a neighbour centres it even when asked
     #   single-sided and keeps of the half over the neighbour only what its handle covers (27.1, live 6 Nov 2026)
+    # "transitionsInvisible": True — the track's transition count reads 0 (27.1 does not list a transition added over
+    #   UXP among the track's items; live 9 Nov 2026)
+    # "transitionFiling": True — remove_transition as 27.1 files transitions (live 9 and 17 Nov 2026): one that lies
+    #   entirely after its cut goes only with the START call of the clip that starts there, any other (across the cut,
+    #   or entirely before it) only with the END call of the clip that ends there; the other clip's call changes
+    #   nothing. Without it a call takes whatever is at that edit point (the documented model).
+    # "transitionCollateral": what else a call takes (B3: live 17 Nov 2026 build 49, a second transition went, 4 of 4;
+    #   7 Dec 2026 build 68: it is the END call, every time). "end": an END call also takes the transition at that
+    #   clip's start cut (as measured);
+    #   "start": a START call that finds nothing filed under it takes the one at the previous clip's start cut.
     # "sequenceSwitchLag": n — set_active_sequence replies "switched" but the switch lands only after n more
     #   get_project reads (True: never), as two quick switches did live on 27.1 (6 Nov 2026)
     "jobs": [],         # Speech-to-Text jobs (lost on reset, like on a panel reload)
@@ -1030,7 +1040,8 @@ def h_inspect_items(p):
 
 def h_list_project_items(p):
     require_project()
-    return {"items": [{"name": i["name"], "bin": i["bin"], "mediaPath": i["mediaPath"]} for i in STATE["items"]]}
+    return {"items": [{"name": i["name"], "bin": i["bin"], "mediaPath": i["mediaPath"],
+                       "inputLutId": i.get("inputLutId")} for i in STATE["items"]]}
 
 
 def h_export_frame(p):
@@ -1618,8 +1629,27 @@ def _target(p, action):
     return kind, idx, item_at(kind, idx, p["atSeconds"])
 
 
+def _removal_takes(vt, clip, edge):
+    """What one createRemoveVideoTransitionAction on `clip`'s `edge` takes off V<vt + 1> (see STATE's
+    transitionFiling and transitionCollateral)."""
+    cut = clip["start"] if edge == "start" else clip["end"]
+    on = [t for t in transitions() if t["videoTrack"] == vt]
+    hits = [t for t in on if abs(t["cut"] - cut) < EPS]
+    if STATE.get("transitionFiling"):
+        hits = [t for t in hits if (t["start"] >= cut - EPS) == (edge == "start")]
+    extra, also = STATE.get("transitionCollateral"), []
+    if extra == "end" and edge == "end" and hits:
+        also = [t for t in on if abs(t["cut"] - clip["start"]) < EPS]
+    elif extra == "start" and edge == "start" and not hits:
+        previous = next((o for o in track("video", vt) if o is not clip and abs(o["end"] - cut) <= EPS), None)
+        also = [t for t in on if previous and abs(t["cut"] - previous["start"]) < EPS]
+    return hits + [t for t in also if not any(t is h for h in hits)]
+
+
 def h_remove_transition(p):
-    """The transition at that edit point goes, whichever side of the cut it lies on (as the mocks model Premiere's
+    """One createRemoveVideoTransitionAction per call, as the panel makes them: the clip's own edge, then (without
+    byOtio, when the count did not drop) the neighbour's opposite edge; side "neighbour": only that one. By default a
+    call takes the transition at that edit point, whichever side of the cut it lies on (as the mocks model Premiere's
     documented call); the track's transition count before and after is the read-back, as in the panel."""
     require_sequence()
     vt, at, edge = p["videoTrack"], p["atSeconds"], p["edge"]
@@ -1641,22 +1671,35 @@ def h_remove_transition(p):
     if dry:
         return out
     label = p.get("undoLabel") or f"Agent: remove the transition at the {edge} of V{vt + 1} @{js_num(at)}s"
-    transact(label)
-    hit = [t for t in transitions() if t["videoTrack"] == vt and abs(t["cut"] - cut) < EPS]
-    if by_otio and before == 0:
-        STATE["transitions"] = [t for t in transitions() if not any(t is h for h in hit)]
-        return dict(out, removed=None, via="neighbour" if p.get("side") == "neighbour" else "clip", problems=[],
-                    transitionCount={"before": 0, "after": 0}, undoLabel=label)
-    if hit:
-        STATE["transitions"] = [t for t in transitions() if not any(t is h for h in hit)]
-    elif neighbour:
-        transact(label + " [neighbour]")  # the panel asks the neighbour's opposite edge too; nothing there either
+    opposite = "end" if edge == "start" else "start"
+
+    def ask(item, item_edge, undo):
+        transact(undo)
+        took = _removal_takes(vt, item, item_edge)
+        STATE["transitions"] = [t for t in transitions() if not any(t is h for h in took)]
+
+    if p.get("side") == "neighbour":
+        if not neighbour:
+            raise Coded("NOT_FOUND", f"No clip touches the {edge} of {clip['name']} on V{vt + 1}; nothing was changed.")
+        ask(neighbour, opposite, label + " [neighbour]")
+        n = on_track()
+        return dict(out, removed=True if n < before else None, via="neighbour", problems=[],
+                    transitionCount={"before": before, "after": n}, undoLabel=label)
+    ask(clip, edge, label)
     after = on_track()
-    if not hit:
+    via = "clip" if after < before else None
+    if not via and by_otio:  # one call per request: the caller's OTIO export says what it did
+        return dict(out, removed=None, via="clip", problems=[], transitionCount={"before": before, "after": after},
+                    undoLabel=label)
+    if not via and neighbour:
+        ask(neighbour, opposite, label + " [neighbour]")
+        after = on_track()
+        via = "neighbour" if after < before else None
+    if not via:
         raise Coded("NOT_FOUND", f"No transition at the {edge} of {clip['name']} ({round(cut, 6)}s) on V{vt + 1}: the "
                                  f"track still has {after} transition(s). Nothing was removed.", outcome="not_committed",
                     data={"transitionCount": {"before": before, "after": after}})
-    return dict(out, removed=True, via="clip", transitionCount={"before": before, "after": after}, undoLabel=label)
+    return dict(out, removed=True, via=via, transitionCount={"before": before, "after": after}, undoLabel=label)
 
 
 def h_remove_effect(p):
@@ -1891,6 +1934,54 @@ def h_relink(p):
     out.update(relinked=True, returned=True, refreshed=True, mediaPath=p["newPath"], offline=False,
                sameMedia=[{"item": item_ref(i), "mediaPathAfter": i["mediaPath"]} for i in others])
     return out
+
+
+_NO_LUT = re.compile(r"^(?:\{?0{8}-0{4}-0{4}-0{4}-0{12}\}?)?$")  # the panel's NO_LUT (plugin/lib/project.js)
+
+
+def _same_lut(a, b) -> bool:
+    return str(a or "").lower() == str(b or "").lower()
+
+
+def h_set_input_lut(p):
+    """The panel's set_input_lut on the flat item list: every named item (each reference must name one) gets the
+    LUT id, or none, in one transaction; items that already have it stay out of it. Read back from the same list."""
+    clear = p.get("none") is True
+    want = p["lutId"].strip() if isinstance(p.get("lutId"), str) else ""
+    if (want != "") if clear else (want == ""):
+        raise Coded("BAD_PARAMS", "Give lutId (the LUT's id) or none: true (clear the input LUT), one of the two.")
+    if not clear and _NO_LUT.match(want):
+        raise Coded("BAD_PARAMS", f'lutId {want} means "no LUT": pass none: true to clear the input LUT.')
+    target = None if clear else want
+    require_project()
+    hits, not_found = [], []
+    for r in p["items"]:
+        matches = match_items(r["name"], r.get("binPath"))
+        if not matches:
+            not_found.append(r["name"])
+        elif len(matches) > 1:
+            raise Coded("AMBIGUOUS", f'{len(matches)} project items are named "{r["name"]}" ('
+                        + ", ".join(item_ref(i) for i in matches) + "). Name one with its bin path.")
+        elif not any(matches[0] is h for h in hits):
+            hits.append(matches[0])
+    if not_found:
+        raise Coded("NOT_FOUND", f"No clip named: {', '.join(not_found)}")
+    rows = [{"item": item_ref(h), "before": h.get("inputLutId"), "changes": not _same_lut(h.get("inputLutId"), target)}
+            for h in hits]
+    todo = [h for h, row in zip(hits, rows) if row["changes"]]
+    out = {"dryRun": bool(p.get("dryRun")), "lutId": target, "items": rows, "changed": len(todo)}
+    if p.get("dryRun"):
+        return out
+    if not todo:
+        return dict(out, verified=True)
+    label = p.get("undoLabel") or (f"Agent: clear the input LUT of {len(todo)} item(s)" if clear
+                                   else f"Agent: input LUT {target} on {len(todo)} item(s)")
+    transact(label, len(todo))
+    for h in todo:
+        h["inputLutId"] = target
+    for h, row in zip(hits, rows):
+        row["after"] = h.get("inputLutId")
+    return dict(out, verified=True, undoLabel=label)
 
 
 def h_add_marker(p):
@@ -2652,7 +2743,8 @@ SMOKE_NEEDS = {  # mirrors requireInputs in plugin/lib/smoke.js
     "keyframes": ["videoTrack", "atSeconds"], "lumetri": ["videoTrack", "atSeconds"],
     "blend_mode": ["videoTrack", "atSeconds"], "selection": ["videoTrack", "atSeconds"],
     "clip_props": ["videoTrack", "atSeconds"], "track": ["videoTrack"], "project_items": ["itemName"],
-    "source_monitor": ["itemName"], "relink": ["itemName", "copyPath"], "converter_exports": ["outputDir"],
+    "source_monitor": ["itemName"], "relink": ["itemName", "copyPath"], "input_lut": ["itemName"],
+    "converter_exports": ["outputDir"],
     "cleanup_bin": ["binName"],
 }
 
@@ -3401,6 +3493,7 @@ HANDLERS = {  # in actions.json order
     "set_fps": h_set_fps,
     "subclip": h_subclip,
     "relink": h_relink,
+    "set_input_lut": h_set_input_lut,
     "add_marker": h_add_marker,
     "list_markers": h_list_markers,
     "remove_marker": h_remove_marker,
