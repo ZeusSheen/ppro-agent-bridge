@@ -16,7 +16,7 @@
 <meta property="og:description" content="Premiere Pro Agent Bridge 每个版本的变化，用大白话写：新增了什么、优化了什么、修复了什么。">
 <meta property="og:url" content="https://zeussheen.github.io/ppro-agent-bridge/zh/changelog.html">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:image" content="https://zeussheen.github.io/ppro-agent-bridge/og-image.png?v=0.7.2">
+<meta property="og:image" content="https://zeussheen.github.io/ppro-agent-bridge/og-image.png?v=0.7.3">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256' width='256' height='256'%3E%3Cdefs%3E%3ClinearGradient id='rim' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0.55'/%3E%3Cstop offset='0.5' stop-color='%23fff' stop-opacity='0.12'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0.26'/%3E%3C/linearGradient%3E%3CclipPath id='tile'%3E%3Crect width='256' height='256' rx='56'/%3E%3C/clipPath%3E%3C/defs%3E%3Crect width='256' height='256' rx='56' fill='%2314143F'/%3E%3Cg clip-path='url(%23tile)'%3E%3Cpath d='M0 96L64 96L64 160L176 160L176 208L0 208Z' fill='%239999FF'/%3E%3Cpath d='M80 96L256 96L256 208L192 208L192 144L80 144Z' fill='%23C2C2FF'/%3E%3C/g%3E%3Cpath d='M96 32H160V64L136 88V224H120V88L96 64Z' fill='%23FF7A1A'/%3E%3Crect width='256' height='256' rx='56' fill='none' stroke='url(%23rim)' stroke-width='2'%0A        vector-effect='non-scaling-stroke' clip-path='url(%23tile)'/%3E%3C/svg%3E">
 <link rel="icon" href="../favicon.ico" sizes="16x16 24x24 32x32 48x48 64x64 128x128 256x256">
@@ -277,7 +277,30 @@ button, .btn, summary { -webkit-user-select: none; user-select: none; }
       <h1>更新记录</h1>
       <p class="lead">每个版本用大白话写，最新的在最上面。完整的技术版更新日志在 <a href="https://github.com/ZeusSheen/ppro-agent-bridge#changelog">GitHub 上的 README</a> 里。</p>
     </div>
-    <nav aria-label="版本"><ul class="versions"><li><a href="#v0-7-2">0.7.2</a></li><li><a href="#v0-7-1">0.7.1</a></li><li><a href="#v0-7-0">0.7.0</a></li><li><a href="#v0-6-0">0.6.0</a></li><li><a href="#v0-5-1">0.5.1</a></li><li><a href="#v0-5-0">0.5.0</a></li><li><a href="#v0-4-0">0.4.0</a></li><li><a href="#v0-3-3">0.3.3</a></li><li><a href="#v0-3-2">0.3.2</a></li><li><a href="#v0-2">0.2</a></li></ul></nav>
+    <nav aria-label="版本"><ul class="versions"><li><a href="#v0-7-3">0.7.3</a></li><li><a href="#v0-7-2">0.7.2</a></li><li><a href="#v0-7-1">0.7.1</a></li><li><a href="#v0-7-0">0.7.0</a></li><li><a href="#v0-6-0">0.6.0</a></li><li><a href="#v0-5-1">0.5.1</a></li><li><a href="#v0-5-0">0.5.0</a></li><li><a href="#v0-4-0">0.4.0</a></li><li><a href="#v0-3-3">0.3.3</a></li><li><a href="#v0-3-2">0.3.2</a></li><li><a href="#v0-2">0.2</a></li></ul></nav>
+    <article class="release" id="v0-7-3" aria-labelledby="v0-7-3-h">
+      <div class="release-head"><h2 id="v0-7-3-h"><a href="#v0-7-3">0.7.3</a></h2><time class="when" datetime="2026-12-07">2026 年 12 月 7 日</time></div>
+      <section class="group">
+        <h3>新增</h3>
+        <ul>
+          <li>AI 助手可以一次给多个素材设置输入 LUT（剪辑 › 修改 › 颜色 › 输入 LUT），比如把相机拍的 Log 素材转成正常颜色，也可以再取消。</li>
+        </ul>
+      </section>
+      <section class="group">
+        <h3>优化</h3>
+        <ul>
+          <li>AI 助手开工前要读的东西少了：使用说明拆分了，它先读每个任务都要的那一小部分（40 KB，原来是 103 KB），其余的等任务用到才读。不碰 Premiere 的对话也更轻。</li>
+        </ul>
+      </section>
+      <section class="group">
+        <h3>修复</h3>
+        <ul>
+          <li>删除一个转场时，有时会把旁边的转场一起删掉。Premiere 有时会一次删两个，现在桥会立刻把另一个补回去，再检查整条轨道。那个转场如果在效果控件里改过设置，补回来的不会保留这些设置，AI 助手会告诉你。</li>
+          <li>设置位置（比如 运动 › 位置）其实成功了，却被报告为失败。现在会正确报告。</li>
+          <li>Premiere 停在开始界面、还没打开任何项目时，AI 助手打不开项目。现在可以了。</li>
+        </ul>
+      </section>
+    </article>
     <article class="release" id="v0-7-2" aria-labelledby="v0-7-2-h">
       <div class="release-head"><h2 id="v0-7-2-h"><a href="#v0-7-2">0.7.2</a></h2><time class="when" datetime="2026-11-16">2026 年 11 月 16 日</time></div>
       <section class="group">
