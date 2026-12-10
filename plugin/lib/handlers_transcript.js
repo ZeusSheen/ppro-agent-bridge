@@ -2,7 +2,7 @@
  * handlers_transcript: Premiere transcripts (list, export, import with read-back verification) and
  * Speech-to-Text jobs (transcribe_clip starts one and returns; list_transcripts reports the job table).
  * Factory module returning {actionName: async function (params, ctx)}.
- * deps: { ppro, core, projectLib }
+ * deps: { ppro, core, projectLib, build? } (build.dev: the callback import form runs on a dev build only)
  */
 module.exports = function (deps) {
   const ppro = deps.ppro;
@@ -212,7 +212,11 @@ module.exports = function (deps) {
       let method = "static";
       let result = await settle(hit.clip, prior.json);
       let callbackError = null;
-      if (result.words === 0 && callbackFormAvailable()) {
+      // The callback form crashed Premiere 27.1 b72 (10 Dec 2026, on the JSON Premiere itself exported): a release
+      // panel never calls it; a dev build still tries it (it was the fallback on builds where the static form failed).
+      const callbackAllowed = !!(deps.build && deps.build.dev === true);
+      if (result.words === 0 && callbackFormAvailable() && !callbackAllowed) method = "static (callback form off)";
+      if (result.words === 0 && callbackFormAvailable() && callbackAllowed) {
         method = "callback";
         try {
           const segments = await callbackImport(params.transcriptJson);

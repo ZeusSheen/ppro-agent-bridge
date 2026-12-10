@@ -1903,19 +1903,60 @@ def _render_checker(render_check, render_dir, preset, dry_run):
     return check
 
 
+def _split_method(rpc, info: dict | None, no_razor: bool) -> tuple[str, str]:
+    """("razor" | "clone_trim", why) for split_clip: the native razor only when the panel has the razor action and
+    reports capabilities.razor exactly true (an "unknown" flag is probed once more with ping --probe)."""
+    if no_razor:
+        return "clone_trim", "--no-razor"
+    info = info or {}
+    if "razor" not in (info.get("actions") or []):
+        return "clone_trim", "the loaded panel has no razor action (an older panel)"
+    flag = (info.get("capabilities") or {}).get("razor")
+    if flag == "unknown":
+        flag = (rpc("ping", {"probe": True}).get("capabilities") or {}).get("razor")
+    if flag is True:
+        return "razor", "the panel reports the razor capability (SequenceEditor#createRazorTrackAction)"
+    return "clone_trim", f"capabilities.razor is {json.dumps(flag)} on this Premiere build"
+
+
 def split_clip(rpc, *, track, at, label=None, dry_run=False, expect_seq=None, render_check=False, render_dir=None,
-               preset=None, probe_media=None) -> dict:
-    """Split the clip under `at` on one track without a razor: clone past the end, trim, head-trim the copy, clone
-    it to the cut, remove the parked copy (5 undo steps, no move: a move across clips renders silent / blank on
-    27.1) - the two halves keep every clip attribute (effects, volume, scaling). At a clip edge it is a no-op.
+               preset=None, probe_media=None, no_razor=False) -> dict:
+    """Split the clip under `at` on one track; the two halves keep every clip attribute (effects, volume, scaling).
+    With Premiere's native razor (one undo step, `razor` panel action; 27.1 build 72, pending a live test) when the
+    panel reports the razor capability, else - or with no_razor - without one: clone past the end, trim, head-trim the
+    copy, clone it to the cut, remove the parked copy (5 undo steps, no move: a move across clips renders silent /
+    blank on 27.1). `method` ("razor" | "clone_trim") and `methodReason` say which ran. At a clip edge it is a no-op.
     render_check: render the sequence afterwards and check both pieces play (rendercheck; render_dir keeps the files,
     preset is the WAV .epr). probe_media (ffprobe): media lengths, when a moved transition is put back next to a
     neighbour (B2)."""
-    items.require_command(rpc, "split_clip")
+    info = items.require_command(rpc, "split_clip", optional=("razor",))
+    method, why = _split_method(rpc, info, no_razor)
     _sequence(rpc, expect_seq)
-    return _editing.split_clip(rpc, track=track, at=at, label=label or f"Agent split {track} at {at}s", dry_run=dry_run,
-                               render_check=_render_checker(render_check, render_dir, preset, dry_run),
-                               probe_media=probe_media or media.probe_media)
+    report = _editing.split_clip(rpc, track=track, at=at, label=label or f"Agent split {track} at {at}s",
+                                 dry_run=dry_run, render_check=_render_checker(render_check, render_dir, preset, dry_run),
+                                 probe_media=probe_media or media.probe_media, method=method)
+    report["methodReason"] = why
+    return report
+
+
+def razor(rpc, *, track, at, linked=False, all_tracks=False, label=None, dry_run=False, expect_seq=None) -> dict:
+    """Premiere's native razor (27.1 build 72, pending a live test): cut the clip across `at` (snapped to the frame
+    grid) on `track` ("V1", "A2", ...) in one undo step - with `linked` its linked items too, with `all_tracks` every
+    track of that kind (SequenceEditor#createRazorAllTracksAction). The panel reads it back: `tracks` / `others` list
+    the clips at the cut before and after, `verified` that the clip now ends exactly at the cut and a piece starts there
+    with its source continuing (VERIFY_FAILED, committed, otherwise). Refused before any change (BAD_PARAMS) with no
+    clip across the time or on an edit point; UNSUPPORTED on a build without the razor."""
+    if linked and all_tracks:
+        raise _bad("--linked does not combine with --all-tracks")
+    if not isinstance(track, str) or not re.fullmatch(r"[VvAa][1-9][0-9]*", track.strip()):
+        raise _bad(f"track must be V1, V2, … or A1, A2, …, not {track!r}")
+    track = track.strip()
+    items.require_command(rpc, "razor")
+    _sequence(rpc, expect_seq)
+    params = {"track": str(track).upper(), "atSeconds": float(at), "linked": bool(linked),
+              "allTracks": bool(all_tracks), "dryRun": bool(dry_run),
+              "undoLabel": label or f"Agent razor {str(track).upper()} at {at}s"}
+    return rpc("razor", params)
 
 
 def cut_range(rpc, *, from_s, to_s, track=None, no_ripple=False, captions=None, srt=None, srt_offset=0.0,
@@ -2489,8 +2530,9 @@ def _resume_aaf(rpc, job_id, *, output, detach, stall_seconds, poll, sleep) -> d
 
 
 def export_aaf(rpc, *, output=None, embed_audio=None, audio_format=None, sample_rate=None, bits_per_sample=None,
-               handle_frames=None, mixdown_video=None, render_audio_effects=None, trim_sources=None, overwrite=False,
-               dry_run=False, job=None, detach=False, stall_seconds=180.0, poll=2.0, sleep=time.sleep) -> dict:
+               handle_frames=None, mixdown_video=None, render_audio_effects=None, trim_sources=None,
+               explode_to_mono=None, interleave_without_effects=None, preserve_parent_folder=None,
+               video_mixdown_preset=None, overwrite=False, dry_run=False, job=None, detach=False, stall_seconds=180.0, poll=2.0, sleep=time.sleep) -> dict:
     """Export the active sequence as an AAF inside Premiere (export_aaf: ProjectConverter.exportAAF; the project does
     not change), as a job polled with export_status every `poll` s and no time limit. Options left at None are not
     sent (Premiere's defaults); the panel applies the others with AAFExportOptions' setters and reports them
@@ -2506,7 +2548,9 @@ def export_aaf(rpc, *, output=None, embed_audio=None, audio_format=None, sample_
         raise _bad("--stall-seconds and the poll interval must be > 0")
     given = {"embedAudio": embed_audio, "audioFormat": audio_format, "sampleRate": sample_rate,
              "bitsPerSample": bits_per_sample, "handleFrames": handle_frames, "mixdownVideo": mixdown_video,
-             "renderAudioEffects": render_audio_effects, "trimSources": trim_sources}
+             "renderAudioEffects": render_audio_effects, "trimSources": trim_sources,
+             "explodeToMono": explode_to_mono, "interleaveWithoutEffects": interleave_without_effects,
+             "preserveParentFolder": preserve_parent_folder, "videoMixdownPresetPath": video_mixdown_preset}
     options = {k: v for k, v in given.items() if v is not None}  # the panel's param names, None = not sent
     if job:
         if dry_run or options:
@@ -2521,6 +2565,12 @@ def export_aaf(rpc, *, output=None, embed_audio=None, audio_format=None, sample_
     paths.check(output, what="--output", ext=".aaf")
     out = paths.resolved(output)
     _check_new_output(out, "AAF", overwrite)
+    if options.get("videoMixdownPresetPath") is not None:
+        paths.check(options["videoMixdownPresetPath"], what="--video-mixdown-preset", ext=".epr")
+        preset = paths.resolved(options["videoMixdownPresetPath"])
+        if not preset.is_file():
+            raise _bad(f"--video-mixdown-preset: no preset file {preset}. Nothing was sent.")
+        options["videoMixdownPresetPath"] = str(preset)
     items.require_command(rpc, "export_aaf")
     seq = rpc("get_sequence")
     plan = {"dryRun": bool(dry_run), "output": str(out), "options": options,
@@ -2696,9 +2746,17 @@ def apply_preset(rpc, *, track, preset, at=None, from_s=None, to_s=None, mode="i
 
 # apply_ops' ops and query's names, from actions.json (the panel's whitelist; each op carries its own param spec).
 OP_NAMES = tuple(spec.action("apply_ops")["params"]["ops"]["items"]["variants"])
+# Caution ops (0.8; their variant's "caution" says why): they remove or redirect the user's own work, or change
+# Premiere itself (a workspace, a preference, AME's queue), outside Edit > Undo. apply_ops refuses them unless
+# confirm_caution (CLI --confirm-caution); a dry run needs no confirmation. The MCP server confirm-gates them with the
+# removing ops.
+CAUTION_OPS = frozenset(n for n, v in spec.action("apply_ops")["params"]["ops"]["items"]["variants"].items()
+                        if v.get("caution"))
 REMOVING_OPS = frozenset(n for n, v in spec.action("apply_ops")["params"]["ops"]["items"]["variants"].items()
-                         if v.get("removes"))
+                         if v.get("removes")) | CAUTION_OPS
 QUERY_NAMES = tuple(spec.action("query")["params"]["what"]["enum"])
+# The built-in reads' own flags. A read from a category fragment (ppro_bridge/spec_parts/) is not listed: it takes its
+# params through query's `params` (--params), checked against its variant in actions.json like every request.
 _QUERY_OPTIONS = {"clips": {"track", "at", "from_s", "to_s"}, "clip": {"track", "at", "max_keyframes"},
                   "markers": set(), "bins": {"bin"}, "sequence": set()}
 _QUERY_FLAGS = {"track": "--track", "at": "--at", "from_s": "--from", "to_s": "--to", "bin": "--bin",
@@ -2729,13 +2787,22 @@ def read_ops(source) -> list:
     return doc
 
 
-def apply_ops(rpc, *, ops, label=None, dry_run=False, expect_seq=None) -> dict:
+def apply_ops(rpc, *, ops, label=None, dry_run=False, expect_seq=None, confirm_caution=False) -> dict:
     """Several whitelisted small writes in ONE transaction with one undo step (the panel's apply_ops): `ops` is a list
     of {"op": name, ...its params} (or a JSON file / JSON text holding one). Every op is checked against its spec here
     and again in the panel, its target resolved, every Action built before anything commits; afterwards each op is
     read back (results[i].readBack / verified). A dry run resolves and checks everything and changes nothing.
-    sequence.set_player_position runs after the transaction and is not an undo step (notUndoable)."""
+    sequence.set_player_position runs after the transaction and is not an undo step (notUndoable). A caution op
+    (CAUTION_OPS) runs only with confirm_caution; without it nothing is sent (CONFIRM_REQUIRED)."""
     listed = read_ops(ops)
+    caution = [(i, o["op"]) for i, o in enumerate(listed) if isinstance(o, dict) and o.get("op") in CAUTION_OPS]
+    if caution and not dry_run and not confirm_caution:
+        variants = spec.action("apply_ops")["params"]["ops"]["items"]["variants"]
+        why = "; ".join(f"ops[{i}] {name}: {variants[name]['caution']}" for i, name in caution)
+        raise BridgeError(f"apply_ops: {why}. Nothing was sent. Run it with --dry-run to check it, then again with "
+                          "--confirm-caution once the user agreed.", code="CONFIRM_REQUIRED", outcome="not_committed",
+                          data={"caution": [{"index": i, "op": name, "why": variants[name]["caution"]}
+                                            for i, name in caution]})
     params = {"ops": listed, "dryRun": bool(dry_run)}
     if label:
         params["undoLabel"] = label
@@ -2755,17 +2822,48 @@ def apply_ops(rpc, *, ops, label=None, dry_run=False, expect_seq=None) -> dict:
     return result
 
 
-def query(rpc, *, what, track=None, at=None, from_s=None, to_s=None, bin=None, max_keyframes=None) -> dict:
+def read_query_params(source) -> dict:
+    """query's `params` (--params): that read's own params as actions.json names them, from a dict, JSON text
+    ("{...}") or a JSON file; None is {}. Anything else, and a "what" in it, is BAD_PARAMS."""
+    if source is None:
+        return {}
+    doc = source
+    if isinstance(source, (str, Path)):
+        text = str(source).strip()
+        if text.startswith(("{", "[")):
+            where = "the inline JSON"
+        else:
+            p = _in_file(text, "--params").expanduser()
+            if not p.is_file():
+                raise BridgeError(f"File not found: {p.resolve()}", code="FILE_NOT_FOUND", outcome="not_committed")
+            where, text = p.name, p.read_text(encoding="utf-8-sig")
+        try:
+            doc = json.loads(text)
+        except json.JSONDecodeError as e:
+            raise _bad(f"{where} is not valid JSON ({e})") from e
+    if not isinstance(doc, dict) or "what" in doc:
+        raise _bad('query --params takes a JSON object of that read\'s own params ({"name": value, ...}); --what '
+                   "names the read")
+    return dict(doc)
+
+
+def query(rpc, *, what, track=None, at=None, from_s=None, to_s=None, bin=None, max_keyframes=None,
+          params=None) -> dict:
     """A whitelisted read by name (the panel's query): clips (on `track`s, default all; under `at` or touching
     [from_s, to_s]), clip (one track and `at`: its components and params), markers, bins (under `bin`, a bin path),
-    sequence (frame size, fps, duration, player position, in / out point, tracks). Each takes only its own options."""
+    sequence (frame size, fps, duration, player position, in / out point, tracks). Each takes only its own options.
+    `params` (a dict, JSON text or a JSON file) passes a read's own params as actions.json names them: the way to
+    call a read that has no options of its own here; every request is checked against its variant in the spec."""
     if what not in QUERY_NAMES:
         raise _bad(f'Unknown query "{what}"; one of {", ".join(QUERY_NAMES)}')
+    own = read_query_params(params)
+    options = _QUERY_OPTIONS.get(what, frozenset())
     given = {k: v for k, v in (("track", track), ("at", at), ("from_s", from_s), ("to_s", to_s), ("bin", bin),
                                ("max_keyframes", max_keyframes)) if v is not None}
-    extra = sorted(set(given) - _QUERY_OPTIONS[what])
+    extra = sorted(set(given) - options)
     if extra:
-        takes = ", ".join(_QUERY_FLAGS[k] for k in sorted(_QUERY_OPTIONS[what])) or "no options"
+        takes = ", ".join(_QUERY_FLAGS[k] for k in sorted(options)) or ("no options" if what in _QUERY_OPTIONS
+                                                                        else "--params only")
         raise _bad(f"query --what {what} takes {takes}; not {', '.join(_QUERY_FLAGS[k] for k in extra)}")
     tracks = [str(t).strip().upper() for t in _as_list(track) or []]
     params = {"what": what}
@@ -2786,6 +2884,10 @@ def query(rpc, *, what, track=None, at=None, from_s=None, to_s=None, bin=None, m
             params.update(fromSeconds=from_s, toSeconds=to_s)
     elif what == "bins" and bin is not None:
         params["bin"] = bin
+    twice = sorted(k for k in own if k in params)
+    if twice:
+        raise _bad(f"query: {', '.join(twice)} is given by an option and in --params; give it once")
+    params.update(own)
     problems = spec.check_params("query", params)
     if problems:
         raise BridgeError("query: " + "; ".join(problems), code="BAD_PARAMS", outcome="not_committed",

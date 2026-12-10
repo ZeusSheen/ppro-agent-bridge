@@ -70,6 +70,7 @@ META = ("find_tool", "describe_tool", "run_tool")
 
 OUTPUT_DESTS = {"output", "dir", "out_dir", "render_dir", "report"}  # options naming a file or folder to write
 HIDDEN = {"remove_items": {"confirm_ripple"},  # `confirm: true` gives it
+          "apply_ops": {"confirm_caution"},  # `confirm: true` gives it
           "transcribe": {"digest"},  # its digest is text after the JSON: use transcript_digest
           "transcript_digest": {"json", "min_conf"}}  # always --json; min_conf only flags the text form
 FORCED = {"transcript_digest": ["--json"]}
@@ -144,8 +145,10 @@ GATES = {
                         when=lambda a: a.get("mode") == "insert", condition="with `mode: insert`"),
     "import_transcript": Gate("refuse", "replaces the transcript the clip already has",
                               when=lambda a: bool(a.get("replace")), condition="with `replace`"),
-    "apply_ops": Gate("dry_run", "removes what that op names", when=_removes,
-                      condition="when an op removes something (marker.remove)"),
+    "apply_ops": Gate("dry_run", "removes what that op names, or changes the user's work or Premiere itself outside "
+                      "Edit > Undo", when=_removes, confirm_sets={"confirm_caution": True},
+                      condition="when an op removes something (marker.remove) or is a caution op (project.close, "
+                                "workspace.load, ...)"),
 }
 
 LOCAL_DOCS = {

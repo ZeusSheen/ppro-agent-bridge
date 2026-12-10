@@ -3,6 +3,7 @@
 
   python tests/live/api_smoke.py --media DIR [--case NAME ...] [--audio-effect NAME] [--mogrt auto|PATH]
                                  [--allow-track-add] [--phone-media FILE] [--watch-tracks] [--video-preset EPR]
+                                 [--b72-writes] [--b72-export] [--b72-risky]
                                  [--keep] [--url ws://127.0.0.1:8017] [--out DIR]
 
 1. probe_api: the full API inventory of this build (probe_api.json) and the watch list of calls the port needs.
@@ -27,6 +28,49 @@ with remove_project_items after a dry run (kept, with a note, under --keep or wh
 removes), --phone-media, --watch-tracks (asks you to add a track). A case whose outcome is unknown, or a stuck panel,
 stops the remaining cases; cleanup still runs.
 
+Premiere 27.1 build 72 (b72_*): members Adobe has not documented or typed yet, whose argument lists are unknown.
+b72_signatures runs by default and changes nothing: typeof / length / source text of each member, candidate argument
+lists for each create*Action built inside lockedAccess and never added to a transaction, a positional type oracle
+(per argument position: which types the binding accepts, from its "Not Enough Parameters" / "Illegal Parameter type"
+errors; build-only, and for exportSequenceWithArea / EffectPresets.createFile only up to positions where every call
+still errors), and reads (track lock / target / mute, open projects, workspace ids); it fails a step if anything
+moved. b72_subclip_time (default too, like project_items) makes a subclip of the test media (1.001-3.003 s) in this
+run's bin, places it whole after everything on the scratch tracks, records every time reader of the subclip, its
+Media, its source and the placed clips (which one gives the subclip's start in the source file?), then removes the
+placed clips and the subclip. The others execute undocumented actions, so they are opt-in, to be run once
+b72_signatures has shown which forms build:
+  --b72-writes  b72_track_state (lock, then target, the scratch video and audio tracks, each put back at once and read
+                back; a lock it cannot take off stops the remaining writes and is printed as LOCKED: unlock it in
+                the track header), b72_clip_speed (the scratch clip at 200 %, reversed, back to 100 % forward,
+                ripple off), b72_new_items (an adjustment layer, a colour matte and a transparent video made in
+                this run's bin, then removed) and b72_settings_types (on a clone of the active sequence that stays
+                inactive and is deleted: every value form for setVideoPixelAspectRatio, setVideoDisplayFormat,
+                setAudioSampleRate and setAudioDisplayFormat, one createSetSettingsAction per try, which reads back)
+                and b72_preset_file (EffectPresets.createFile: the argument count with strings into a missing folder,
+                then the options-object forms live b72's errors point at (<object>, [Component], {name, path / filePath
+                / presetPath / outputPath / file, timingMode / type / kind}; the first that returns stops every later
+                call; the file's first characters reported), then plausible forms with the scratch clip's Motion component, each writing its own
+                pab_b72_preset_*.prfpset into --out, never over an existing file; when none returns, the positional
+                type oracle over its 3 positions (timing-mode constants first at position 3, a path into --out,
+                numbers, Component / [Component] / VideoComponentChain / TrackItem ...; full lists, up to 4400
+                calls / 60 s); the runner checks the file; the scratch clip's chain must be unchanged)
+                and b72_mogrt_dump (Premiere's Basic Title.mogrt, or --mogrt PATH, inserted one second past the
+                scratch clip on its track; every component and every param's getStartValue / getValueAtTime
+                described (type, class, keys, prototype members, String / JSON cut to 300, MogrtText / MogrtComment
+                instanceof and casts) right after the insert and 2.5 s later, MogrtText's static members listed;
+                the clip and any project item it made removed. Why mogrt.text found no text on live b72).
+  --b72-risky   b72_selection, last: Sequence#setSelection in round 3's form only (createEmptySelection callback,
+                addItem of the scratch video clip, setSelection inside it), the call that crashed Premiere 27.1 b72
+                on 9 Dec in another form. One request per step (before / set / reads / restore); before each the
+                runner prints the step (flushed) and saves report.json, so if Premiere quits the last line says where.
+                Nothing is written while the timeline selection is not empty.
+  --b72-export  b72_export_area (two seconds of the scratch clip as sequence in/out, rendered with
+                exportSequenceWithArea and the video export check's preset into --out, one file per argument form
+                tried, never over an existing file; then the same two seconds as the work area; ffprobe checks
+                each length; when no form renders, a type oracle over 6 positions (files only in --out, the preset
+                a copy there); the in/out and the work area are put back).
+The signature findings are printed at the end ("b72 findings") and kept in report.json (b72Summary).
+
 Output: report.json, api_smoke.md (one row per step: case | api | status | detail | ms) and probe_api.json in --out.
 Exit code: 0 no fail/error, 1 at least one, 2 refused or could not start.
 """
@@ -45,11 +89,31 @@ if str(HERE) not in sys.path:
 
 from live_smoke import PREFIX, REPO, Refused, Smoke, norm_path  # noqa: E402
 
-CASES = ["markers", "clip_props", "track", "selection", "blend_mode", "keyframes", "components", "lumetri",
+CASES = ["b72_signatures",  # read only, first: it sees the scratch region before any write
+         "b72_subclip_time",  # a subclip placed after the scratch clip and read; removed again
+         "markers", "clip_props", "track", "selection", "blend_mode", "keyframes", "components", "lumetri",
          "transitions", "audio_filter", "sequence_points", "properties", "project_items", "relink", "input_lut",
          "source_monitor",
          "converter_exports", "mogrt", "sequences", "sequence_settings", "implicit_track",
+         # opt-in, late: a lock left on blocks only what follows; the export may render longest
+         "b72_clip_speed", "b72_new_items", "b72_settings_types", "b72_track_state", "b72_export_area",
+         "b72_preset_file", "b72_mogrt_dump",
+         "b72_selection",  # --b72-risky, the last write: if it takes Premiere down, nothing else is lost
          "save"]  # the bin goes last (remove_bin)
+# --b72-writes (b72_export_area: --b72-export; b72_selection: --b72-risky)
+B72_WRITES = ("b72_track_state", "b72_clip_speed", "b72_new_items", "b72_settings_types", "b72_preset_file",
+              "b72_mogrt_dump")
+# b72_mogrt_dump's template when --mogrt names none: from Premiere's installed templates folder, else the Premiere
+# (Beta) or release install under PAB_LIVE_ADOBE_ROOTS or %ProgramFiles%\Adobe (tests/live/cases/effects.py does the same)
+BASIC_TITLE = "Basic Title.mogrt"
+ADOBE_ROOTS = [r for r in os.environ.get("PAB_LIVE_ADOBE_ROOTS", "").split(os.pathsep) if r] + [
+    str(Path(os.environ.get("ProgramFiles", "")) / "Adobe")]
+BUNDLED_MOGRT = next((app / "Essential Graphics" / BASIC_TITLE
+                      for root in ADOBE_ROOTS
+                      for app in sorted(Path(root).glob("Adobe Premiere Pro*"), key=lambda p: "(Beta)" not in p.name)
+                      if (app / "Essential Graphics" / BASIC_TITLE).is_file()),
+                     Path(ADOBE_ROOTS[-1]) / "Adobe Premiere Pro (Beta)" / "Essential Graphics" / BASIC_TITLE)
+SELECTION_STEPS = ("before", "set", "reads", "restore")
 PREFERRED_AUDIO = ("DeNoise", "降噪", "Parametric Equalizer", "参数均衡器", "Hard Limiter", "强制限幅", "Dynamics", "动态")
 STATUS = {"pass": "PASS", "fail": "FAIL", "error": "FAIL", "absent": "KNOWN_ISSUE", "skipped": "SKIP"}
 STOP_CODES = {"PANEL_STUCK", "PANEL_TIMEOUT", "PANEL_DISCONNECTED", "TIMEOUT", "CONNECTION_CLOSED"}
@@ -82,6 +146,12 @@ def find_video_preset(explicit=None):
             if hits:
                 return str(hits[0])
     return None
+
+
+def area_paths(base: Path):
+    """The files b72_export_area may write for outputPath `base`: <stem>_form<n><ext>, one per argument form (smoke.js
+    formPath)."""
+    return [base.with_name(f"{base.stem}_form{tag}{n}{base.suffix}") for tag in ("", "wa") for n in range(1, 6)]
 
 
 class ApiSmoke(Smoke):
@@ -149,6 +219,10 @@ class ApiSmoke(Smoke):
             base["allowTrackAdd"] = True
         if case == "converter_exports" and self.args.aaf:
             base["allowAaf"] = True
+        if case in B72_WRITES and self.args.b72_writes:
+            base["allowB72Writes"] = True
+        if case in ("b72_signatures", "b72_new_items"):  # the run's own bin: new items go there (signatures: built only)
+            base["binName"] = self.bin
         if "/" in base["itemName"]:
             base["binPath"], base["itemName"] = base["itemName"].rsplit("/", 1)
         if self.args.allow_project:
@@ -206,6 +280,23 @@ class ApiSmoke(Smoke):
             path = str(found[0])
         self.run_case("mogrt", {"mogrtPath": path})
 
+    def mogrt_dump(self):
+        """b72_mogrt_dump: Basic Title.mogrt (or --mogrt PATH) one second past the scratch clip's end on its track."""
+        name = "api: b72_mogrt_dump"
+        path = Path(self.args.mogrt) if self.args.mogrt and self.args.mogrt != "auto" else None
+        if path is None:
+            try:
+                folder = (self.ops.query(self.rpc, what="mogrt.installed_path").get("entries") or [{}])[0].get("path")
+            except self.BridgeError:
+                folder = None
+            candidates = ([Path(folder) / BASIC_TITLE] if folder else []) + [BUNDLED_MOGRT]
+            path = next((c for c in candidates if c.is_file()), None)
+        if not path or not path.is_file():
+            return self.record("SKIP", name, f"no {BASIC_TITLE} in Premiere's templates folder or {BUNDLED_MOGRT.parent}; "
+                                             "pass --mogrt PATH")
+        at = self.snap(self.scratch["end"] + 1.0)
+        return self.run_case("b72_mogrt_dump", {"mogrtPath": str(path), "atSeconds": round(at, 6)})
+
     def save(self):
         proj = Path((self.project.get("path") or "").removeprefix("\\\\?\\"))
         before = proj.stat().st_mtime if proj.is_file() else None
@@ -216,6 +307,149 @@ class ApiSmoke(Smoke):
         elif reply is not None:
             self.check("check: Project#save wrote the file", before is not None and after is not None and after > before,
                        f"mtime {before} -> {after}")
+
+    def track_state(self):
+        """b72_track_state: a lock it could not take off blocks every edit on that track (the cleanup's too)."""
+        reply = self.run_case("b72_track_state")
+        tracks = f"{self.vlabel} / {self.alabel}"
+        if reply is None:
+            if not self.writes_stopped:
+                self.writes_stopped = "b72_track_state: no answer"
+            return self.record("FAIL", "b72: TRACK LOCK STATE UNKNOWN", f"the case did not answer: look at {tracks} in "
+                                                                       "Premiere and unlock them if they are locked")
+        if not reply:  # not run (writes already stopped): run_case recorded the SKIP
+            return False
+        stuck = [x for x in reply.get("leftovers") or [] if "LOCKED" in x]
+        if stuck:
+            if not self.writes_stopped:
+                self.writes_stopped = "b72_track_state: a scratch track may still be locked"
+            self.record("FAIL", "b72: TRACK LOCK LEFT ON", "; ".join(stuck) + " (the remaining writes are skipped; the "
+                                                         "cleanup cannot remove clips from a locked track)")
+
+    def risky_selection(self):
+        """b72_selection, one request per step. Before each: the step printed (flushed) and report.json saved, so a
+        Premiere that quits mid-call leaves the step it died in on screen and on disk."""
+        name = "api: b72_selection"
+        if not self.args.b72_risky:
+            return self.record("SKIP", name, "opt-in: --b72-risky (Sequence#setSelection crashed Premiere 27.1 b72 once)")
+        status = {}
+        for step in SELECTION_STEPS:
+            if step == "reads" and status.get("set") != "pass":
+                continue  # nothing selected to read
+            self.report["lastRiskyStep"] = f"b72_selection {step}"
+            self.write_json("report.json", dict(self.report, partial=True))
+            print(f"{'RUNNING':<11} {name} step {step}: if Premiere quits now, this is the call", flush=True)
+            reply = self.run_case("b72_selection", {"allowB72Risky": True, "selectionStep": step})
+            if reply is None:
+                self.record("FAIL", f"{name}: no answer at step {step}", "the panel did not reply: if Premiere quit, "
+                            f"the crash is in step {step}; see the panel log's last 'api_smoke b72_selection' line")
+                return None
+            steps = reply.get("steps") or []
+            status[step] = steps[0]["status"] if steps else None
+            if step == "before" and status[step] != "pass":
+                return self.record("SKIP", f"{name}: set", "the before step did not pass (something is selected, or no "
+                                                         "scratch clip): nothing written")
+        return status  # report["lastRiskyStep"] stays: the last step sent
+
+    def export_area(self):
+        """b72_export_area: a short in/out range, then the same range as the work area, rendered with
+        exportSequenceWithArea; each file's length checked with ffprobe."""
+        name = "api: b72_export_area"
+        if not self.args.b72_export:
+            return self.record("SKIP", name, "opt-in: --b72-export (renders a file)")
+        if self.writes_stopped:
+            return self.record("SKIP", name, "stopped after an uncertain write")
+        preset = find_video_preset(self.args.video_preset)
+        if not preset:
+            return self.record("SKIP", name, "no H.264 Match Source preset found; pass --video-preset")
+        base = self.out / f"export_area_{self.run_id}.mp4"
+        taken = [str(p) for p in area_paths(base) if p.exists()]
+        if taken:  # the panel writes <stem>_form<n><ext>, one per form it tries: never over an existing file
+            return self.record("FAIL", name, f"not overwriting {', '.join(taken)}")
+        # the panel's oracle may pass the preset where the output goes: it only ever gets a copy in the run's folder
+        copy = self.out / f"export_area_preset_{self.run_id}.epr"
+        shutil.copyfile(preset, copy)
+        reply = self.run_case("b72_export_area", {"allowExport": True, "outputPath": str(base), "presetPath": str(copy)})
+        oracle = next((s for s in (reply or {}).get("steps") or [] if "type oracle over 6" in s.get("api", "")), None)
+        if oracle and oracle.get("status") == "pass" and isinstance(oracle.get("detail"), dict):
+            got = Path(oracle["detail"].get("path") or "")
+            info = self.media.probe_media(str(got)) if got.is_file() else {}
+            self.check("check: b72 export file (oracle)", got.is_file(), f"{got.name}: {info.get('duration')}s; "
+                       f"list {oracle['detail'].get('calledThrough')}", probe=info)
+        for label in ("in to out", "work area"):
+            check = f"check: b72 export file ({label})"
+            step = next((s for s in (reply or {}).get("steps") or []
+                         if s.get("api") == f"EncoderManager#exportSequenceWithArea ({label})"), None)
+            if not step or step.get("status") != "pass" or not isinstance(step.get("detail"), dict):
+                self.record("SKIP", check, "the export step did not pass")
+                continue
+            d = step["detail"]
+            path = Path(d.get("path") or "")
+            lo, hi = (list(d.get("inOut") or []) + [None, None])[:2]
+            want = hi - lo if isinstance(lo, (int, float)) and isinstance(hi, (int, float)) else None
+            info = self.media.probe_media(str(path)) if path.is_file() else {}
+            got = info.get("duration")
+            ok = (path.is_file() and path.stat().st_size > 0 and want is not None and got is not None
+                  and abs(float(got) - want) <= max(2 * self.frame, 0.1))
+            self.check(check, ok, f"{path.name}: {got}s, want {want}s ({label} {lo}-{hi}; the whole sequence is "
+                                  f"{self.seq.get('durationSeconds')}s); form {d.get('form')}", probe=info)
+
+    def b72_summary(self):
+        """One line per b72 step, printed at the end of the run and kept in report.json."""
+        lines = []
+        for key, reply in self.cases.items():
+            if not key.startswith("b72_"):
+                continue
+            for s in (reply or {}).get("steps") or []:
+                d = s.get("detail") if isinstance(s.get("detail"), dict) else {}
+                parts = [f"{s.get('status', '?'):<7} {s.get('api')}"]
+                shape = d.get("shape")
+                if isinstance(shape, dict) and shape.get("typeof"):
+                    parts.append(f"[{shape.get('typeof')}/{shape.get('length', '-')}]")
+                cands = d.get("candidates")
+                if isinstance(cands, list):
+                    built = [c.get("args") for c in cands if c.get("built")]
+                    threw = [c for c in cands if not c.get("built")]
+                    parts.append(("builds " + ", ".join(built)) if built else "nothing builds")
+                    if threw:
+                        parts.append(f"| {threw[0].get('args')} threw: {str(threw[0].get('threw'))[:70]}")
+                if isinstance(d.get("accepted"), dict):  # the type oracle: accepted types per position
+                    parts.append("accepts " + " | ".join(f"{k}: {','.join(v)}" for k, v in d["accepted"].items() if v))
+                    if isinstance(d.get("built"), dict):
+                        parts.append(f"builds ({', '.join(d['built'].get('args') or [])})")
+                    if d.get("calledThrough"):
+                        parts.append(f"CALLED THROUGH {json.dumps(d['calledThrough'], ensure_ascii=False)[:60]}")
+                for k in ("form", "want", "got", "LOCKED", "why", "locked", "targeted", "count", "ids", "unit", "start", "args"):
+                    if d.get(k) is not None:
+                        parts.append(f"{k} {json.dumps(d[k], ensure_ascii=False)[:80]}")
+                if isinstance(d.get("defaults"), dict):  # ClipSpeedOptions: what a fresh one reads (the speed unit)
+                    parts.append(f"defaults {json.dumps(d['defaults'], ensure_ascii=False)[:110]}")
+                tracks = {k: v for k, v in d.items() if isinstance(v, dict) and "locked" in v and "kind" in v}
+                if tracks:  # the track state reads, as label:locked targeted muted (1 / 0 / ? unreadable)
+                    flags = ("locked", "targeted", "muted")
+                    parts.append(" ".join(k + ":" + "".join("1" if v.get(f) is True else "0" if v.get(f) is False else "?"
+                                                            for f in flags) for k, v in tracks.items())
+                                 + " (locked targeted muted)")
+                if not isinstance(s.get("detail"), dict) and s.get("detail"):
+                    parts.append(str(s["detail"])[:90])
+                lines.append(" ".join(parts)[:300])
+        if lines:
+            self.report["b72Summary"] = lines
+            print("\nb72 findings (Premiere 27.1 build 72; details in report.json):\n  " + "\n  ".join(lines), flush=True)
+
+    def preset_file(self):
+        """b72_preset_file: the form that returned wrote its file into --out (checked on disk; the file stays)."""
+        reply = self.run_case("b72_preset_file") or {}
+        # a guessed form that returned, else the type oracle's argument list that returned
+        step = next((s for s in reply.get("steps") or [] if isinstance(s.get("detail"), dict)
+                     and (s["detail"].get("form") or s["detail"].get("calledThrough")) and s["detail"].get("path")), None)
+        if not step or step.get("status") != "pass":
+            return self.record("SKIP", "check: b72 preset file", "no argument list of EffectPresets.createFile returned")
+        p = Path(step["detail"]["path"])
+        inside = p.resolve().parent == Path(self.out).resolve()
+        how = step["detail"].get("form") or (step["detail"].get("calledThrough") or {}).get("args")
+        return self.check("check: b72 preset file written (in --out)", inside and p.is_file() and p.stat().st_size > 0,
+                          f"{p} ({p.stat().st_size if p.is_file() else 0} bytes), arguments {how}")
 
     def converter_files(self):
         reply = self.cases.get("converter_exports") or {}
@@ -378,6 +612,18 @@ class ApiSmoke(Smoke):
                         continue  # after the cleanup: the saved file must not hold this run's clips and bin
                     elif case == "implicit_track" and not self.args.allow_track_add:
                         self.record("SKIP", "api: implicit_track", "opt-in: --allow-track-add")
+                    elif case == "b72_selection":
+                        self.risky_selection()
+                    elif case in B72_WRITES and not self.args.b72_writes:
+                        self.record("SKIP", f"api: {case}", "opt-in: --b72-writes")
+                    elif case == "b72_track_state":
+                        self.track_state()
+                    elif case == "b72_export_area":
+                        self.export_area()
+                    elif case == "b72_preset_file":
+                        self.preset_file()
+                    elif case == "b72_mogrt_dump":
+                        self.mogrt_dump()
                     else:
                         self.run_case(case)
                 self.converter_files()
@@ -404,6 +650,7 @@ class ApiSmoke(Smoke):
                 else:
                     self.record("SKIP", "api: save", "not saving: this run left something in the project")
             self.write_markdown()
+            self.b72_summary()
         return self.finish(1 if any(r["status"] == "FAIL" for r in self.results) else 0)
 
 
@@ -421,6 +668,17 @@ def parse_args(argv=None):
     p.add_argument("--watch-tracks", action="store_true", help="ask you to add a track, time when get_sequence sees it")
     p.add_argument("--video-preset", help="an H.264 .epr for the video export check (default: found next to Premiere)")
     p.add_argument("--aaf", action="store_true", help="converter_exports also writes an AAF (a modal log may block it)")
+    p.add_argument("--b72-writes", action="store_true", help="run b72_track_state, b72_clip_speed, b72_new_items, "
+                                                             "b72_settings_types, b72_preset_file and b72_mogrt_dump "
+                                                             "(undocumented build 72 actions, executed on the scratch "
+                                                             "tracks, the scratch clip, this run's bin, a sequence clone "
+                                                             "it deletes, preset files in --out and a MOGRT it inserts "
+                                                             "past the scratch clip and removes)")
+    p.add_argument("--b72-risky", action="store_true", help="run b72_selection (Sequence#setSelection, which crashed "
+                                                            "Premiere 27.1 b72 once; one request per step, round 3's "
+                                                            "form only)")
+    p.add_argument("--b72-export", action="store_true", help="run b72_export_area (renders two seconds of the scratch "
+                                                             "clip into --out with exportSequenceWithArea)")
     p.add_argument("--keep", action="store_true", help="leave the scratch clips (and the test bin) in place")
     p.add_argument("--allow-project", help="the exact name of a non-PAB_TEST project you agreed to test in "
                                            "(its .prproj is backed up first)")

@@ -1,0 +1,82 @@
+{
+ "apply_ops": {
+  "item.set_metadata_field": {
+   "doc": "Write, add or take out ONE field of a project item's project metadata (schema project: Metadata.createSetProjectMetadataAction with the item's XML changed in that field and the field's local name as the changed field) or XMP (schema xmp: Metadata.createSetXMPMetadataAction with the XMP packet changed in that field), in the request's one transaction. field is prefix:name as the XML writes it (item.metadata lists them; for project a bare name means premierePrivateProjectMetaData:<name>). Text fields, attributes of rdf:Description and single-item rdf:Alt / Seq / Bag fields are written; a structured field is UNSUPPORTED. A field the item's XML lacks is NOT_FOUND unless insert: true (its prefix must be declared in the XML; a project field of your own must be in the project's schema first: metadata.add_field, in an earlier request). remove: true takes the field out of the XML. One op per item and schema in a request. The item is fetched again for the read-back.",
+   "properties": {
+    "item": {"type": "string", "required": true, "doc": "The project item: bin/sub/name, or a name found anywhere (as insert_clip names items)"},
+    "schema": {"type": "string", "required": true, "enum": ["project", "xmp"]},
+    "field": {"type": "string", "required": true, "doc": "prefix:name as the XML writes it, e.g. premierePrivateProjectMetaData:Column.PropertyText.Comment or dc:description"},
+    "value": {"type": "string", "doc": "The new value (plain text: the op escapes it)"},
+    "insert": {"type": "boolean", "doc": "Add the field when the item's XML lacks it (default false: NOT_FOUND)"},
+    "remove": {"type": "boolean", "doc": "Take the field out of the XML instead of writing a value"}
+   },
+   "requireOneOf": [["value", "remove"]],
+   "readBack": "The field in Metadata.getProjectMetadata / getXMPMetadata of the item fetched again after the commit: present and value",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): metadata field (project)"
+  },
+  "metadata.add_field": {
+   "doc": "Add a field of your own to the project's metadata schema (Metadata.addPropertyToProjectMetadataSchema(name, label, Metadata.METADATA_TYPE_*)): it becomes premierePrivateProjectMetaData:<name>, which item.set_metadata_field with insert: true can then write in a later request. A direct call, not an undo step and not in Edit > Undo: it runs after the transaction, the reply lists it under notUndoable, and the bridge has no way to take the field out of the schema again. Already in the schema (getProjectColumnsMetadata names it, as a whole word anywhere in its string: a name equal to an existing column's label or id counts as present): nothing is called.",
+   "properties": {
+    "name": {"type": "string", "required": true, "doc": "Field name: a letter or _, then letters, digits, _ . -"},
+    "label": {"type": "string", "doc": "Column label in the Project panel (default the name)"},
+    "type": {"type": "string", "enum": ["text", "integer", "real", "boolean"], "doc": "Default text"}
+   },
+   "direct": true,
+   "readBack": "Metadata.getProjectColumnsMetadata names the field after the call (or, when it cannot be read, the call returned true)",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): metadata.add_field"
+  },
+  "properties.set_value": {
+   "doc": "Set a custom property of the active sequence (Properties.getProperties(sequence)#createSetValueAction(key, value, Constants.PropertyType.PERSISTENT or NON_PERSISTENT), in the request's one transaction). Keys starting with AgentBridge. belong to the bridge and are refused.",
+   "properties": {
+    "key": {"type": "string", "required": true, "doc": "1-128 characters of A-Z a-z 0-9 _ . : -"},
+    "value": {"type": "string", "required": true},
+    "persistent": {"type": "boolean", "doc": "Saved with the project (default true)"}
+   },
+   "readBack": "Properties#hasValue / getValue of the sequence's Properties fetched again after the commit",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): properties set / clear"
+  },
+  "properties.clear_value": {
+   "doc": "Clear a custom property of the active sequence (Properties#createClearValueAction(key), in the request's one transaction). A key the sequence has no value for is NOT_FOUND; keys starting with AgentBridge. are refused.",
+   "properties": {
+    "key": {"type": "string", "required": true, "doc": "1-128 characters of A-Z a-z 0-9 _ . : -"}
+   },
+   "removes": true,
+   "readBack": "Properties#hasValue is false on the sequence's Properties fetched again after the commit",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): properties set / clear"
+  }
+ },
+ "query": {
+  "item.metadata": {
+   "doc": "A project item's metadata in four entries (source project / xmp / columns / panel). project and xmp: Metadata.getProjectMetadata / getXMPMetadata of the item, the XML string (xml, at most 200000 characters: length, truncated), parsed (the tags balance), fieldCount and fields [{name, kind: text / attribute / alt / seq / bag / struct, value}] (the children and attributes of each top-level rdf:Description, at most 500), error. columns and panel: Metadata.getProjectColumnsMetadata (tried with the item, then the project, then no argument) / getProjectPanelMetadata (the project, then no argument), raw string (capped the same), format (json / xml / text), columns (the JSON list, else null), form (the argument form that answered). A getter this build lacks or that throws gives available false or error, never a failed read. clip: ref, name, bin.",
+   "properties": {
+    "item": {"type": "string", "required": true, "doc": "The project item: bin/sub/name, or a name found anywhere"}
+   }
+  },
+  "item.c2pa": {
+   "doc": "A project item's C2PA manifest (C2PAService.getManifest(its media file path, withValidation)): clip {ref, name, bin, available (false when this build has no C2PAService), withValidation, present, manifestLocation (0 none, 1 embedded, 2 side car, 4 cloud) and locationName, manifest (the JSON text, at most 200000 characters: length, truncated), format (json / xml / text), parsed (the manifest parsed, when it is JSON and not truncated), parseError, error}. An item without a media path is not looked up (error says so).",
+   "properties": {
+    "item": {"type": "string", "required": true, "doc": "The project item: bin/sub/name, or a name found anywhere"},
+    "withValidation": {"type": "boolean", "doc": "getManifest's second argument: validate the manifest too (default false)"}
+   }
+  },
+  "markers.details": {
+   "doc": "Every marker of a sequence (or, with item, of a project item: its clip markers, Markers.getMarkers(ClipProjectItem); the reply then has clip {ref, name, bin} instead of sequence) in start order, the markers read's fields (guid, name, comments, start, duration, end, type, colorIndex) plus color (Marker#getColor: {red, green, blue, alpha}, 0..1), target (getTarget) and url (getUrl); a value that cannot be read is null.",
+   "properties": {
+    "sequence": {"type": "string", "doc": "The sequence: its guid or exact name; default the active sequence"},
+    "item": {"type": "string", "doc": "A project item instead of a sequence: bin/sub/name, or a name found anywhere"}
+   }
+  },
+  "project.unique_id": {
+   "doc": "UniqueSerializeable#getUniqueID (through UniqueSerializeable.queryCast, else cast) of the project, the active sequence (when there is one) and the item given: entries [{object: project / sequence / item, name, available, uniqueId, form, error}]. Read-only.",
+   "properties": {
+    "item": {"type": "string", "doc": "A project item too: bin/sub/name, or a name found anywhere"}
+   }
+  },
+  "properties.value": {
+   "doc": "One custom property of the active sequence (Properties.getProperties(sequence)): entries [{key, present (hasValue), value (getValue), asBool / asFloat / asInt (getValueAsBool / getValueAsFloat / getValueAsInt; null when absent or unreadable)}].",
+   "properties": {
+    "key": {"type": "string", "required": true, "doc": "1-128 characters of A-Z a-z 0-9 _ . : -"}
+   }
+  }
+ }
+}

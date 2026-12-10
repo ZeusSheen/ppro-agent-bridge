@@ -34,7 +34,17 @@ ACTIONS = {a["name"]: a for a in SPEC["actions"]}
 MAIN_REQUIRES = ["./lib/hostapi.js",
                  "./lib/spec.js", "./lib/build.js", "./lib/core.js", "./lib/timeline.js", "./lib/project.js",
                  "./lib/effects.js", "./lib/exportjobs.js", "./lib/capabilities.js", "./lib/support.js",
-                 "./lib/pairing.js", "./lib/handlers_read.js",
+                 "./lib/pairing.js",
+                 "./lib/ops_clips.js",
+                 "./lib/ops_effects.js",
+                 "./lib/ops_events.js",
+                 "./lib/ops_export.js",
+                 "./lib/ops_items.js",
+                 "./lib/ops_metadata.js",
+                 "./lib/ops_project.js",
+                 "./lib/ops_sequences.js",
+                 "./lib/ops_tracks.js",
+                 "./lib/handlers_read.js",
                  "./lib/handlers_edit.js", "./lib/handlers_items.js", "./lib/handlers_effects.js",
                  "./lib/handlers_removals.js", "./lib/handlers_transcript.js", "./lib/handlers_markers.js",
                  "./lib/handlers_export.js", "./lib/handlers_ops.js", "./lib/probe.js", "./lib/smoke.js", "./lib/launcher.js"]
@@ -120,7 +130,7 @@ const req = JSON.parse(process.argv[2]);
   process.stdout.write(JSON.stringify({ replies, exports: r.exports, clones: r.clones, transactions: r.transactions,
                                         times: r.times, edges: mocks.edgeTicks(), violations: r.violations,
                                         subclips: r.subclips, relinks: r.relinks, listeners: r.listeners,
-                                        componentActions: r.componentActions }));
+                                        componentActions: r.componentActions, razors: r.razors }));
   process.exit(0);
 })();
 """
@@ -219,6 +229,8 @@ class PanelStaticTest(unittest.TestCase):
                 self.assertIsNone(re.search(r"(?<!module\.)\bexports\b", code), "module.exports only")
                 if path.name in ("spec.js", "build.js"):  # data modules
                     self.assertIn("module.exports = {", code)
+                elif path.name.startswith("ops_"):  # a category module: handlers_ops.js calls it with its helpers
+                    self.assertRegex(code, r"module\.exports = function \(deps, shared\) \{")
                 else:
                     self.assertRegex(code, r"module\.exports = function \(deps\) \{")
 
@@ -1376,6 +1388,12 @@ const h = require(process.argv[1]);
         d = reply_ok(self, call("import_transcript", {"itemName": "broll_city.mp4", "transcriptJson": tj},
                                 scenario="transcript-callback-import"))
         self.assertEqual((d["method"], d["wordsOut"]), ("callback", 3))
+        # a release panel never calls the callback form (it crashed Premiere 27.1 b72): one transaction, no words
+        out = call("import_transcript", {"itemName": "broll_city.mp4", "transcriptJson": tj},
+                   scenario="transcript-callback-import", dev=False)
+        r = out["reply"]
+        self.assertEqual((r["code"], r["data"]["method"], len(out["transactions"])),
+                         ("TRANSCRIPT_NOT_IMPORTED", "static (callback form off)", 1))
 
     def test_export_transcript(self):
         d = reply_ok(self, call("export_transcript", {}))
@@ -1598,6 +1616,7 @@ const h = require(process.argv[1]);
             "remove_project_items": {"bins": ["EN"], "dryRun": True},
             "clone_clip": {"kind": "audio", "track": 0, "atSeconds": 5, "offsetSeconds": 70},
             "trim_clip": {"kind": "video", "track": 1, "atSeconds": 12, "end": 14},
+            "razor": {"track": "V2", "atSeconds": 12},
             "export_sequence": {"outputPath": "/fake/out/mix.wav", "presetPath": "/fake/presets/wav.epr"},
             "export_status": {},
             "export_aaf": {"outputPath": "/fake/out/cut.aaf", "embedAudio": True},
@@ -1728,6 +1747,78 @@ const h = require(process.argv[1]);
                 out = call("clone_clip", params)
                 self.assertEqual((out["reply"]["code"], out["reply"]["outcome"]), ("NOT_FOUND", "not_committed"))
                 self.assertEqual((out["transactions"], out["sideEffects"]), ([], 0))
+
+    # ---- 0.8: the native razor (27.1 build 72; pending a live test). V1 / A1 interview 0-60 s, V2 b-roll 10-15 s.
+
+    def test_razor_dry_run_changes_nothing(self):
+        out = recorded([{"action": "razor", "params": {"track": "V2", "atSeconds": 12, "dryRun": True}}])
+        d = out["replies"][0]["data"]
+        self.assertEqual((d["razored"], d["dryRun"], d["method"], d["kind"]), (False, True, "createRazorTrackAction", "video"))
+        self.assertAlmostEqual(d["cutSeconds"], g(12), places=9)
+        self.assertEqual([(e["track"], e["crossing"]) for e in d["tracks"]], [("V2", True)])
+        self.assertEqual([e["track"] for e in d["others"]], ["V1", "A1"])  # the interview lies across 12 s too
+        self.assertEqual((out["transactions"], out["razors"]), ([], []))
+
+    def test_razor_is_one_transaction_with_the_media_types_and_a_frame_time(self):
+        out = recorded([{"action": "razor", "params": {"track": "V1", "atSeconds": 20, "undoLabel": "blade"}},
+                        {"action": "razor", "params": {"track": "A1", "atSeconds": 30, "linked": True}},
+                        {"action": "razor", "params": {"track": "V2", "atSeconds": 12.5, "allTracks": True}},
+                        {"action": "inspect_items", "params": {"videoTracks": [1]}}])
+        v1, a1, every, inspect = out["replies"]
+        self.assertTrue(all(r["ok"] for r in out["replies"]), out["replies"])
+        self.assertEqual(out["transactions"], ["blade", f"Agent: razor A1 at {g(30):.3f}s",
+                                               f"Agent: razor V2 at {g(12.5):.3f}s"])
+        frame = 4237833600
+        self.assertEqual([(r["method"], r["mediaType"], r["trackIndex"], r["linked"], r["align"]) for r in out["razors"]],
+                         [("createRazorTrackAction", "VIDEO", 0, False, "VIDEO"),
+                          ("createRazorTrackAction", "AUDIO", 0, True, "VIDEO"),
+                          ("createRazorAllTracksAction", "VIDEO", None, None, "VIDEO")])
+        self.assertEqual([r["ticks"] % frame for r in out["razors"]], [0, 0, 0])  # on the frame grid, exact ticks
+        d = v1["data"]
+        self.assertEqual((d["verified"], d["undoLabel"], d["tracks"][0]["split"]), (True, "blade", True))
+        self.assertEqual([(e["track"], e["split"]) for e in d["others"]], [("A1", False)])  # linked false
+        self.assertEqual([(e["track"], e["split"]) for e in a1["data"]["others"]], [("V1", False)])  # not the same span
+        self.assertEqual([(e["track"], e["split"]) for e in every["data"]["tracks"]], [("V1", True), ("V2", True)])
+        edges = {(e["track"], e["start"]) for e in out["edges"]}
+        tk = lambda s: round(g(s) * 254016000000)  # noqa: E731
+        self.assertLessEqual({("V1", 0), ("V1", tk(20)), ("A1", tk(30)), ("V2", tk(12.5)), ("V1", tk(12.5))}, edges)
+        left, right = inspect["data"]["tracks"][0]["clips"]
+        self.assertEqual(left["components"], right["components"])  # both pieces keep the clip's chain (mock: copied)
+
+    def test_razor_linked_cuts_the_audio_leg_of_the_same_span(self):
+        out = batch([{"action": "razor", "params": {"track": "V1", "atSeconds": 20, "linked": True}},
+                     {"action": "list_items", "params": {}}])
+        d, items = (r["data"] for r in out["replies"])
+        self.assertEqual([(e["track"], e["split"]) for e in d["others"]], [("A1", True)])
+        self.assertEqual(len(items["audio"][0]["items"]), 2)
+
+    def test_razor_refusals_make_no_transaction(self):
+        for params, code in (({"track": "V1", "atSeconds": 70}, "BAD_PARAMS"),
+                             ({"track": "V2", "atSeconds": 15}, "BAD_PARAMS"),  # the b-roll's end: an edit point
+                             ({"track": "V3", "atSeconds": 12}, "BAD_PARAMS"),  # an empty track
+                             ({"track": "Video 1", "atSeconds": 12}, "BAD_PARAMS"),
+                             ({"track": "V9", "atSeconds": 12}, "NOT_FOUND"),
+                             ({"track": "A1", "atSeconds": 12, "linked": True, "allTracks": True}, "BAD_PARAMS")):
+            with self.subTest(params=params):
+                out = call("razor", params)
+                self.assertEqual((out["reply"]["code"], out["reply"]["outcome"]), (code, "not_committed"), out["reply"])
+                self.assertEqual((out["transactions"], out["sideEffects"]), ([], 0))
+        self.assertIn("edit point", call("razor", {"track": "V2", "atSeconds": 15})["reply"]["error"])
+
+    def test_razor_without_the_capability_is_unsupported(self):
+        out = harness("call", {"action": "razor", "params": {"track": "V1", "atSeconds": 20}, "scenario": "26.4"})
+        self.assertEqual((out["reply"]["code"], out["reply"]["outcome"]), ("UNSUPPORTED", "not_committed"))
+        self.assertEqual(out["transactions"], [])
+
+    def test_razor_read_back_and_failures(self):
+        out = call("razor", {"track": "V1", "atSeconds": 20}, mock={"ignoreActions": ["createRazorTrackAction"]})
+        self.assertEqual((out["reply"]["code"], out["reply"]["outcome"]), ("VERIFY_FAILED", "committed"))
+        self.assertIs(out["reply"]["data"]["verified"], False)
+        out = call("razor", {"track": "V1", "atSeconds": 20}, mock={"failTransactions": ["Agent: razor"]})
+        self.assertEqual((out["reply"]["code"], out["reply"]["outcome"]), ("TRANSACTION_FAILED", "unknown"))
+        out = call("razor", {"track": "V1", "atSeconds": 20}, mock={"failCreate": ["createRazorTrackAction"]})
+        self.assertFalse(out["reply"]["ok"])
+        self.assertEqual(out["transactions"], [])
 
     def test_export_sequence(self):
         out = recorded([
@@ -1874,6 +1965,20 @@ const h = require(process.argv[1]);
     # "AAF export log" does until the user clicks OK - whether the panel still answers then is NOT measured)
 
     AAF = {"action": "export_aaf", "params": {"outputPath": "/fake/out/cut.aaf"}}
+
+    def test_export_aaf_takes_every_setter(self):
+        """The four options added in 0.8 (explodeToMono, interleaveWithoutEffects, preserveParentFolder,
+        videoMixdownPresetPath) go through their setters too, after the first eight."""
+        params = {"outputPath": "/fake/out/cut.aaf", "mixdownVideo": True, "explodeToMono": True,
+                  "interleaveWithoutEffects": True, "preserveParentFolder": True,
+                  "videoMixdownPresetPath": "/fake/presets/mix.epr"}
+        out = recorded([{"action": "export_aaf", "params": params}])
+        d = out["replies"][0]["data"]
+        self.assertEqual(d["optionsSet"], ["mixdownVideo", "explodeToMono", "interleaveWithoutEffects",
+                                           "preserveParentFolder", "videoMixdownPresetPath"])
+        want = {k: v for k, v in params.items() if k != "outputPath"}
+        self.assertEqual({k: d["optionValues"][k] for k in want}, want)
+        self.assertEqual({k: out["exports"][0]["options"][k] for k in want}, want)
 
     def test_export_aaf_applies_options_with_setters(self):
         """Each option given goes through its AAFExportOptions setter (audioFormat via Constants.AAFExportAudioFormat),
@@ -2029,7 +2134,7 @@ const h = require(process.argv[1]);
             {"action": "set_params", "params": {"audioTrack": 0, "atSeconds": 5, "components": [
                 {"matchName": guid, "params": [{"index": 1, "value": 0.6}]}]}},
             {"action": "inspect_items", "params": {"audioTracks": [0]}},
-        ])
+        ], mock={"freshMatchNames": True})  # an older build: a fresh component tells its match name (live b72 does not)
         dry, zh, loose, by_match, chain, ok_set, armed, after = out["replies"]
         self.assertEqual(out["sideEffects"][0], 0)
         self.assertEqual((dry["data"]["dryRun"], dry["data"]["matchName"], dry["data"]["before"]),
@@ -2067,6 +2172,11 @@ const h = require(process.argv[1]);
                 self.assertEqual((out["transactions"], out["sideEffects"]), ([], 0))
                 if params["name"] == "自适应降噪":
                     self.assertEqual(r["data"]["closeNames"], ["降噪"])
+        # live b72 (10 Dec, effect.insert): a fresh component gives no match name, so a match name finds nothing and
+        # the refusal says why; the display name still works
+        r = call("add_audio_effect", {"audioTrack": 0, "atSeconds": 5, "name": "AE.ADBE DeNoise"})["reply"]
+        self.assertEqual((r["ok"], r["code"]), (False, "NOT_FOUND"))
+        self.assertIn("no audio effect's match name could be read before adding it", r["error"])
         out = call("add_audio_effect", {"audioTrack": 0, "atSeconds": 5, "name": "DeNoise"},
                    mock={"failTransactions": ["add DeNoise"]})
         self.assertEqual((out["reply"]["code"], out["reply"]["outcome"]), ("TRANSACTION_FAILED", "unknown"))
@@ -2366,9 +2476,17 @@ SMOKE_PARAMS = {"videoTrack": 1, "audioTrack": 0, "atSeconds": 12, "itemName": "
                 "copyPath": "/fake/media/broll_copy.mp4", "outputDir": "/fake/out", "displayName": "DeNoise",
                 "mogrtPath": "/fake/x.mogrt", "allowAaf": True, "lutId": "11111111-2222-4333-8444-555555555555",
                 "lutName": "camera_to_709.cube", "lutPath": "/fake/luts/camera_to_709.cube"}
+# The build 72 cases' opt-ins and inputs (b72_track_state / b72_clip_speed / b72_new_items, b72_export_area).
+B72_ON = {"allowB72Writes": True, "allowB72Risky": True, "allowExport": True, "outputPath": "/fake/out/area.mp4",
+          "presetPath": "/fake/presets/h264.epr"}
 # what the mocks do not model (the live run decides): XMP / project metadata, Premiere adding a track
 MOCK_GAPS = {("relink", "Metadata.getXMPMetadata"), ("relink", "Metadata.getProjectMetadata"),
-             ("implicit_track", "SequenceEditor#createInsertProjectItemAction past the last track")}
+             ("implicit_track", "SequenceEditor#createInsertProjectItemAction past the last track"),
+             # as live b72: no guessed createFile form fits (the mock's signature is not among them on purpose), and
+             # the type oracle cannot write into SMOKE_PARAMS' /fake/out (ApiSmokeB72Test gives it a real folder)
+             ("b72_preset_file", "EffectPresets.createFile (options object forms, a file in outputDir)"),
+             ("b72_preset_file", "EffectPresets.createFile (argument forms, a file in outputDir)"),
+             ("b72_preset_file", "EffectPresets.createFile (type oracle over 3 positions, files only in outputDir)")}
 
 
 B = "\\"
@@ -2458,9 +2576,13 @@ class ApiSmokeTest(unittest.TestCase):
         self.assertEqual(found, ACTIONS["api_smoke"]["params"]["case"]["enum"])
 
     def test_every_case_passes_on_the_mocks_and_puts_everything_back(self):
-        for case in [c for c in ACTIONS["api_smoke"]["params"]["case"]["enum"] if c != "cleanup_bin"]:
+        # b72_new_items needs the runner's PAB_API_* bin: ApiSmokeB72Test makes one first; b72_settings_types needs the
+        # full SequenceSettings mock (ApiSmokeB72Test)
+        # b72_mogrt_dump inserts at atSeconds, which must be an empty time (test_mogrt_dump_... gives it one)
+        skip = ("cleanup_bin", "b72_new_items", "b72_settings_types", "b72_mogrt_dump")
+        for case in [c for c in ACTIONS["api_smoke"]["params"]["case"]["enum"] if c not in skip]:
             with self.subTest(case=case):
-                out = call("api_smoke", dict(SMOKE_PARAMS, case=case, allowTrackAdd=True))
+                out = call("api_smoke", dict(SMOKE_PARAMS, case=case, allowTrackAdd=True, **B72_ON))
                 d = reply_ok(self, out)
                 self.assertEqual((d["case"], d["project"]), (case, "PAB_TEST_harness"))
                 bad = [(s["status"], s["api"], s.get("detail")) for s in d["steps"]
@@ -2587,6 +2709,298 @@ class ApiSmokeTest(unittest.TestCase):
         work_area = next(s for s in d["steps"] if s["api"].startswith("WorkAreaUtils"))
         self.assertEqual(work_area["status"], "absent")
         self.assertIn("not a function", work_area["detail"])
+
+
+@unittest.skipUnless(NODE, "node is not on PATH")
+class ApiSmokeB72Test(unittest.TestCase):
+    """The Premiere 27.1 build 72 cases on the mocks. The mocks' argument lists are guesses (tests/panel/mocks.js says
+    so): these tests check the cases' machinery - build-only probes, opt-ins, read-backs, restores, leftovers - not
+    the real signatures, which only a live b72_signatures run finds out."""
+
+    def steps(self, data):
+        return {s["api"]: s for s in data["steps"]}
+
+    def test_signatures_only_build_and_change_nothing(self):
+        out = call("api_smoke", dict(SMOKE_PARAMS, case="b72_signatures"))
+        d = reply_ok(self, out)
+        self.assertEqual((out["transactions"], out["sideEffects"], out.get("violations")), ([], 0, None))
+        bad = [(s["status"], s["api"], s.get("detail")) for s in d["steps"] if s["status"] != "pass"]
+        self.assertEqual(bad, [])
+        st = self.steps(d)
+        lock = st["VideoTrack#createSetLockedAction (V2)"]["detail"]
+        self.assertEqual(lock["built"], ["(true)", "(false)"])
+        self.assertEqual(lock["candidates"][2], {"args": "()", "threw": "Not Enough Parameters"})  # as live
+        self.assertEqual(lock["shape"]["typeof"], "function")
+        self.assertTrue(st[next(a for a in st if a.startswith("control: VideoTrack#createSetNameAction"))]["detail"]
+                        ["candidates"][0]["built"])
+        speed = st["ClipSpeed.createSetClipSpeedAction"]["detail"]
+        # (trackItem, options) is refused as live; the round 2 selection form builds here (live it met a stale selection)
+        self.assertEqual((speed["built"], speed["optionVariantsThatBuild"]), (["(selection, options)"], []))
+        self.assertIn("options must be a ClipSpeedOptions object.", json.dumps(speed["candidates"]))
+        self.assertIn("Invalid parameter.", json.dumps(speed["candidates"]))
+        first = st["ClipSpeed.createSetClipSpeedAction (first argument forms, options speed 2)"]["detail"]
+        self.assertEqual(speed["firstArgumentFormsThatBuild"], first["built"])
+        self.assertEqual(first["built"][0], "(createWithTrackItems([trackItem]) in the same lock, options) [every setter]")
+        self.assertEqual(len(first["forms"]), 18)  # 9 forms x 2 option sets, each recorded
+        current = first["forms"]["(sequence.getSelection() after setSelection(the clip), options) [setSpeed only]"]
+        self.assertEqual(current["finish"], {"selectedBefore": 0, "selectedWhileSet": 1, "selectedAfterRestore": 0})
+        variant = st["ClipSpeedOptions (speed 2 + duration: every setter) + ClipSpeed.createSetClipSpeedAction(trackItem, options)"]["detail"]
+        self.assertEqual(set(variant["fresh"].values()), {None})  # live: a fresh ClipSpeedOptions reads null everywhere
+        self.assertEqual(variant["after"]["getDuration"], 2.5)
+        self.assertEqual(sorted(variant["setters"]), ["setAudioTimeScalerMode", "setDuration", "setMaintainAudioPitch",
+                                                      "setReverseSpeed", "setRippleEdit", "setSpeed"])
+        self.assertEqual(variant["build"]["threw"], "Invalid parameter.")
+        self.assertIn("promise", variant["buildInsideLock"]["threw"])  # the mocks' getVideoTrack is async
+        self.assertIn("no greater than 100", json.dumps(st["ClipSpeedOptions (speed 200: every setter) + "
+                                                         "ClipSpeed.createSetClipSpeedAction(trackItem, options)"]["detail"]))
+        matte = st["ProjectActions.createColorMatteProjectItemAction (type oracle)"]["detail"]
+        self.assertEqual(matte["built"]["args"], ["string", "Color", "root FolderItem"])
+        self.assertEqual(matte["accepted"]["1"], ["string"])
+        self.assertIn("Sequence", matte["rejected"]["1"])
+        self.assertEqual(st["ProjectActions.createAdjustmentLayerProjectItemAction (type oracle)"]["detail"]["built"]["args"],
+                         ["Sequence", "string"])
+        area = st["EncoderManager#exportSequenceWithArea (type oracle, positions 1-4, every call errors)"]["detail"]
+        self.assertEqual((area["accepted"], area["built"], area["calledThrough"]),
+                         ({"1": ["Sequence"], "2": ["string"], "3": ["string"], "4": ["string"]}, None, None))
+        preset = st["EffectPresets.createFile (type oracle, position 1 only, every call errors)"]["detail"]
+        # the binding counts the arguments before it checks a type (live b72): every type is "accepted" at position 1
+        self.assertEqual((preset["rejected"].get("1", []), preset["calledThrough"], preset["maxPos"]), ([], None, 1))
+        self.assertTrue({"string", "Sequence", "Project", "array"} <= set(preset["accepted"]["1"]), preset)
+        reads = st["Track state reads (locked / isTargeted / isMuted, every track)"]["detail"]
+        self.assertEqual(reads["V1"], {"kind": "video", "locked": False, "targeted": True, "muted": False})
+        self.assertEqual(st["WorkspacesManager.getManager + getWorkspaceIDs (loadWorkspace: shape only)"]["detail"]["ids"],
+                         ["Editing", "Color", "Audio"])
+        self.assertEqual(st["Project.getOpenProjects"]["detail"]["count"], 1)
+        self.assertEqual(st["EncoderManager#exportSequenceWithArea (shape)"]["detail"]["EncoderManager"]
+                         ["EXPORT_AREA_IN_TO_OUT"], 0)
+        self.assertTrue(next(a for a in st if a.startswith("nothing moved")))
+
+    def test_signatures_on_a_build_without_them_say_absent(self):
+        d = reply_ok(self, call("api_smoke", dict(SMOKE_PARAMS, case="b72_signatures"), scenario="26.4"))
+        status = {s["api"]: s["status"] for s in d["steps"]}
+        self.assertEqual(status["VideoTrack#createSetLockedAction (V2)"], "absent")
+        self.assertEqual(status["ClipSpeed.createSetClipSpeedAction"], "absent")
+        self.assertEqual(status["Project.getOpenProjects"], "absent")
+        self.assertNotIn("error", status.values())
+
+    def test_selection_round_3_form_one_step_per_request(self):
+        """b72_selection: only round 3's form (createEmptySelection callback, addItem, setSelection inside it), one
+        video clip, nothing written while something is selected; each step on its own (as the runner sends them)."""
+        risky = dict(SMOKE_PARAMS, case="b72_selection", allowB72Risky=True)
+        steps = [{"action": "api_smoke", "params": dict(risky, selectionStep=s)} for s in ("before", "set", "reads", "restore")]
+        out = batch(steps + [{"action": "select_items", "params": {"videoTracks": [1], "atSeconds": 12}},
+                             {"action": "api_smoke", "params": dict(risky, selectionStep="before")},
+                             {"action": "api_smoke", "params": dict(risky, selectionStep="set")},
+                             {"action": "select_items", "params": {"clear": True}}])
+        replies = out["replies"]
+        self.assertTrue(all(r["ok"] for r in replies), replies)
+        first = [r["data"]["steps"] for r in replies[:4]]
+        self.assertEqual([[s["status"] for s in st] for st in first], [["pass"]] * 4, first)
+        self.assertEqual(first[1][0]["detail"]["selected"], 1)
+        self.assertEqual(first[1][0]["detail"]["clip"]["name"], "broll_city.mp4")
+        self.assertEqual(first[2][0]["detail"]["getTrackIndex"], 1)
+        self.assertIs(first[2][0]["detail"]["getIsSelected"], True)
+        self.assertEqual(first[3][0]["detail"]["selected"], 0)
+        busy = [r["data"]["steps"][0]["status"] for r in replies[5:7]]
+        self.assertEqual(busy, ["skipped", "skipped"])  # something selected: nothing written
+        self.assertEqual(out["transactions"], [])  # no transaction, no lock: as round 3
+
+    def test_preset_file_options_object_form(self):
+        """b72_preset_file: live b72 said createFile(<object>, components[], options{name, ...}); the options-object forms
+        are tried first, each into its own new file in outputDir, and the first that writes one stops every later call
+        (the old forms and the type oracle are skipped); the file's first characters are recorded."""
+        with tempfile.TemporaryDirectory() as tmp:
+            params = dict(SMOKE_PARAMS, case="b72_preset_file", allowB72Writes=True, outputDir=tmp)
+            out = batch([{"action": "api_smoke", "params": params}])
+            reply = out["replies"][0]
+            self.assertTrue(reply["ok"], reply)
+            st = self.steps(reply["data"])
+            count = st["EffectPresets.createFile (argument count: strings into a missing folder, every call errors)"]
+            self.assertEqual(count["detail"]["arity"], 3)
+            step = st["EffectPresets.createFile (options object forms, a file in outputDir)"]
+            self.assertEqual(step["status"], "pass", step)
+            d = step["detail"]
+            # the form live b72 wrote a .prfpset with (9 Dec 2026); the mocks now refuse a `path` key as Premiere does
+            self.assertEqual(d["form"], "(TrackItem, [Component], {name, outputPath, timingMode})")
+            self.assertTrue(d["fileThere"])
+            self.assertTrue(d["head"].startswith("<?xml"), d)
+            self.assertEqual(Path(d["path"]).parent.resolve(), Path(tmp).resolve())
+            self.assertEqual([p.name for p in Path(tmp).iterdir()], [Path(d["path"]).name])  # one file, in outputDir
+            self.assertIn("Illegal Parameter type", d["errors"])  # the path-first and options-first guesses
+            for later in ("EffectPresets.createFile (argument forms, a file in outputDir)",
+                          "EffectPresets.createFile (type oracle over 3 positions, files only in outputDir)"):
+                self.assertEqual(st[later]["status"], "skipped", st[later])
+            self.assertEqual(st["the scratch clip's chain is unchanged"]["status"], "pass")
+            self.assertEqual(out["transactions"], [])
+
+    def test_settings_types_on_a_clone(self):
+        knobs = {"fullSettings": True, "staleObjects": True}
+        out = batch([{"action": "list_sequences", "params": {}},
+                     {"action": "api_smoke", "params": dict(SMOKE_PARAMS, case="b72_settings_types", allowB72Writes=True)},
+                     {"action": "list_sequences", "params": {}}], mock=knobs)
+        before, smoke, after = out["replies"]
+        self.assertTrue(smoke["ok"], smoke)
+        d = smoke["data"]
+        st = self.steps(d)
+        self.assertEqual([s["status"] for s in d["steps"] if s["status"] != "pass"], [], d["steps"])
+        self.assertEqual(d["leftovers"], [])
+        self.assertEqual(after["data"]["sequences"], before["data"]["sequences"])  # the clone is gone
+        for setter in ("setVideoPixelAspectRatio", "setVideoDisplayFormat", "setAudioSampleRate", "setAudioDisplayFormat"):
+            detail = st[f"SequenceSettings#{setter}: value forms"]["detail"]
+            self.assertTrue(detail["took"], (setter, detail))
+            self.assertTrue(all("form" in r for r in detail["tries"]), detail)
+        self.assertIn("Constants.PixelAspectRatio.<name>",
+                      st["SequenceSettings#setVideoPixelAspectRatio: value forms"]["detail"]["took"])
+        self.assertTrue(all(x.startswith("PAB_API b72_settings_types: ") for x in out["transactions"]), out["transactions"])
+
+    def test_dev_flags_sets_the_selection_switch(self):
+        out = batch([{"action": "api_smoke", "params": {"case": "dev_flags", "riskySelection": True}},
+                     {"action": "api_smoke", "params": {"case": "dev_flags"}}])
+        on, off = (r["data"]["steps"][0]["detail"] for r in out["replies"])
+        self.assertEqual((on["was"], on["now"]), ({}, {"riskySelection": True}))
+        self.assertEqual(off["now"], {"riskySelection": False})
+        self.assertEqual((out["transactions"], out["sideEffects"]), ([], [0, 0]))
+
+    def test_write_cases_are_opt_in(self):
+        for case in ("b72_track_state", "b72_clip_speed", "b72_new_items", "b72_export_area", "b72_selection",
+                     "b72_settings_types", "b72_preset_file", "b72_mogrt_dump"):
+            with self.subTest(case=case):
+                out = call("api_smoke", dict(SMOKE_PARAMS, case=case))
+                d = reply_ok(self, out)
+                self.assertEqual([s["status"] for s in d["steps"]], ["skipped"])
+                self.assertIn("opt-in", d["steps"][0]["detail"])
+                self.assertEqual((out["transactions"], out["sideEffects"]), ([], 0))
+
+    def test_mogrt_dump_inserts_dumps_every_param_and_removes_it(self):
+        """b72_mogrt_dump (fix-live-4): the MOGRT at an empty time, every component and param described twice, the
+        clip removed; nothing is set on a param."""
+        out = call("api_smoke", dict(SMOKE_PARAMS, case="b72_mogrt_dump", allowB72Writes=True, atSeconds=100))
+        d = reply_ok(self, out)
+        self.assertEqual([(s["api"], s["status"]) for s in d["steps"]], [
+            ("MogrtText / MogrtComment static members", "pass"),
+            ("SequenceEditor#insertMogrtFromPath (b72_mogrt_dump)", "pass"),
+            ("dump right after the insert", "pass"), ("dump after 2500 ms", "pass"),
+            ("cleanup: the inserted MOGRT clip (b72_mogrt_dump)", "pass"),
+            ("cleanup: project items the MOGRT insert made (b72_mogrt_dump)", "pass")])
+        self.assertEqual(d["leftovers"], [])
+        statics = d["steps"][0]["detail"]["MogrtText"]
+        self.assertEqual(statics["typeof"], "function")
+        dump = d["steps"][2]["detail"]
+        capsule = next(c for c in dump["components"] if c["matchName"] == "AE.ADBE Capsule")
+        start = capsule["params"][0]["startValue"]
+        self.assertEqual((start["ctor"], start["value"]["ctor"], start["value"]["instanceof MogrtText"]),
+                         ("Keyframe", "MogrtText", True))
+        self.assertIn("getText", start["value"]["protoMembers"])
+        self.assertEqual(out["transactions"], ["PAB_API b72_mogrt_dump: remove MOGRT (b72_mogrt_dump)"])
+
+    def test_track_state_sets_each_value_and_puts_it_back_at_once(self):
+        # staleTracks: a track fetched before a transaction cannot build after it (live, build 72): every build and
+        # restore fetches it again
+        out = call("api_smoke", dict(SMOKE_PARAMS, case="b72_track_state", allowB72Writes=True), mock={"staleTracks": True})
+        d = reply_ok(self, out)
+        self.assertEqual(d["leftovers"], [])
+        self.assertEqual([s["status"] for s in d["steps"]], ["pass"] * 12, d["steps"])  # 8 + 4 cleanup checks
+        label = "PAB_API b72_track_state: "
+        self.assertEqual(out["transactions"], [label + t for t in (
+            "V2 locked true", "V2 locked false (back)", "V2 targeted true", "V2 targeted false (back)",
+            "A1 locked true", "A1 locked false (back)", "A1 targeted false", "A1 targeted true (back)")])
+        after = reply_ok(self, call("api_smoke", dict(SMOKE_PARAMS, case="b72_signatures")))
+        self.assertEqual(self.steps(after)["Track state reads (locked / isTargeted / isMuted, every track)"]["detail"]["V2"],
+                         {"kind": "video", "locked": False, "targeted": False, "muted": False})
+
+    def test_a_lock_that_stays_on_is_a_loud_leftover(self):
+        d = reply_ok(self, call("api_smoke", dict(SMOKE_PARAMS, case="b72_track_state", allowB72Writes=True),
+                                mock={"lockSticks": True}))
+        failed = [s for s in d["steps"] if s["status"] == "fail"]
+        self.assertTrue(any(s.get("detail") and "LOCKED" in s["detail"] for s in failed if isinstance(s.get("detail"), dict)))
+        self.assertEqual(sorted(x.split(" ")[0] for x in d["leftovers"]), ["A1", "V2"])
+        self.assertTrue(all("LOCKED" in x for x in d["leftovers"]))
+
+    def test_clip_speed_round_trip_leaves_the_clip_as_it_was(self):
+        out = batch([{"action": "inspect_items", "params": {"videoTracks": [1]}},
+                     {"action": "api_smoke", "params": dict(SMOKE_PARAMS, case="b72_clip_speed", allowB72Writes=True)},
+                     {"action": "inspect_items", "params": {"videoTracks": [1]}}])
+        before, smoke, after = out["replies"]
+        self.assertTrue(smoke["ok"], smoke)
+        st = self.steps(smoke["data"])
+        self.assertEqual([s["status"] for s in smoke["data"]["steps"]], ["pass"] * 5, smoke["data"]["steps"])
+        self.assertEqual(st["ClipSpeed.createSetClipSpeedAction (200 %, ripple off)"]["detail"]["after"],
+                         {"speed": 2, "reversed": False, "start": 10, "end": 12.5})
+        self.assertEqual(st["ClipSpeed.createSetClipSpeedAction: the first form that builds"]["detail"]["form"],
+                         "(createWithTrackItems([trackItem]) in the same lock, options)")
+        self.assertEqual(smoke["data"]["leftovers"], [])
+        self.assertEqual(after["data"]["tracks"], before["data"]["tracks"])
+        self.assertEqual(len(out["transactions"]), 3)
+
+    def test_clip_speed_runs_a_selection_made_in_its_callback(self):
+        """Where only createEmptySelection works, the transaction runs inside its callback (as removals do)."""
+        out = call("api_smoke", dict(SMOKE_PARAMS, case="b72_clip_speed", allowB72Writes=True),
+                   mock={"noSelectionWithItems": True, "staleTracks": True})
+        d = reply_ok(self, out)
+        self.assertEqual([s["status"] for s in d["steps"]], ["pass"] * 5, d["steps"])
+        self.assertEqual(self.steps(d)["ClipSpeed.createSetClipSpeedAction: the first form that builds"]["detail"]["form"],
+                         "(createEmptySelection + addItem, built in its callback, options)")
+        self.assertEqual((d["leftovers"], len(out["transactions"]), out.get("violations")), ([], 3, None))
+
+    def test_new_items_go_into_the_runners_bin_and_are_removed(self):
+        out = batch([{"action": "import_media", "params": {"paths": ["/fake/x.mp4"], "bin": "PAB_API_20261209"}},
+                     {"action": "list_project_items", "params": {}},
+                     {"action": "api_smoke", "params": dict(SMOKE_PARAMS, case="b72_new_items", allowB72Writes=True,
+                                                            binName="PAB_API_20261209")},
+                     {"action": "list_project_items", "params": {}}])
+        imported, before, smoke, after = out["replies"]
+        self.assertTrue(smoke["ok"], smoke)
+        d = smoke["data"]
+        self.assertEqual([s["status"] for s in d["steps"] if s["status"] != "pass"], [], d["steps"])
+        self.assertEqual(d["leftovers"], [])
+        st = self.steps(d)
+        self.assertEqual(st["ProjectActions.createAdjustmentLayerProjectItemAction"]["detail"]["args"], ["Sequence", "string"])
+        self.assertEqual(st["ProjectActions.createColorMatteProjectItemAction"]["detail"]["new"][0]["name"][:13], "PAB_API matte")
+        moved = [a for a in st if a.startswith("FolderItem#createMoveItemAction")]
+        self.assertEqual(len(moved), 3)  # the mocks put every new item in the root bin
+        self.assertEqual(st[moved[0]]["detail"], {"from": "", "to": "PAB_API_20261209"})
+        self.assertEqual(after["data"]["items"], before["data"]["items"])
+        for name, code in (("EN", "BAD_PARAMS"), ("PAB_API_none", "NOT_FOUND")):
+            r = call("api_smoke", dict(SMOKE_PARAMS, case="b72_new_items", allowB72Writes=True, binName=name))
+            self.assertEqual((r["reply"]["code"], r["transactions"]), (code, []), name)
+
+    def test_subclip_time_reads_find_the_source_start_and_clean_up(self):
+        out = batch([{"action": "inspect_items", "params": {"videoTracks": [1], "audioTracks": [0]}},
+                     {"action": "list_project_items", "params": {}},
+                     {"action": "api_smoke", "params": dict(SMOKE_PARAMS, case="b72_subclip_time")},
+                     {"action": "inspect_items", "params": {"videoTracks": [1], "audioTracks": [0]}},
+                     {"action": "list_project_items", "params": {}}], mock={"staleTracks": True})
+        tl0, items0, smoke, tl1, items1 = out["replies"]
+        self.assertTrue(smoke["ok"], smoke)
+        d = smoke["data"]
+        self.assertEqual([s["status"] for s in d["steps"] if s["status"] != "pass"], [], d["steps"])
+        self.assertEqual(d["leftovers"], [])
+        st = self.steps(d)
+        found = st["which read gives the subclip's source start (1.001 s) / end (3.003 s)"]["detail"]
+        self.assertIn("subclip.getInPoint()", found["start"])
+        self.assertIn("videoItem.getInPoint()", found["start"])
+        self.assertIn("subclip.getOutPoint(VIDEO)", found["end"])
+        reads = st["subclip time reads (project item, its Media, its source)"]["detail"]
+        self.assertEqual(reads["subclip.getMedia().getStart()"]["seconds"], 0)
+        self.assertEqual(st["SequenceEditor#createOverwriteItemAction (the subclip, whole)"]["detail"]["placed"], ["video", "audio"])
+        self.assertEqual((tl1["data"], items1["data"]), (tl0["data"], items0["data"]))  # placed clips and subclip gone
+        self.assertEqual([t.split(": ")[1] for t in out["transactions"]],
+                         ["subclip 1.001-3.003", "place subclip", "remove placed subclip", "remove subclip"])
+
+    def test_export_area_sets_in_out_renders_and_puts_them_back(self):
+        out = batch([{"action": "api_smoke", "params": dict(SMOKE_PARAMS, case="b72_export_area", **B72_ON)},
+                     {"action": "api_smoke", "params": dict(SMOKE_PARAMS, case="sequence_points", atSeconds=1)}])
+        smoke = out["replies"][0]
+        self.assertTrue(smoke["ok"], smoke)
+        d = self.steps(smoke["data"])["EncoderManager#exportSequenceWithArea (in to out)"]["detail"]
+        self.assertEqual((d["path"], d["inOut"], d["area"], d["tried"]), ("/fake/out/area_form1.mp4", [11, 13], 0, []))
+        wa = self.steps(smoke["data"])["EncoderManager#exportSequenceWithArea (work area)"]["detail"]
+        self.assertEqual((wa["path"], wa["inOut"], wa["area"]), ("/fake/out/area_formwa1.mp4", [11, 13], 2))
+        self.assertEqual(smoke["data"]["leftovers"], [])  # the work area went back too
+        self.assertEqual(out["transactions"][:2], ["PAB_API b72_export_area: in/out for the export",
+                                                   "PAB_API b72_export_area: in/out back (cleanup)"])
+        points = self.steps(out["replies"][1]["data"])["Sequence#createSetInPointAction / createSetOutPointAction"]
+        self.assertEqual(points["detail"]["before"], [0, 0])  # the export's in/out did not stay
 
 
 if __name__ == "__main__":

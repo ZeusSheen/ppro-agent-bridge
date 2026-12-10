@@ -62,7 +62,9 @@ editor or a sound mix elsewhere (Avid, Pro Tools, Resolve):
 - `export_aaf --output <folder>\cut.aaf` runs Premiere's `exportAAF` as an export job
   (same table and one-at-a-time rule as renders: `EXPORT_RUNNING`). Options are sent only
   when given (`--embed-audio`, `--audio-format wav|aiff`, `--sample-rate`,
-  `--bits-per-sample 16|24`, `--handle-frames`, `--trim-sources`, ...); the reply lists
+  `--bits-per-sample 16|24`, `--handle-frames`, `--trim-sources`, `--mixdown-video` with
+  `--video-mixdown-preset p.epr`, `--explode-to-mono`, `--preserve-parent-folder`,
+  `--interleave-without-effects`, `--render-audio-effects`: every `AAFExportOptions` setter); the reply lists
   `optionsSet` and every option's value read back (`optionValues`).
 - On 27.1 b21, when an effect or transition cannot go into the AAF, Premiere opens a
   **modal "AAF export log"** and `exportAAF` does not return until someone clicks OK. A

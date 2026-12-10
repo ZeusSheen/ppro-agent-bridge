@@ -32,7 +32,7 @@ UNC = B * 2 + HOST + B + "share" + B
 
 # Options that name a file or folder (checked), and the string options that do not.
 PATH_DESTS = {"output", "dir", "sheet", "plan", "media_root", "report", "file", "srt", "render_dir", "preset",
-              "json_file", "ops", "path", "to", "words", "out_dir", "diff"}
+              "json_file", "ops", "params", "path", "to", "words", "out_dir", "diff", "video_mixdown_preset"}
 NON_PATH_DESTS = {"as_name", "only_name", "track", "name", "label", "expect_seq", "expect_fingerprint", "comment", "color", "match_name", "bin",
                   "only", "locale", "search", "captions", "format", "job", "item", "with_item", "atrack",
                   "skip_effects", "guid", "language", "at", "extend",
@@ -130,6 +130,7 @@ class PathGuardTest(unittest.TestCase):
             ("apply_plan", "media_root"): ["apply_plan", str(cls.plan), "--dry-run", "--media-root", UNC + "media"],
             ("set_params", "json_file"): ["set_params", "--track", "V1", "--at", "1", "--json", UNC + "p.json"],
             ("apply_ops", "ops"): ["apply_ops", "--json", UNC + "ops.json", "--label", "x"],
+            ("query", "params"): ["query", "--what", "markers", "--params", UNC + "p.json"],
             ("relink", "to"): ["relink", "--item", "x", "--to", UNC + "a.mov"],
             ("cut_range", "srt"): ["cut_range", "--from", "1", "--to", "2", "--captions", "V3", "--srt", UNC + "c.srt"],
             ("cut_range", "render_dir"): ["cut_range", "--from", "1", "--to", "2", "--dry-run", "--render-check",
@@ -156,6 +157,8 @@ class PathGuardTest(unittest.TestCase):
             ("export_video", "preset"): ["export_video", "--preset", UNC + "p.epr", "--output",
                                          str(cls.tmp / "x.mp4")],
             ("export_aaf", "output"): ["export_aaf", "--output", UNC + "c.aaf"],
+            ("export_aaf", "video_mixdown_preset"): ["export_aaf", "--output", str(cls.tmp / "c.aaf"),
+                                                     "--video-mixdown-preset", UNC + "p.epr"],
             ("export_xml", "output"): ["export_xml", "--output", UNC + "c.xml"],
             ("list_effect_presets", "file"): ["list_effect_presets", "--file", UNC + "x.prfpset"],
             ("apply_preset", "file"): ["apply_preset", "--track", "V1", "--at", "1", "--preset", "n", "--file",

@@ -123,12 +123,19 @@ module.exports = function (deps) {
   const seqTicks = (s, frameTicks) => Math.round((s * TICKS_PER_SECOND) / frameTicks) * frameTicks;
   const seqTime = (s, frameTicks) => tickTimeFromTicks(seqTicks(s, frameTicks));
 
+  // How many "The script object is no longer valid." errors tryGet / tryGetSync swallowed (27.1 betas: objects go
+  // invalid for a moment after an edit): apply_ops compares it around a read-back to know a retry may help.
+  const STALE_RE = /script object is no longer valid/i;
+  let staleSwallowed = 0;
+  const noteStale = (e) => { if (STALE_RE.test(errorMessage(e))) staleSwallowed += 1; };
+  const staleCount = () => staleSwallowed;
+
   async function tryGet(fn, fallback = null) {
-    try { const v = await fn(); return v === undefined ? fallback : v; } catch (e) { return fallback; }
+    try { const v = await fn(); return v === undefined ? fallback : v; } catch (e) { noteStale(e); return fallback; }
   }
 
   function tryGetSync(fn, fallback = null) {
-    try { const v = fn(); return v === undefined ? fallback : v; } catch (e) { return fallback; }
+    try { const v = fn(); return v === undefined ? fallback : v; } catch (e) { noteStale(e); return fallback; }
   }
 
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -607,7 +614,8 @@ module.exports = function (deps) {
   return {
     TICKS_PER_SECOND, EPS, TIME_NUDGE_S, OUTCOMES, ERROR_CODES, GUARD_KEYS, FEATURES, MAX_TRANSACTION_ACTIONS,
     BridgeError, hasOwn, isPlainObject, isFn, errorMessage, codeOf, prefixError, outcomeFor,
-    secs, atTime, tickTimeFromTicks, ticksOf, frameTicksOf, seqTicks, seqTime, tryGet, tryGetSync, sleep,
+    secs, atTime, tickTimeFromTicks, ticksOf, frameTicksOf, seqTicks, seqTime, tryGet, tryGetSync, sleep, staleCount,
+    STALE_RE,
     checkParams, checkValue, checkObject, checkGuardShape, pyTypeName, requireText, pathProblem, nameProblem,
     hasGuard, readGuid, requireProject, requireSequence, checkGuard, checkFingerprintGuard, fixed6, sha256Hex,
     sha256Bytes, utf8Bytes,

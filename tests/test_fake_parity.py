@@ -503,6 +503,25 @@ class TransitionsTest(FakeCase):
         self.assertAlmostEqual(at, self.clip["end"], places=6)
         self.assertAlmostEqual(before, after, places=6)
 
+    def test_alignment_is_the_share_before_the_cut(self):
+        """setTransitionAlignment is a fraction (live b72, 10 Dec: 1 put the dissolve all before the cut, 2 twice its
+        length): 0 starts at the cut, 0.5 centres, 1 ends at it; outside 0..1 the spec refuses it."""
+        self.place("title.mov", at=self.clip["end"], rng=(0.5, 2.5), binPath="CN")
+        dur = 30 / FPS
+        for align, want in ((0, (0.0, dur)), (0.5, (dur / 2, dur / 2)), (1, (dur, 0.0))):
+            with self.subTest(alignment=align):
+                fake.STATE["transitions"] = []
+                self.ok("add_transition", {"videoTrack": 1, "atSeconds": self.mid, "matchName": self.DISSOLVE,
+                                           "durationSeconds": (30 + 0.1) / FPS, "applyToStart": False,
+                                           "forceSingleSided": False, "alignment": align})
+                (_, at, before, after), = otio_cuts(self.otio(), 1)
+                self.assertAlmostEqual(at, self.clip["end"], places=6)
+                self.assertEqual((round(before, 6), round(after, 6)), (round(want[0], 6), round(want[1], 6)))
+        for align in (2, -0.5):
+            self.fails("add_transition", {"videoTrack": 1, "atSeconds": self.mid, "matchName": self.DISSOLVE,
+                                          "durationSeconds": 0.5, "forceSingleSided": False, "alignment": align},
+                       "BAD_PARAMS")
+
     def test_same_edge_replaces_and_clip_removal_takes_them(self):
         self.add()
         self.add()
@@ -806,6 +825,127 @@ class TrimCloneTest(FakeCase):
 
 
 # ---------------------------------------------------------------- audio chains (provisional, measured on one mono clip)
+
+class RazorTest(FakeCase):
+    """The razor action (native razor, 27.1 build 72, pending a live test) on the fake: the panel's refusals, one
+    transaction with its label, the read-back reply; the same cases run on the panel harness in test_panel.py."""
+
+    def spans(self, kind, idx):
+        return [(round(c["start"], 6), round(c["end"], 6), round(c["inPoint"], 6), round(c["outPoint"], 6))
+                for c in fake.STATE[kind][idx]]
+
+    def test_dry_run_changes_nothing(self):
+        before = snapshot()
+        d = self.ok("razor", {"track": "V1", "atSeconds": 20.0, "dryRun": True})
+        self.assertEqual((d["razored"], d["dryRun"], d["method"], d["cutSeconds"]),
+                         (False, True, "createRazorTrackAction", fake.snap(20.0)))
+        self.assertEqual([(e["track"], e["crossing"]) for e in d["tracks"]], [("V1", True)])
+        self.assertEqual([e["track"] for e in d["others"]], ["A1"])  # the linked audio leg would stay whole
+        self.assertNotIn("after", d["tracks"][0])
+        self.assertNotIn("verified", d)
+        self.assertEqual(snapshot(), before)
+        self.assertEqual((fake.TRANSACTIONS, fake.LAST_CTX["sideEffects"]), ([], 0))
+
+    def test_one_transaction_one_label_and_a_verified_read_back(self):
+        self.ok("set_params", {"videoTrack": 0, "atSeconds": 5.0, "components": [
+            {"matchName": "AE.ADBE Motion", "params": [{"index": 1, "value": 110.0}]}]})
+        fake.TRANSACTIONS.clear()
+        at = fake.snap(20.0)
+        d = self.ok("razor", {"track": "V1", "atSeconds": 20.0, "undoLabel": "cut here"})
+        self.assertEqual(fake.TRANSACTIONS, ["cut here"])
+        self.assertEqual((d["razored"], d["verified"], d["undoLabel"]), (True, True, "cut here"))
+        (v1,) = d["tracks"]
+        self.assertTrue(v1["split"])
+        self.assertEqual(len(v1["before"]), 1)
+        left, right = v1["after"]
+        self.assertEqual((left["end"], right["start"]), (at, at))
+        self.assertAlmostEqual(left["outPoint"], right["inPoint"], places=9)
+        self.assertEqual(self.spans("video", 0), [(0.0, round(at, 6), 0.0, round(at, 6)),
+                                                  (round(at, 6), 60.0, round(at, 6), 60.0)])
+        self.assertEqual(self.spans("audio", 0), [(0.0, 60.0, 0.0, 60.0)])
+        self.assertEqual(d["others"][0]["split"], False)
+        for t in (5.0, 30.0):  # both pieces keep the clip's effects
+            self.assertEqual(self.param(0, t, "AE.ADBE Motion", 1)["value"], 110.0)
+        label = self.ok("razor", {"track": "A1", "atSeconds": 30.0})["undoLabel"]
+        self.assertEqual(label, f"Agent: razor A1 at {fake.snap(30.0):.3f}s")
+
+    def test_linked_and_all_tracks(self):
+        at = fake.snap(20.0)
+        d = self.ok("razor", {"track": "A1", "atSeconds": 20.0, "linked": True})
+        self.assertEqual([(e["track"], e["split"]) for e in d["others"]], [("V1", True)])
+        self.assertEqual(len(fake.STATE["video"][0]), 2)
+        self.place(at=40.0, v=2, a=2, rng=(0.0, 5.0))  # V3 / A3 40-45 s
+        d = self.ok("razor", {"track": "V1", "atSeconds": 42.0, "allTracks": True})
+        self.assertEqual((d["method"], d["verified"]), ("createRazorAllTracksAction", True))
+        self.assertEqual([(e["track"], e["split"]) for e in d["tracks"]], [("V1", True), ("V3", True)])
+        self.assertEqual([(e["track"], e["split"]) for e in d["others"]], [("A1", False), ("A3", False)])
+        self.assertEqual(len(fake.STATE["audio"][2]), 1)
+        self.assertEqual(fake.STATE["video"][0][1]["start"], at)
+
+    def test_refusals_change_nothing(self):
+        before = snapshot()
+        for params, code in (({"track": "V1", "atSeconds": 70.0}, "BAD_PARAMS"),     # no clip there
+                             ({"track": "V1", "atSeconds": 60.0}, "BAD_PARAMS"),     # the clip's end: an edit point
+                             ({"track": "V2", "atSeconds": 20.0}, "BAD_PARAMS"),     # an empty track
+                             ({"track": "X1", "atSeconds": 20.0}, "BAD_PARAMS"),     # not a track label
+                             ({"track": "V0", "atSeconds": 20.0}, "BAD_PARAMS"),
+                             ({"track": "A9", "atSeconds": 20.0}, "NOT_FOUND"),      # past the last track
+                             ({"track": "V1", "atSeconds": 20.0, "linked": True, "allTracks": True}, "BAD_PARAMS")):
+            with self.subTest(params=params):
+                reply = self.fails("razor", params, code)
+                self.assertEqual(fake.LAST_CTX["sideEffects"], 0)
+                if params.get("atSeconds") == 60.0:
+                    self.assertIn("edit point", reply["error"])
+        self.ok("razor", {"track": "V1", "atSeconds": 20.0})
+        self.fails("razor", {"track": "V1", "atSeconds": 20.0}, "BAD_PARAMS")  # the cut it just made
+        self.assertNotEqual(snapshot(), before)
+
+    def test_capability_false_is_unsupported(self):
+        os.environ["PPRO_FAKE_CAPS"] = json.dumps({"razor": False})
+        self.fails("razor", {"track": "V1", "atSeconds": 20.0}, "UNSUPPORTED")
+        os.environ["PPRO_FAKE_CAPS"] = json.dumps({"razorAllTracks": False})
+        self.ok("razor", {"track": "V1", "atSeconds": 20.0, "dryRun": True})
+        reply = self.fails("razor", {"track": "V1", "atSeconds": 20.0, "allTracks": True}, "UNSUPPORTED")
+        self.assertIn("createRazorAllTracksAction", reply["error"])
+        self.assertEqual(fake.TRANSACTIONS, [])
+
+    def test_a_split_the_read_back_does_not_show_is_verify_failed(self):
+        with mock.patch.object(fake, "_razor_cut", lambda *a: None):
+            reply = self.fails("razor", {"track": "V1", "atSeconds": 20.0}, "VERIFY_FAILED", outcome="committed")
+        self.assertEqual(reply["data"]["verified"], False)
+        self.assertEqual(len(fake.TRANSACTIONS), 1)
+
+    def test_failed_transaction(self):
+        fake.FAIL_TRANSACTIONS.add("razor")
+        self.fails("razor", {"track": "V1", "atSeconds": 20.0}, "TRANSACTION_FAILED", outcome="unknown")
+        fake.FAIL_TRANSACTIONS.clear()
+
+    @unittest.skipUnless(ops is not None and errors is not None, "ppro_bridge.ops is not importable yet")
+    def test_ops_and_cli(self):
+        calls = []
+        rpc = recording_rpc(calls)
+        d = ops.razor(rpc, track="v1", at=20.0, dry_run=True)
+        self.assertEqual((d["dryRun"], d["track"]), (True, "V1"))
+        self.assertEqual(fake.TRANSACTIONS, [])
+        d = ops.razor(rpc, track="V1", at=20.0, label="blade", expect_seq="Sequence 01")
+        self.assertEqual((d["verified"], fake.TRANSACTIONS), (True, ["blade"]))
+        self.assertLessEqual(set(calls), {"ping", "get_sequence", "razor"})
+        for kwargs, code in (({"track": "V1", "at": 20.0}, "BAD_PARAMS"),           # on the cut just made
+                             ({"track": "1", "at": 30.0}, "BAD_PARAMS"),
+                             ({"track": "V1", "at": 30.0, "linked": True, "all_tracks": True}, "BAD_PARAMS"),
+                             ({"track": "V1", "at": 30.0, "expect_seq": "Other"}, "SEQUENCE_MISMATCH")):
+            with self.subTest(kwargs=kwargs):
+                with self.assertRaises(errors.BridgeError) as cm:
+                    ops.razor(rpc, **kwargs)
+                self.assertEqual((cm.exception.code, cm.exception.outcome), (code, "not_committed"))
+        self.assertEqual(fake.TRANSACTIONS, ["blade"])
+        from ppro_bridge import cli
+        args = cli.build_parser(only="razor").parse_args(["razor", "--track", "A1", "--at", "30", "--linked",
+                                                          "--dry-run"])
+        reply = cli.run("razor", {k: v for k, v in vars(args).items() if k != "action"}, rpc)
+        self.assertTrue(reply["ok"], reply)
+        self.assertEqual((reply["data"]["linked"], reply["data"]["dryRun"]), (True, True))
+
 
 class AudioChainTest(FakeCase):
     VOL = "Internal Volume Mono"
@@ -1572,6 +1712,7 @@ class OpsCallsTest(FakeCase):
                                   "all_keys": True, "keep_value": True}, keyframes_v1),
             "set_volume": ({"track": "A1", "at": 5.0, "db": -6.0}, None),
             "split_clip": ({"track": "V1", "at": 20.0}, None),
+            "razor": ({"track": "V1", "at": 20.0, "expect_seq": "Sequence 01"}, None),
             "cut_range": ({"from_s": 10.0, "to_s": 15.0}, None),
             "snap_edges": ({}, None),
             "shift_items": ({"from_s": 20.0, "by": 1.0}, None),

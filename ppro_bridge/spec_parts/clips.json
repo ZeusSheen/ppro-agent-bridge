@@ -1,0 +1,87 @@
+{
+ "apply_ops": {
+  "clip.set_speed": {
+   "doc": "Set the speed of the clip under atSeconds on a video or audio track (ClipSpeed.createSetClipSpeedAction on a TrackItemSelection made in the transaction), with its linked clips (linked, default true: UXP lists no links, so the clips on the other kind's tracks with the same project item, start and end are taken; target.linked lists them). speed is a playback multiplier (2 = 200 %, more than 0, at most 100) or percent (200 = 2x); not both. reverse: play backwards (default: keep the clip's current direction); maintainPitch (default true); ripple (default false: later clips stay where they are). A speed that makes the clip longer sets its duration too (its media length / the new speed, on whole frames); duration (seconds) sets it explicitly. Premiere does not lengthen a clip for a slower speed (nor for ClipSpeedOptions' duration), so a clip that must grow also gets an end trim (TrackItem#createSetEndAction, end = start + the new length) after the speed change in the same transaction, when the room after it on its track is free for every clip of the op; otherwise none is lengthened and readBack.inTheWay / problems name the clip in the way (verified false). after.endTrims lists the trims. Premiere keeps the length on whole frames, so 2x may read back 1.994. Read back: every changed clip's speed (within 1 % or one frame of length), reversed flag, start and end (within one frame); a value that did not take is verified false with readBack.problems naming it.",
+   "properties": {
+    "track": {"type": "string", "required": true, "doc": "Track label: V1, V2, ... or A1, A2, ..."},
+    "atSeconds": {"type": "number", "required": true, "doc": "Any sequence time inside the clip (seconds)"},
+    "speed": {"type": "number", "maximum": 100, "doc": "Playback multiplier: 2 = 200 %, 0.5 = 50 % (more than 0, at most 100)"},
+    "percent": {"type": "number", "maximum": 10000, "doc": "The same as a percentage: 200 = 2x (more than 0)"},
+    "reverse": {"type": "boolean", "doc": "Play backwards (default: the clip's current direction)"},
+    "maintainPitch": {"type": "boolean", "doc": "Keep the audio pitch (default true)"},
+    "ripple": {"type": "boolean", "doc": "Ripple the change into the clips after it (default false)"},
+    "linked": {"type": "boolean", "doc": "Change the linked clips too (default true)"},
+    "duration": {"type": "number", "doc": "The clip's new length in seconds (whole frames); default: as the speed gives it"}
+   },
+   "requireOneOf": [["speed", "percent"]],
+   "readBack": "TrackItem#getSpeed / #isSpeedReversed / #getStartTime / #getEndTime of the clip and its linked clips, fetched again after the commit",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): clip.set_speed"
+  },
+  "selection.set": {
+   "devOnly": "Sequence#setSelection crashed Premiere 27.1 b72 (9 Dec 2026)",
+   "doc": "OFF on every panel for now: UNSUPPORTED (selection.set crashed Premiere 27.1 b72 on 9 Dec) unless a dev build's api_smoke dev_flags turned riskySelection on for the session; select_items selects clips meanwhile. Select exactly these clips in the Timeline (Sequence#setSelection with a TrackItemSelection.createWithTrackItems selection; the createEmptySelection callback form where that does not work: readBack.method says which). A direct call after the transaction, not an undo step; the clips are fetched again first. Read back: every clip is in the selection (getSelection) and getIsSelected() is not false; anything else selected but a linked clip (same name, start and end) is a problem.",
+   "properties": {
+    "clips": {"type": "array", "required": true, "minItems": 1, "doc": "The clips, each {track, atSeconds} as clip ops take them",
+              "items": {"type": "object", "properties": {
+               "track": {"type": "string", "required": true, "doc": "Track label: V1, V2, ... or A1, A2, ..."},
+               "atSeconds": {"type": "number", "required": true, "doc": "Any sequence time inside the clip (seconds)"}}}}
+   },
+   "readBack": "Sequence#getSelection().getTrackItems() matched to the timeline's clips, with TrackItem#getIsSelected",
+   "evidence": "pending live: selection set / remove / clear",
+   "direct": true
+  },
+  "selection.clear": {
+   "devOnly": "Sequence#setSelection crashed Premiere 27.1 b72 (9 Dec 2026)",
+   "doc": "OFF on every panel for now: UNSUPPORTED (selection.set crashed Premiere 27.1 b72 on 9 Dec) unless a dev build's api_smoke dev_flags turned riskySelection on for the session; select_items selects clips meanwhile. Empty the Timeline selection (Sequence#clearSelection). A direct call after the transaction, not an undo step. Read back: nothing selected (getSelection) and no clip reads getIsSelected() true.",
+   "properties": {},
+   "readBack": "Sequence#getSelection().getTrackItems() is empty and no clip's TrackItem#getIsSelected is true",
+   "evidence": "pending live: selection set / remove / clear",
+   "direct": true
+  },
+  "selection.remove": {
+   "devOnly": "Sequence#setSelection crashed Premiere 27.1 b72 (9 Dec 2026)",
+   "doc": "OFF on every panel for now: UNSUPPORTED (selection.set crashed Premiere 27.1 b72 on 9 Dec) unless a dev build's api_smoke dev_flags turned riskySelection on for the session; select_items selects clips meanwhile. Take these clips out of the Timeline selection, the rest staying selected (TrackItemSelection#removeItem on a selection of what is selected now, then Sequence#setSelection; where removeItem does not work, the selection is set to what stays, or cleared: readBack.method says which). Each clip must be selected (PRECONDITION_FAILED otherwise). A direct call after the transaction, not an undo step.",
+   "properties": {
+    "clips": {"type": "array", "required": true, "minItems": 1, "doc": "The clips, each {track, atSeconds} as clip ops take them",
+              "items": {"type": "object", "properties": {
+               "track": {"type": "string", "required": true, "doc": "Track label: V1, V2, ... or A1, A2, ..."},
+               "atSeconds": {"type": "number", "required": true, "doc": "Any sequence time inside the clip (seconds)"}}}}
+   },
+   "readBack": "Sequence#getSelection().getTrackItems(): the clips are gone, the others still there",
+   "evidence": "pending live: selection set / remove / clear",
+   "direct": true
+  }
+ },
+ "query": {
+  "clip.speed": {
+   "doc": "The speed of the clip under atSeconds: clip {track, name, start, end, duration, inPoint, outPoint, speed (a multiplier), reversed, linked: the same for its linked clips (same project item, start and end on the other kind's tracks)}. What inPoint / outPoint read on a clip that is not at 1x is not measured yet.",
+   "properties": {
+    "track": {"type": "string", "required": true, "doc": "Track label: V1, V2, ... or A1, A2, ..."},
+    "atSeconds": {"type": "number", "required": true, "doc": "Any sequence time inside the clip (seconds)"}
+   }
+  },
+  "clip.info": {
+   "doc": "The track item's own getters for the clip under atSeconds (video or audio), one row each {name, api, status ok / absent / threw, value}: name, duration (getDuration, seconds), matchName, type (getType), disabled, mediaType. selectionTest true adds selectionTest: a detached TrackItemSelection made with createEmptySelection and used only inside its callback (addItem the clip, read, removeItem it, read; each read by getTrackItems and by getItems, taken inside the callback: added, itemsAfterAdd, removed, itemsAfterRemove from the reader itemsVia names, reads {afterAdd, afterRemove: {getTrackItems, getItems}} each a count or {error}; live b72 10 Dec: getItems after removeItem rejected \"The script object is no longer valid.\"), never passed to setSelection, so the Timeline selection is not touched. Changes nothing.",
+   "properties": {
+    "track": {
+     "type": "string",
+     "required": true,
+     "doc": "Track label: V1, V2, ... or A1, A2, ..."
+    },
+    "atSeconds": {
+     "type": "number",
+     "required": true,
+     "doc": "Any sequence time inside the clip (seconds)"
+    },
+    "selectionTest": {
+     "type": "boolean",
+     "doc": "Also run the detached selection test (default false)"
+    }
+   }
+  },
+  "selection": {
+   "doc": "The Timeline selection: count (Sequence#getSelection's items) and entries [{track, name, start, end, inSelection, isSelected}] in track order; isSelected is TrackItem#getIsSelected (null where the build lacks it), and a clip that reads it true without being in getSelection is listed with inSelection false. Changes nothing.",
+   "properties": {}
+  }
+ }
+}

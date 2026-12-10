@@ -9,11 +9,57 @@ module.exports = function (deps) {
   const core = deps.core;
   const timeline = deps.timeline;
   const projectLib = deps.projectLib;
+  const capabilities = deps.capabilities;
   const BridgeError = core.BridgeError;
   const secs = core.secs;
   const atTime = core.atTime;    // source in/out points only
   const seqTime = core.seqTime;  // sequence positions, ends, offsets: whole frames, exact ticks
   const EPS = core.EPS;
+
+  /* ---------- razor helpers ---------- */
+
+  const TRACK_RE = /^([VvAa])([1-9][0-9]*)$/;  // the same labels as handlers_ops.js parseTrack
+  const EXACT_S = 1e-9;     // "exactly at the cut": well under one tick of rounding through seconds
+  const SOURCE_S = 1e-6;    // source continuity: out point of the left piece = in point of the right one
+
+  /* {kind, index, label} of "V2" / "A1"; BAD_PARAMS otherwise. */
+  function razorTrack(text) {
+    const m = TRACK_RE.exec(String(text));
+    if (!m) throw new BridgeError("BAD_PARAMS", `track "${text}" is not a track label (V1, V2, ... or A1, A2, ...)`);
+    const kind = m[1].toUpperCase() === "V" ? "video" : "audio";
+    const index = Number(m[2]) - 1;
+    return { kind, index, label: timeline.trackLabel(kind, index) };
+  }
+
+  const clipView = (d) => ({ name: d.name, start: d.start, end: d.end, inPoint: d.inPoint, outPoint: d.outPoint });
+
+  /* The clips of one track that touch the cut (an edge within half a frame of it, or across it), in start order. */
+  async function clipsAtCut(sequence, kind, index, cut, half) {
+    const label = timeline.trackLabel(kind, index);
+    const track = await timeline.getTrack(sequence, kind, index);
+    const out = [];
+    for (const it of await timeline.clipItems(track, label)) {
+      const d = timeline.requireSpan(await timeline.describeItem(it), label);
+      if (d.start <= cut + half && d.end >= cut - half) out.push(clipView(d));
+    }
+    return out.sort((a, b) => a.start - b.start);
+  }
+
+  /* The clip strictly across the cut: no edge within half a frame of it (editing.py _clip_at, the fake's razor). */
+  const across = (list, cut, half) => list.find((d) => d.start < cut - half && d.end > cut + half) || null;
+
+  /* After a razor: `was` (the clip across the cut before) now ends exactly at the cut and a piece starts there, its
+   * source continuing (left out point = right in point), the outer edges unchanged. */
+  function isSplit(was, after, cut) {
+    const left = after.find((d) => d.name === was.name && Math.abs(d.start - was.start) <= EXACT_S &&
+      Math.abs(d.end - cut) <= EXACT_S);
+    const right = after.find((d) => d.name === was.name && Math.abs(d.start - cut) <= EXACT_S &&
+      Math.abs(d.end - was.end) <= EXACT_S);
+    return !!(left && right && left.outPoint !== null && right.inPoint !== null &&
+      Math.abs(left.outPoint - right.inPoint) <= SOURCE_S &&
+      (left.inPoint === null || was.inPoint === null || Math.abs(left.inPoint - was.inPoint) <= SOURCE_S) &&
+      (right.outPoint === null || was.outPoint === null || Math.abs(right.outPoint - was.outPoint) <= SOURCE_S));
+  }
 
   return {
     /*
@@ -470,6 +516,110 @@ module.exports = function (deps) {
       core.runTransaction(project, label, () => fields.map((k) => make[k]()), ctx);
       const after = await timeline.describeItem(it);
       return { trimmed: true, kind, track: params.track, fields, before, after, undoLabel: label };
+    },
+
+    /*
+     * Native razor, new in Premiere 27.1 build 72 (PENDING A LIVE TEST: built from Adobe's typings,
+     * @adobe/premierepro 27.1.0-beta.23, and the build-72 probe dump; run on the harness mocks only):
+     *   SequenceEditor#createRazorTrackAction(mediaType, trackIndex, razorPosition, razorLinkedTrackItems, alignToMediaType)
+     *   SequenceEditor#createRazorAllTracksAction(mediaType, razorPosition, alignToMediaType)
+     * mediaType is Constants.MediaType.VIDEO / AUDIO for the track's kind, passed by reference (the probe lists the
+     * members as objects, no values); alignToMediaType is MediaType.VIDEO: the time is already on the sequence frame
+     * grid. atSeconds is snapped to that grid. Refused with BAD_PARAMS when no clip lies across that time on the
+     * track, or the time is on an edit point (an edge within half a frame: nothing to cut); UNSUPPORTED when the build
+     * lacks the method, the capability or the MediaType constants. ONE transaction, then read back: `tracks` (the
+     * track, or with allTracks every track of that kind with a clip at the cut) and `others` (every other track with
+     * a clip across the cut: linked items) list the clips touching the cut before and after; `split` says a clip that
+     * crossed the time now ends exactly there and a new one starts there, its source continuing (left out point =
+     * right in point). verified = every target track that had a clip across the cut was split; otherwise
+     * VERIFY_FAILED (committed). Dry run: resolve and report, change nothing.
+     * params: { track: "V1".."A9", atSeconds, linked = false, allTracks = false, dryRun?, undoLabel? }
+     */
+    async razor(params, ctx) {
+      const tr = razorTrack(params.track);
+      const linked = params.linked === true;
+      const all = params.allTracks === true;
+      if (linked && all) {
+        throw new BridgeError("BAD_PARAMS", "linked does not combine with allTracks (createRazorAllTracksAction cuts " +
+          "every track of one kind and takes no linked flag).");
+      }
+      const { project, sequence } = await core.requireSequence(ctx);
+      const methodName = all ? "createRazorAllTracksAction" : "createRazorTrackAction";
+      const flag = all ? "razorAllTracks" : "razor";
+      const editor = ppro.SequenceEditor.getEditor(sequence);
+      if (capabilities.flag(flag) === false || !core.isFn(editor, methodName)) {
+        throw new BridgeError("UNSUPPORTED", `SequenceEditor#${methodName} is not available on this Premiere build ` +
+          `(capability ${flag}); split_clip still splits by clone + trim.`);
+      }
+      const MT = ppro.Constants && ppro.Constants.MediaType;
+      const mediaType = MT ? (tr.kind === "video" ? MT.VIDEO : MT.AUDIO) : undefined;
+      const align = MT ? MT.VIDEO : undefined;
+      if (mediaType === undefined || mediaType === null || align === undefined || align === null) {
+        throw new BridgeError("UNSUPPORTED", "Constants.MediaType.VIDEO / AUDIO are not exposed on this Premiere build.");
+      }
+      const count = await timeline.trackCount(sequence, tr.kind);
+      await timeline.getTrack(sequence, tr.kind, tr.index);  // NOT_FOUND for a track past the end
+      const frameTicks = await core.frameTicksOf(sequence);
+      const cutTicks = core.seqTicks(params.atSeconds, frameTicks);
+      const cut = cutTicks / core.TICKS_PER_SECOND;
+      const half = frameTicks / core.TICKS_PER_SECOND / 2;
+
+      const target = await clipsAtCut(sequence, tr.kind, tr.index, cut, half);
+      if (!across(target, cut, half)) {
+        const edge = target[0];
+        throw new BridgeError("BAD_PARAMS", edge
+          ? `${cut.toFixed(3)}s is an edit point on ${tr.label} ("${edge.name}" ${edge.start.toFixed(3)}-` +
+            `${edge.end.toFixed(3)}s): nothing to cut.`
+          : `No clip on ${tr.label} at ${cut.toFixed(3)}s: nothing to cut.`);
+      }
+      const targets = all ? [...Array(count).keys()] : [tr.index];
+      const tracks = [];
+      for (const i of targets) {
+        const before = i === tr.index ? target : await clipsAtCut(sequence, tr.kind, i, cut, half);
+        if (before.length) tracks.push({ kind: tr.kind, index: i, track: timeline.trackLabel(tr.kind, i), before });
+      }
+      const others = [];
+      for (const kind of ["video", "audio"]) {
+        const n = kind === tr.kind ? count : await timeline.trackCount(sequence, kind);
+        for (let i = 0; i < n; i++) {
+          if (kind === tr.kind && targets.indexOf(i) >= 0) continue;
+          const before = await clipsAtCut(sequence, kind, i, cut, half);
+          if (across(before, cut, half)) others.push({ kind, index: i, track: timeline.trackLabel(kind, i), before });
+        }
+      }
+      const out = {
+        razored: false, dryRun: !!params.dryRun, track: tr.label, kind: tr.kind, atSeconds: params.atSeconds,
+        cutSeconds: cut, linked, allTracks: all, method: methodName, tracks: [], others: [],
+      };
+      const entry = (t) => {
+        const e = { track: t.track, crossing: !!across(t.before, cut, half), before: t.before };
+        if (t.after) { e.after = t.after; e.split = e.crossing && isSplit(across(t.before, cut, half), t.after, cut); }
+        return e;
+      };
+      if (params.dryRun) {
+        out.tracks = tracks.map(entry);
+        out.others = others.map(entry);
+        return out;
+      }
+
+      const label = params.undoLabel || `Agent: razor ${tr.label} at ${cut.toFixed(3)}s`;
+      const time = core.tickTimeFromTicks(cutTicks);
+      core.runTransaction(project, label, () => (all
+        ? editor.createRazorAllTracksAction(mediaType, time, align)
+        : editor.createRazorTrackAction(mediaType, tr.index, time, linked, align)), ctx);
+      for (const t of tracks.concat(others)) t.after = await clipsAtCut(sequence, t.kind, t.index, cut, half);
+      out.razored = true;
+      out.tracks = tracks.map(entry);
+      out.others = others.map(entry);
+      out.verified = out.tracks.every((e) => !e.crossing || e.split);
+      out.undoLabel = label;
+      if (!out.verified) {
+        const bad = out.tracks.filter((e) => e.crossing && !e.split).map((e) => e.track);
+        throw new BridgeError("VERIFY_FAILED", `The razor at ${cut.toFixed(3)}s ran ("${label}"), but the read-back ` +
+          `does not show the clip split there on ${bad.join(", ")}: check the timeline (Edit > Undo takes it back).`,
+          { outcome: "committed", data: out });
+      }
+      return out;
     },
 
     /*

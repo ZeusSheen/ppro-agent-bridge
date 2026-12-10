@@ -102,13 +102,28 @@ class SpecTest(unittest.TestCase):
             with self.subTest(op=name):
                 self.assertRegex(name, r"^[a-z]+\.[a-z_]+$")
                 self.assertEqual(set(v) - {"doc", "properties", "requireOneOf", "readBack", "evidence", "removes",
-                                           "direct"}, set())
+                                           "direct", "caution", "devOnly"}, set())
                 for key in ("doc", "readBack", "evidence"):
                     self.assertGreaterEqual(len(v[key]), 12, key)
-                self.assertIn("pass", v["evidence"])  # only calls api_smoke passed live are ops
+                # only calls that passed live are ops; during 0.8 development an op may say "pending live: <uxp_live case>"
+                # until tests/live/uxp_live.py has run it on Premiere (the release check refuses any "pending live")
+                self.assertTrue("pass" in v["evidence"] or spec.live_case(v["evidence"]), v["evidence"])
+                # an op not passed live yet is devOnly: a release panel refuses it
+                if v["evidence"].startswith("pending live: "):
+                    self.assertTrue(v.get("devOnly"), name)
                 self.assertNotIn("op", v["properties"])
-        self.assertEqual(ops.REMOVING_OPS, {"marker.remove"})
-        self.assertEqual([n for n, v in VARIANTS.items() if v.get("direct")], ["sequence.set_player_position"])
+        # removing ops are the ones marked "removes" (the MCP server confirm-gates them); marker.remove is one
+        self.assertIn("marker.remove", ops.REMOVING_OPS)
+        self.assertEqual(ops.REMOVING_OPS, {n for n, v in VARIANTS.items() if v.get("removes") or v.get("caution")})
+        # caution ops (0.8): the CLI refuses them without confirm_caution, the MCP server confirm-gates them
+        self.assertEqual(ops.CAUTION_OPS, {n for n, v in VARIANTS.items() if v.get("caution")})
+        self.assertTrue({"project.close", "sequence.delete", "mediacache.purge", "export.batch_start",
+                         "workspace.load", "app.set_preference", "project.save_as"} <= ops.CAUTION_OPS)
+        # a direct op runs outside the transaction: its doc must say it is not an undo step
+        direct = [n for n, v in VARIANTS.items() if v.get("direct")]
+        self.assertIn("sequence.set_player_position", direct)
+        for name in direct:
+            self.assertRegex(VARIANTS[name]["doc"].lower(), r"undo", name)
         self.assertEqual(QUERY["params"]["what"]["enum"], list(QUERY["variants"]))
 
     def test_variant_check(self):
@@ -134,12 +149,16 @@ class SpecTest(unittest.TestCase):
 
     def test_the_op_tables_are_the_spec(self):
         """The panel's OPS / QUERIES and the fake's OPS / QUERIES list exactly the spec's variants: an op exists in all
-        three or nowhere."""
+        three or nowhere. handlers_ops.js holds the built-in ones, which the spec lists first; the names of the category
+        modules (plugin/lib/ops_<category>.js) follow them, and tests/test_category_parts.py checks those."""
         js = (REPO / "plugin" / "lib" / "handlers_ops.js").read_text(encoding="utf-8")
         table = js.split("const OPS = {", 1)[1].split("\n  };", 1)[0]
-        self.assertEqual(re.findall(r'(?m)^    "([a-z]+\.[a-z_]+)": ', table), list(VARIANTS))
+        built_in = re.findall(r'(?m)^    "([a-z]+\.[a-z_]+)": ', table)
+        self.assertEqual(built_in, list(VARIANTS)[:len(built_in)])
         queries = js.split("const QUERIES = {", 1)[1].split("\n  };", 1)[0]
-        self.assertEqual(re.findall(r"(?m)^    async (\w+)\(", queries), list(QUERY["variants"]))
+        built_in_queries = re.findall(r"(?m)^    async (\w+)\(", queries)
+        self.assertEqual(built_in_queries, list(QUERY["variants"])[:len(built_in_queries)])
+        self.assertEqual((len(built_in), len(built_in_queries)), (16, 5))
         self.assertEqual(list(fake.OPS), list(VARIANTS))
         self.assertEqual(list(fake.QUERIES), list(QUERY["variants"]))
         for name, (_, _, direct) in fake.OPS.items():
@@ -270,8 +289,10 @@ class FakeApplyOpsTest(FakeCase):
         clip = self.ok("query", {"what": "clips", "tracks": ["v1"], "atSeconds": 30.0})["tracks"][0]["clips"][0]
         self.assertIs(clip["disabled"], True)
         self.assertNotEqual(items.fingerprint(fake.listing(["video", "audio"]), before), fp)
-        self.fails("apply_ops", {"ops": [{"op": "clip.set_name", "track": "A1", "atSeconds": 5.0, "name": "x"}]},
-                   "UNSUPPORTED")
+        # audio clips too (pending live: "clip ops on audio and video (scratch clips)")
+        got = self.apply([{"op": "clip.set_name", "track": "A1", "atSeconds": 5.0, "name": "x"},
+                          {"op": "clip.set_disabled", "track": "A1", "atSeconds": 5.0, "disabled": True}])
+        self.assertEqual([r["readBack"] for r in got["results"]], [{"name": "x"}, {"disabled": True}])
         self.fails("apply_ops", {"ops": [{"op": "clip.set_name", "track": "V2", "atSeconds": 5.0, "name": "x"}]},
                    "NOT_FOUND")
         os.environ["PPRO_FAKE_CAPS"] = json.dumps({"trackItemDisable": False})

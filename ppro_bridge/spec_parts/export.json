@@ -1,0 +1,529 @@
+{
+ "apply_ops": {
+  "export.encode_file": {
+   "doc": "Queue a media file in Adobe Media Encoder (EncoderManager#encodeFile) to encode with a preset into outputPath, optionally only inSeconds..outSeconds of it. Media Encoder renders the file afterwards: the reply never waits for it (readBack.state returned / pending; watch outputPath). Refused: no Media Encoder (isAMEInstalled false), a missing input or preset, outputPath a folder, its folder missing, an existing file unless overwrite, the input itself as output, a panel that cannot check files. A direct call, not an undo step (Premiere has no Action for it): it runs after the request's transaction and the reply lists it under notUndoable.",
+   "properties": {
+    "path": {
+     "type": "string",
+     "required": true,
+     "localPath": true,
+     "doc": "The media file to encode"
+    },
+    "presetPath": {
+     "type": "string",
+     "required": true,
+     "localPath": true,
+     "extensions": [
+      ".epr"
+     ],
+     "doc": "An .epr encoder preset (list_presets finds them)"
+    },
+    "outputPath": {
+     "type": "string",
+     "required": true,
+     "localPath": true,
+     "extensions": [
+      ".mp4",
+      ".m4v",
+      ".mov",
+      ".avi",
+      ".wmv",
+      ".3gp",
+      ".gif",
+      ".flv",
+      ".mxf",
+      ".wav",
+      ".aif",
+      ".aiff",
+      ".mp3",
+      ".aac",
+      ".m4a",
+      ".png",
+      ".jpg",
+      ".jpeg",
+      ".tif",
+      ".tiff",
+      ".tga",
+      ".bmp",
+      ".dpx",
+      ".exr",
+      ".mpg",
+      ".mpeg",
+      ".m2v",
+      ".m2t",
+      ".m2ts",
+      ".ts"
+     ],
+     "doc": "The file to write (its folder must exist); an existing file only with overwrite"
+    },
+    "inSeconds": {
+     "type": "number",
+     "minimum": 0,
+     "pairedWith": "outSeconds",
+     "doc": "Start of the range in the file (seconds)"
+    },
+    "outSeconds": {
+     "type": "number",
+     "minimum": 0,
+     "pairedWith": "inSeconds",
+     "doc": "End of the range (seconds)"
+    },
+    "workArea": {
+     "type": "string",
+     "enum": [
+      "full",
+      "in_out",
+      "work_area"
+     ],
+     "doc": "The part to encode, default in_out with a range, else full; sent as ExtendScript's encoder numbers (full 0, in_out 1, work_area 2), not Constants.ExportArea (live 27.1 b72: IN_TO_OUT 0 encoded the whole file)"
+    },
+    "workAreaValue": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 2,
+     "doc": "Experiments only: the raw workArea number sent, instead of workArea's (full 0, in_out 1, work_area 2)"
+    },
+    "startNow": {
+     "type": "boolean",
+     "default": true,
+     "doc": "startQueueImmediately: Media Encoder starts its queue at once (false: export.batch_start starts it)"
+    },
+    "removeWhenDone": {
+     "type": "boolean",
+     "default": true,
+     "doc": "removeUponCompletion: the job leaves Media Encoder's queue when it is done"
+    },
+    "overwrite": {
+     "type": "boolean",
+     "default": false,
+     "doc": "Replace an existing file at outputPath"
+    }
+   },
+   "direct": true,
+   "readBack": "the call's answer within 3 s (true: queued; pending: no answer yet) and whether outputPath exists",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): export: encode a 2-second range of a test file (AME)"
+  },
+  "export.encode_item": {
+   "doc": "Queue a project item (a clip or a sequence item) in Adobe Media Encoder (EncoderManager#encodeProjectItem) to encode with a preset into outputPath. encodeProjectItem takes no times: workArea in_out encodes between the item's own in / out marks. Media Encoder renders the file afterwards: the reply never waits for it. Refused as export.encode_file, and a bin or an item that is not in the project. A direct call, not an undo step (Premiere has no Action for it): it runs after the request's transaction and the reply lists it under notUndoable.",
+   "properties": {
+    "item": {
+     "type": "string",
+     "required": true,
+     "doc": "Project item path (\"bin/sub/name\"), or a name that only one item has"
+    },
+    "presetPath": {
+     "type": "string",
+     "required": true,
+     "localPath": true,
+     "extensions": [
+      ".epr"
+     ],
+     "doc": "An .epr encoder preset (list_presets finds them)"
+    },
+    "outputPath": {
+     "type": "string",
+     "required": true,
+     "localPath": true,
+     "extensions": [
+      ".mp4",
+      ".m4v",
+      ".mov",
+      ".avi",
+      ".wmv",
+      ".3gp",
+      ".gif",
+      ".flv",
+      ".mxf",
+      ".wav",
+      ".aif",
+      ".aiff",
+      ".mp3",
+      ".aac",
+      ".m4a",
+      ".png",
+      ".jpg",
+      ".jpeg",
+      ".tif",
+      ".tiff",
+      ".tga",
+      ".bmp",
+      ".dpx",
+      ".exr",
+      ".mpg",
+      ".mpeg",
+      ".m2v",
+      ".m2t",
+      ".m2ts",
+      ".ts"
+     ],
+     "doc": "The file to write (its folder must exist); an existing file only with overwrite"
+    },
+    "workArea": {
+     "type": "string",
+     "enum": [
+      "full",
+      "in_out",
+      "work_area"
+     ],
+     "doc": "The part to encode, default full; sent as ExtendScript's encoder numbers (full 0, in_out 1, work_area 2), not Constants.ExportArea (live 27.1 b72: IN_TO_OUT 0 encoded the whole file)"
+    },
+    "workAreaValue": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 2,
+     "doc": "Experiments only: the raw workArea number sent, instead of workArea's (full 0, in_out 1, work_area 2)"
+    },
+    "startNow": {
+     "type": "boolean",
+     "default": true,
+     "doc": "startQueueImmediately: Media Encoder starts its queue at once (false: export.batch_start starts it)"
+    },
+    "removeWhenDone": {
+     "type": "boolean",
+     "default": true,
+     "doc": "removeUponCompletion: the job leaves Media Encoder's queue when it is done"
+    },
+    "overwrite": {
+     "type": "boolean",
+     "default": false,
+     "doc": "Replace an existing file at outputPath"
+    }
+   },
+   "direct": true,
+   "readBack": "the call's answer within 3 s (true: queued; pending: no answer yet) and whether outputPath exists",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): export: encode a project item (AME)"
+  },
+  "export.batch_start": {
+   "caution": "starts every job in Adobe Media Encoder's queue, the user's own included",
+   "doc": "CAUTION: start Adobe Media Encoder's queue (EncoderManager#startBatchEncode): EVERY job waiting there starts, the user's own included. Refused when Media Encoder is not installed. A direct call, not an undo step (Premiere has no Action for it): it runs after the request's transaction and the reply lists it under notUndoable.",
+   "properties": {},
+   "direct": true,
+   "readBack": "the call's own answer within 3 s (no getter reads the queue)",
+   "evidence": "seen live on Premiere 27.1 b72 (Dec 2026): export: queue, launch the encoder, start the batch (AME)"
+  },
+  "export.launch_encoder": {
+   "doc": "Start Adobe Media Encoder if it is not running (EncoderManager#launchEncoder). Refused when it is not installed. A direct call, not an undo step (Premiere has no Action for it): it runs after the request's transaction and the reply lists it under notUndoable.",
+   "properties": {},
+   "direct": true,
+   "readBack": "the call's own answer within 3 s",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): export: launch the encoder"
+  },
+  "export.set_xmp": {
+   "doc": "Switch the XMP metadata Premiere writes when it exports a sequence: embedded in the file (EncoderManager#setEmbeddedXMPEnabled) and / or a sidecar .xmp beside it (setSidecarXMPEnabled). No getter reads either switch back: verified is the calls' own answer, and the old values cannot be read first. A direct call, not an undo step (Premiere has no Action for it): it runs after the request's transaction and the reply lists it under notUndoable.",
+   "properties": {
+    "embedded": {
+     "type": "boolean",
+     "doc": "Embed XMP in exported files"
+    },
+    "sidecar": {
+     "type": "boolean",
+     "doc": "Write a sidecar .xmp beside exported files"
+    }
+   },
+   "requireOneOf": [
+    [
+     "embedded",
+     "sidecar"
+    ]
+   ],
+   "direct": true,
+   "readBack": "the setters' own answers (no getter exists)",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): export: XMP switches (set back to the assumed defaults)"
+  },
+  "export.sequence_area": {
+   "devOnly": "EncoderManager#exportSequenceWithArea is undocumented and left Premiere stuck preparing an export (b72, 9 Dec 2026)",
+   "doc": "Render part of the active sequence inside Premiere (EncoderManager#exportSequenceWithArea, export immediately): area full, in_out (the sequence's in / out, which must be set) or work_area. Runs as an export job like export_sequence {wait: false}: the reply comes once it ended or after 3 s with state running (export_status / export_video --job). EXPERIMENTAL: the argument list is not documented (27.1 b72 refused two guesses); one render at a time. Refused as export.encode_file's output rules, a missing preset, a running export job. A direct call, not an undo step (Premiere has no Action for it): it runs after the request's transaction and the reply lists it under notUndoable.",
+   "properties": {
+    "presetPath": {
+     "type": "string",
+     "required": true,
+     "localPath": true,
+     "extensions": [
+      ".epr"
+     ],
+     "doc": "An .epr encoder preset (list_presets finds them)"
+    },
+    "outputPath": {
+     "type": "string",
+     "required": true,
+     "localPath": true,
+     "extensions": [
+      ".mp4",
+      ".m4v",
+      ".mov",
+      ".avi",
+      ".wmv",
+      ".3gp",
+      ".gif",
+      ".flv",
+      ".mxf",
+      ".wav",
+      ".aif",
+      ".aiff",
+      ".mp3",
+      ".aac",
+      ".m4a",
+      ".png",
+      ".jpg",
+      ".jpeg",
+      ".tif",
+      ".tiff",
+      ".tga",
+      ".bmp",
+      ".dpx",
+      ".exr",
+      ".mpg",
+      ".mpeg",
+      ".m2v",
+      ".m2t",
+      ".m2ts",
+      ".ts"
+     ],
+     "doc": "The file to write (its folder must exist); an existing file only with overwrite"
+    },
+    "area": {
+     "type": "string",
+     "enum": [
+      "full",
+      "in_out",
+      "work_area"
+     ],
+     "required": true,
+     "doc": "full, in_out (sequence in / out) or work_area"
+    },
+    "overwrite": {
+     "type": "boolean",
+     "default": false,
+     "doc": "Replace an existing file at outputPath"
+    }
+   },
+   "direct": true,
+   "readBack": "the export job's state (done / running) and whether outputPath exists",
+   "evidence": "pending live: export: render a 2-second work area of the sequence"
+  },
+  "workspace.load": {
+   "caution": "switches the workspace; the user's unsaved panel layout is lost",
+   "doc": "Switch Premiere's workspace (WorkspacesManager#loadWorkspace(id)); id is a name app.info lists, in the UI language. The UI layout changes; no getter reads the current workspace, so verified is the call's own answer and the previous one cannot be read first. A direct call, not an undo step (Premiere has no Action for it): it runs after the request's transaction and the reply lists it under notUndoable.",
+   "properties": {
+    "id": {
+     "type": "string",
+     "required": true,
+     "doc": "A workspace name from app.info (workspaces)"
+    }
+   },
+   "direct": true,
+   "readBack": "the call's own answer (no getter for the current workspace on 27.1 b72)",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): workspace: load another and back"
+  },
+  "app.set_preference": {
+   "caution": "changes one of Premiere's own preferences (persistent: for every later session too)",
+   "doc": "Set one of Premiere's boolean preferences (AppPreference.setValue with a real boolean): SHOW_QUICKSTART_DIALOG (the start screen) or AUTO_PEAK_GENERATION (audio peak files made on import). Other keys are refused. persistent false (default): for this session only (PROPERTY_NON_PERSISTENT). A direct call, not an undo step (Premiere has no Action for it): it runs after the request's transaction and the reply lists it under notUndoable.",
+   "properties": {
+    "key": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "SHOW_QUICKSTART_DIALOG",
+      "AUTO_PEAK_GENERATION"
+     ]
+    },
+    "value": {
+     "type": "boolean",
+     "required": true
+    },
+    "persistent": {
+     "type": "boolean",
+     "default": false,
+     "doc": "Keep it after Premiere restarts (PROPERTY_PERSISTENT)"
+    }
+   },
+   "direct": true,
+   "readBack": "AppPreference.getValue after the call (\"true\" / \"false\" read as booleans)",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): app: set a preference and put it back"
+  },
+  "mediacache.purge": {
+   "devOnly": "not run live yet: it deletes the user's own media cache",
+   "caution": "deletes Premiere's media cache files for every project",
+   "doc": "CAUTION, a removal: delete Premiere's media cache files (MediaManager.purgeMediaCache): conformed audio, peak files and indexes of every project's media. Premiere builds them again when the media is next used (slow for long footage). Nothing in a project changes. A direct call, not an undo step (Premiere has no Action for it): it runs after the request's transaction and the reply lists it under notUndoable.",
+   "properties": {},
+   "removes": true,
+   "direct": true,
+   "readBack": "the call's own answer within 3 s",
+   "evidence": "pending live: media cache: purge (explicit --case only)"
+  },
+  "source.open": {
+   "doc": "Open a project item (item) or a media file (path) in the Source Monitor (SourceMonitor.openProjectItem / openFilePath). Refused: both or neither, a bin, a missing file. A direct call, not an undo step (Premiere has no Action for it): it runs after the request's transaction and the reply lists it under notUndoable.",
+   "properties": {
+    "item": {
+     "type": "string",
+     "doc": "Project item path or unique name"
+    },
+    "path": {
+     "type": "string",
+     "localPath": true,
+     "doc": "A media file"
+    }
+   },
+   "requireOneOf": [
+    [
+     "item",
+     "path"
+    ]
+   ],
+   "direct": true,
+   "readBack": "SourceMonitor.getProjectItem shows that item (polled for up to 2 s)",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): source monitor: open, position, play, close"
+  },
+  "source.play": {
+   "doc": "Play the Source Monitor's clip (SourceMonitor.play(speed)); it keeps playing until source.play with speed 0 (which stops it, when the position then stays put), source.close or the user. Refused when no clip is open. A direct call, not an undo step (Premiere has no Action for it): it runs after the request's transaction and the reply lists it under notUndoable.",
+   "properties": {
+    "speed": {
+     "type": "number",
+     "default": 1,
+     "doc": "Playback speed (1 = normal; 0 stops)"
+    }
+   },
+   "direct": true,
+   "readBack": "SourceMonitor.getPosition 0.8 s after the call moved (speed 0: two reads 0.3 s apart agree)",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): source monitor: open, position, play, close"
+  },
+  "source.set_position": {
+   "doc": "Move the Source Monitor's playhead (SourceMonitor.setPosition). Refused when no clip is open. A direct call, not an undo step (Premiere has no Action for it): it runs after the request's transaction and the reply lists it under notUndoable.",
+   "properties": {
+    "seconds": {
+     "type": "number",
+     "required": true,
+     "minimum": 0
+    }
+   },
+   "direct": true,
+   "readBack": "SourceMonitor.getPosition (within 0.05 s)",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): source monitor: open, position, play, close"
+  },
+  "source.close": {
+   "doc": "Close the Source Monitor's clip (SourceMonitor.closeClip), or every clip it holds with all true (closeAllClips). Nothing in the project changes. A direct call, not an undo step (Premiere has no Action for it): it runs after the request's transaction and the reply lists it under notUndoable.",
+   "properties": {
+    "all": {
+     "type": "boolean",
+     "default": false
+    }
+   },
+   "direct": true,
+   "readBack": "SourceMonitor.getProjectItem no longer shows that clip (read again after 0.5 s); where Premiere keeps reporting it (live b72), the call's own answer",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): source monitor: open, position, play, close"
+  },
+  "app.event_message": {
+   "doc": "Post a message to Premiere's Events panel (PluginSupport.setSDKEventMessage(message, eventType), level information (default), warning or error: PluginSupport.EVENT_TYPE_*). A direct call, not an undo step: it runs after the request's transaction and the reply lists it under notUndoable. Nothing reads the Events panel back over UXP: verified is the call's own answer (its Promise resolved true).",
+   "properties": {
+    "message": {
+     "type": "string",
+     "required": true,
+     "doc": "The text to show"
+    },
+    "level": {
+     "type": "string",
+     "enum": [
+      "information",
+      "warning",
+      "error"
+     ],
+     "default": "information"
+    }
+   },
+   "readBack": "the boolean PluginSupport.setSDKEventMessage resolved to (the Events panel has no reader)",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): app: an Events panel message",
+   "direct": true
+  }
+ },
+ "query": {
+  "export.extension": {
+   "doc": "The file extension a preset writes for the active sequence (EncoderManager.getExportFileExtension): entries [{name: extension, api, status, value}]. Reads only.",
+   "properties": {
+    "presetPath": {
+     "type": "string",
+     "required": true,
+     "localPath": true,
+     "extensions": [
+      ".epr"
+     ],
+     "doc": "An .epr encoder preset (list_presets finds them)"
+    }
+   }
+  },
+  "app.info": {
+   "doc": "Premiere application facts, getter by getter: entries [{name, api, status, value}]: isAEInstalled (Utils), isAMEInstalled (EncoderManager), workspaces (WorkspacesManager#getWorkspaceIDs: names in the UI language), currentWorkspace (status absent: no getter on 27.1 b72). Reads only.",
+   "properties": {}
+  },
+  "app.preference": {
+   "doc": "One Premiere preference (AppPreference.getValue, Constants.PreferenceKey): entries [{name: key, api, status, value}]; \"true\" / \"false\" read as booleans. Reads only.",
+   "properties": {
+    "key": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "ALLOW_DUPLICATE_MEDIA_DURING_PROJECT_IMPORT",
+      "AUTO_PEAK_GENERATION",
+      "DEFAULT_AUDIO_TRANSITION",
+      "DEFAULT_AUDIO_TRANSITION_DURATION_IN_FRAMES",
+      "DEFAULT_AUDIO_TRANSITION_DURATION_IN_SECONDS",
+      "DEFAULT_AUDIO_TRANSITION_DURATION_UNIT",
+      "DEFAULT_VIDEO_TRANSITION",
+      "DEFAULT_VIDEO_TRANSITION_DURATION_IN_FRAMES",
+      "DEFAULT_VIDEO_TRANSITION_DURATION_IN_SECONDS",
+      "DEFAULT_VIDEO_TRANSITION_DURATION_UNIT",
+      "EXPORT_FRAME_PATH",
+      "EXPORT_MEDIA_PATH",
+      "IMPORT_EXPORTED_FRAMES_INTO_PROJECT",
+      "IMPORT_WORKSPACE",
+      "MULTITHREADED_PEAKFILE_GENERATION",
+      "SELECTION_FOLLOWS_PLAYHEAD",
+      "SHOW_LOAD_ERROR_DIALOG",
+      "SHOW_QUICKSTART_DIALOG",
+      "STILL_IMAGES_DEFAULT_FRAMERATE",
+      "STILL_IMAGES_DEFAULT_IS_DROP_FRAME",
+      "UNDO_MAX_LEVELS",
+      "WRITE_CLIP_MARKERS_TO_XMP"
+     ]
+    }
+   }
+  },
+  "time.convert": {
+   "doc": "Convert a time with Premiere's own helpers, one row each (status ok / absent / threw): frameRate (FrameRate.createWithValue), time (TickTime.timecodeToTime for a timecode, createWithSeconds for seconds), timecode (timeToTimecode), alignToFrame, alignToNearestFrame, frame (the frame index), createWithFrameAndFrameRate (that frame's start), multiply / divide (by 2), subtract (the offset into the frame), createWithTicks (TickTime.createWithTicks of the time's own ticks: the same time), add (the time plus its frame's start), guid (Guid.fromString, then Guid#toString: the same text). Times as {seconds, ticks}. display: Constants.VideoDisplayFormatType (FRAMES counts frames; FPS_25 etc. give timecode). Reads only.",
+   "properties": {
+    "timecode": {
+     "type": "string",
+     "doc": "A timecode in the display's format, e.g. 00:00:01:12"
+    },
+    "seconds": {
+     "type": "number",
+     "minimum": 0
+    },
+    "frameRate": {
+     "type": "number",
+     "required": true,
+     "minimum": 1,
+     "doc": "Frames per second, e.g. 25 or 29.97"
+    },
+    "display": {
+     "type": "string",
+     "enum": [
+      "FPS_23_976",
+      "FPS_25",
+      "FPS_29_97",
+      "FPS_29_97_NON_DROP",
+      "FRAMES",
+      "FEET_FRAME_16mm",
+      "FEET_FRAME_35mm"
+     ],
+     "default": "FRAMES"
+    }
+   },
+   "requireOneOf": [
+    [
+     "timecode",
+     "seconds"
+    ]
+   ]
+  }
+ }
+}

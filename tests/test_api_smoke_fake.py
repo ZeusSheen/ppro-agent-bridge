@@ -65,6 +65,11 @@ class ApiSmokeAgainstFake(unittest.TestCase):
         self.assertEqual(st["setup"], "PASS", proc.stdout)
         self.assertEqual(st["cleanup: remove placed clips"], "PASS", proc.stdout)
         self.assertEqual(st["api: implicit_track"], "SKIP")  # opt-in
+        for case in ("b72_track_state", "b72_clip_speed", "b72_new_items", "b72_export_area", "b72_settings_types",
+                     "b72_selection"):
+            self.assertEqual(st[f"api: {case}"], "SKIP", case)  # opt-in: --b72-writes / --b72-export / --b72-risky
+        self.assertEqual(list(report["cases"])[0], "b72_signatures")  # read only, before any write case
+        self.assertEqual(list(report["cases"])[1], "b72_subclip_time")  # default: removes what it makes
         self.assertEqual(sorted(report["cases"]), sorted(c for c in report["cases"]))
         self.assertIn("markers", report["cases"])
         self.assertIn("sequences", report["cases"])
@@ -75,6 +80,54 @@ class ApiSmokeAgainstFake(unittest.TestCase):
         self.assertEqual(st["cleanup: remove test bins"], "PASS", proc.stdout)  # remove_project_items, dry run first
         self.assertEqual(report["leftBehind"]["projectItems"], [])
         self.assertFalse([i for i in self.project_items(b) if i["bin"].startswith("PAB_API_")])
+
+    def test_b72_cases_are_opt_in_and_summarised_at_the_end(self):
+        b = self.bridge()
+        preset = self.root / "h264.epr"
+        preset.write_bytes(b"x")
+        cases = [x for c in ("b72_signatures", "b72_track_state", "b72_clip_speed", "b72_new_items", "b72_export_area")
+                 for x in ("--case", c)]
+        proc, report, _ = self.run_it(b, *cases, "--video-preset", str(preset))
+        self.assertIsNotNone(report, proc.stdout + proc.stderr)
+        self.assertEqual(list(report["cases"]), ["b72_signatures"])
+        tail = proc.stdout[proc.stdout.index("b72 findings"):]
+        self.assertIn("b72_signatures", tail)
+        self.assertLess(proc.stdout.index("b72 findings"), proc.stdout.index(" passed, "))  # before the counts line
+        self.assertEqual(report["b72Summary"], [l.strip() for l in tail.splitlines()[1:2]])
+        proc, report, _ = self.run_it(b, *cases, "--b72-writes", "--b72-export", "--video-preset", str(preset))
+        self.assertIsNotNone(report, proc.stdout + proc.stderr)
+        self.assertEqual(list(report["cases"]), ["b72_signatures", "b72_clip_speed", "b72_new_items", "b72_track_state",
+                                                 "b72_export_area"])
+        st = {r["name"]: r["status"] for r in report["results"]}
+        self.assertEqual(st["check: b72 export file (in to out)"], "SKIP", proc.stdout)  # the fake renders nothing
+        self.assertNotIn("b72: TRACK LOCK LEFT ON", st)
+        fails = [r for r in report["results"] if r["status"] == "FAIL"
+                 and not r["name"].startswith(("read: panel code is current", "check: Project#save"))]
+        self.assertEqual(fails, [], proc.stdout)
+        self.assertEqual(st["cleanup: remove test bins"], "PASS", proc.stdout)
+        self.assertEqual(len(report["b72Summary"]), 5)
+
+    def test_b72_selection_sends_one_step_per_request_and_saves_first(self):
+        b = self.bridge()
+        proc, report, out = self.run_it(b, "--case", "b72_selection", "--b72-risky")
+        self.assertIsNotNone(report, proc.stdout + proc.stderr)
+        self.assertIn("RUNNING     api: b72_selection step before", proc.stdout)
+        self.assertEqual(report["lastRiskyStep"], "b72_selection before")
+        st = {r["name"]: r["status"] for r in report["results"]}
+        # the fake panel skips every step, so the before step does not pass and nothing is set
+        self.assertEqual(st["api: b72_selection: set"], "SKIP", proc.stdout)
+        self.assertNotIn("step set", proc.stdout)
+        self.assertEqual(list(report["cases"]), ["b72_selection"])
+
+    def test_track_state_after_writes_stopped_is_a_skip_not_a_crash(self):
+        import types
+        sys.path.insert(0, str(RUNNER.parent))
+        import api_smoke
+        recorded = []
+        fake = types.SimpleNamespace(run_case=lambda case: False, vlabel="V4", alabel="A4", writes_stopped="earlier",
+                                     record=lambda *a, **k: recorded.append(a))
+        self.assertFalse(api_smoke.ApiSmoke.track_state(fake))
+        self.assertEqual(recorded, [])
 
     def test_one_case_only(self):
         b = self.bridge()

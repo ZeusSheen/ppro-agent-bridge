@@ -251,7 +251,22 @@ function hostModule(name) {
 const pairing = require("./lib/pairing.js")({
   uxp, core, os: hostModule("os"), fs: hostModule("fs"), crypto: GLOBAL.crypto,
 });
-const handlerDeps = { ppro, core, timeline, projectLib, effects, exportJobs, capabilities, state, log };
+const handlerDeps = { ppro, uxp, core, timeline, projectLib, effects, exportJobs, capabilities, state, log, build };  // uxp: item.attach_proxy checks the proxy file exists
+/* The category modules of the whitelisted generic layer (lib/ops_<category>.js; lib/handlers_ops.js says what one
+   is). THE list: one [category, module] line per file, in category (file name) order - the order of the fragments
+   in ppro_bridge/spec_parts/ and of PARTS in broker/fake_panel.py. handlers_ops.js merges them into apply_ops' ops
+   and query's reads when the panel loads, and throws when two define one name. */
+const opsModules = [
+  ["clips", require("./lib/ops_clips.js")],
+  ["effects", require("./lib/ops_effects.js")],
+  ["events", require("./lib/ops_events.js")],
+  ["export", require("./lib/ops_export.js")],
+  ["items", require("./lib/ops_items.js")],
+  ["metadata", require("./lib/ops_metadata.js")],
+  ["project", require("./lib/ops_project.js")],
+  ["sequences", require("./lib/ops_sequences.js")],
+  ["tracks", require("./lib/ops_tracks.js")],
+];
 const handlerGroups = [
   require("./lib/handlers_read.js")(handlerDeps),
   require("./lib/handlers_edit.js")(handlerDeps),
@@ -261,7 +276,8 @@ const handlerGroups = [
   require("./lib/handlers_transcript.js")(handlerDeps),
   require("./lib/handlers_markers.js")(handlerDeps),
   require("./lib/handlers_export.js")(handlerDeps),
-  require("./lib/handlers_ops.js")(handlerDeps),  // apply_ops / query: the whitelisted generic layer
+  // apply_ops / query: the whitelisted generic layer, with the category modules listed above
+  require("./lib/handlers_ops.js")(Object.assign({}, handlerDeps, { opsModules, spec, build })),
   require("./lib/probe.js")({ ppro, uxp, core, timeline, hostInfo: capabilities.hostInfo }),
 ];
 // Tests that change Premiere exist only in dev builds; a release keeps the read-only diagnostics (probe_api).

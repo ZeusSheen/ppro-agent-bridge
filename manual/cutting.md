@@ -13,6 +13,26 @@ from the clip itself, so attributes survive:
   the copy to the cut and removes the parked copy: 5 undo steps (`[1/5]`…`[5/5]`).
   It never MOVES a clip there. Video and audio are separate clips here —
   split each track (or use `cut_range`). At a clip edge it does nothing.
+- **Native razor (Premiere 27.1 build 72+, passed live on build 72).** Build 72
+  added `SequenceEditor#createRazorTrackAction` / `createRazorAllTracksAction`. When `ping`
+  reports `capabilities.razor` true, `split_clip` cuts with it instead: ONE undo step
+  (`<label>: split V1 … [razor]`), `linked` false (the other tracks must stay as they were:
+  the whole-timeline check after it fails the split otherwise). `method` is `"razor"` or
+  `"clone_trim"`, `methodReason` says why; `--no-razor` forces clone + trim. `cut_range` and
+  `extend_cut` still use clone + trim.
+- `razor --track V1 --at s [--linked | --all-tracks] [--dry-run]` is the razor on its own:
+  `atSeconds` is snapped to the sequence frame grid; Constants.MediaType VIDEO / AUDIO
+  (by the track's kind) and alignment VIDEO are passed. Refused before any change with
+  `BAD_PARAMS` when no clip lies across the time on that track or the time is an edit point
+  (an edge within half a frame), `UNSUPPORTED` on a build without the method. The reply's
+  `tracks` (the track, or every track of that kind with `--all-tracks`) and `others` (other
+  tracks with a clip across the time, e.g. its linked audio) list the clips at the cut before
+  and after with `split`; `verified` = every target clip now ends exactly at the cut and a
+  piece starts there with its source continuing (`VERIFY_FAILED`, committed, otherwise).
+  Not yet measured live: whether effects and keyframes stay on both halves, whether linked
+  items follow with `linked` false, and whether the pieces render — run
+  `tests/live/uxp_live.py --write --media DIR` (cases "razor (one video track)" and "razor all
+  video tracks") on build 72 before relying on it.
 - **B1 (fixed in 0.6.0):** on Premiere 27.1 a clip moved past another clip on its track
   (createMoveAction, which split_clip used for its last step up to 0.6.0-dev) renders
   silent (−180 dB) or blank (0 opaque pixels), and once the clip it passed over went

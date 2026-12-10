@@ -49,3 +49,4 @@ reports/
 !tests/**/*.json
 !ppro_bridge/*.json
 !docs/img/*.png
+!ppro_bridge/spec_parts/*.json

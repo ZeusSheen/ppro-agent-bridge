@@ -1,0 +1,146 @@
+{
+ "apply_ops": {
+  "sequence.set_frame_size": {
+   "doc": "Change a sequence's frame size (width x height, even pixels): one SequenceSettings from Sequence#getSettings, a new ppro.RectF set with setVideoFrameRect, Sequence#createSetSettingsAction (the recipe measured on 27.1 b72; editing the RectF getVideoFrameRect returns does not work). Works on any sequence of the project, active or not. Odd or zero sizes are BAD_PARAMS. Shares its conflict key with sequence.set_settings: one settings change per sequence per request.",
+   "properties": {
+    "width": {"type": "integer", "required": true, "doc": "Frame width in pixels, even, > 0"},
+    "height": {"type": "integer", "required": true, "doc": "Frame height in pixels, even, > 0"},
+    "sequence": {"type": "string", "doc": "The sequence: its guid or exact name (list_sequences); default the active sequence"}
+   },
+   "readBack": "Sequence#getFrameSize of the sequence fetched again by guid after the commit",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): sequences: frame size and zero point on a clone"
+  },
+  "sequence.set_settings": {
+   "doc": "Change sequence settings in one SequenceSettings and one Sequence#createSetSettingsAction: each given key calls its setter (frameRate -> setVideoFrameRate(FrameRate.createWithValue(fps)), pixelAspect -> setVideoPixelAspectRatio(SequenceSettings.PAR_<name>), fieldType / videoDisplayFormat / audioDisplayFormat -> the Constants value of that name, audioSampleRate -> setAudioSampleRate(FrameRate.createWithValue(Hz)), previewFrameSize -> a new RectF, the rest as given; previewFileFormat is set before previewCodec, as a codec belongs to a preview file format: give both to change format and codec). The setters are untested live (signatures from Adobe's docs): each key is read back on its own, and a key Premiere ignored or that cannot be read makes verified false with the key named (readBack.ignored / readBack.unreadable). Frame size: sequence.set_frame_size. Audio channel type / count have no setter. Shares its conflict key with sequence.set_frame_size.",
+   "properties": {
+    "frameRate": {"type": "number", "minimum": 1, "maximum": 1000, "doc": "Video frame rate in frames per second (59.94 is 60000/1001: give 59.94005994005994)"},
+    "pixelAspect": {"type": "string", "enum": ["SQUARE", "DVNTSC", "DVNTSCWide", "DVPAL", "DVPALWide", "Anamorphic", "DVCProHD", "HDAnamorphic1080"], "doc": "Pixel aspect ratio by its Premiere name (SQUARE = 1:1)"},
+    "fieldType": {"type": "string", "enum": ["PROGRESSIVE", "UPPER_FIRST", "LOWER_FIRST"]},
+    "videoDisplayFormat": {"type": "string", "enum": ["FPS_23_976", "FPS_25", "FPS_29_97", "FPS_29_97_NON_DROP", "FRAMES", "FEET_FRAME_16mm", "FEET_FRAME_35mm"], "doc": "Video time display format"},
+    "audioSampleRate": {"type": "number", "minimum": 8000, "maximum": 384000, "doc": "Audio sample rate in Hz"},
+    "audioDisplayFormat": {"type": "string", "enum": ["SAMPLE_RATE", "MILLISECONDS"]},
+    "editingMode": {"type": "string", "doc": "Editing mode id, as sequence.settings reads it"},
+    "maxRenderQuality": {"type": "boolean"},
+    "maximumBitDepth": {"type": "boolean"},
+    "compositeInLinearColor": {"type": "boolean"},
+    "previewCodec": {"type": "any", "doc": "Preview codec, as sequence.settings reads it (a number or a string)"},
+    "previewFileFormat": {"type": "any", "doc": "Preview file format, as sequence.settings reads it (a number or a string)"},
+    "previewFrameSize": {"type": "object", "doc": "Preview frame size", "properties": {
+     "width": {"type": "integer", "required": true, "minimum": 2},
+     "height": {"type": "integer", "required": true, "minimum": 2}
+    }},
+    "sequence": {"type": "string", "doc": "The sequence: its guid or exact name (list_sequences); default the active sequence"}
+   },
+   "requireOneOf": [["frameRate", "pixelAspect", "fieldType", "videoDisplayFormat", "audioSampleRate", "audioDisplayFormat", "editingMode", "maxRenderQuality", "maximumBitDepth", "compositeInLinearColor", "previewCodec", "previewFileFormat", "previewFrameSize"]],
+   "readBack": "each given key through its SequenceSettings getter, on settings fetched again (sequence by guid) after the commit",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): sequences: settings setters on a clone"
+  },
+  "sequence.set_zero_point": {
+   "doc": "Set a sequence's zero point (its starting timecode) with Sequence#createSetZeroPointAction, on that sequence's frame grid. Any sequence of the project, active or not.",
+   "properties": {
+    "seconds": {"type": "number", "required": true, "minimum": 0, "maximum": 86400, "doc": "The zero point in seconds (3600 = 01:00:00:00)"},
+    "sequence": {"type": "string", "doc": "The sequence: its guid or exact name (list_sequences); default the active sequence"}
+   },
+   "readBack": "Sequence#getZeroPoint of the sequence fetched again by guid after the commit",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): sequences: frame size and zero point on a clone"
+  },
+  "workarea.set": {
+   "doc": "Set a sequence's work area on that sequence's frame grid: both ends (WorkAreaUtils.setWorkAreaInOutPoints), or one end only, the other kept (inSeconds alone: setWorkAreaInPoint; outSeconds alone: setWorkAreaOutPoint; after.method and readBack.method name the call). An end that would fall before the other is refused. A direct call, not an undo step (Premiere has no Action for it): it runs after the request's transaction and the reply lists it under notUndoable.",
+   "requireOneOf": [["inSeconds", "outSeconds"]],
+   "properties": {
+    "inSeconds": {"type": "number", "minimum": 0},
+    "outSeconds": {"type": "number", "minimum": 0},
+    "sequence": {"type": "string", "doc": "The sequence: its guid or exact name (list_sequences); default the active sequence"}
+   },
+   "readBack": "WorkAreaUtils.getWorkAreaInPoint / getWorkAreaOutPoint on the sequence fetched again by guid",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): sequences: work area on a clone",
+   "direct": true
+  },
+  "sequence.create": {
+   "doc": "Create an empty sequence (Project#createSequence, or Project#createSequenceWithPresetPath with presetPath). A direct Project call, not an undo step; it runs after the request's transaction, so ops of the same request cannot configure it. A sequence name already in the project is refused. Should Premiere make the new sequence active, the previous active sequence is made active again and the readBack says so (activeChangedByPremiere, activeRestored).",
+   "properties": {
+    "name": {"type": "string", "required": true},
+    "presetPath": {"type": "string", "localPath": true, "extensions": [".sqpreset"], "doc": "A .sqpreset file; default Premiere's default preset"}
+   },
+   "readBack": "Project#getSequences before and after (exactly one new guid, with that name) and Project#getActiveSequence",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): sequences: create, open, close, delete",
+   "direct": true
+  },
+  "sequence.create_from_media": {
+   "doc": "Create a sequence from project items, like New Sequence From Clip (Project#createSequenceFromMedia(name, items, bin)). items: item refs as query bins names them (\"bin/sub/name\", or a name found anywhere). A direct Project call, not an undo step (runs after the request's transaction). A sequence name already in the project is refused; a new active sequence is switched back as for sequence.create.",
+   "properties": {
+    "name": {"type": "string", "required": true},
+    "items": {"type": "array", "required": true, "minItems": 1, "items": {"type": "string"}, "doc": "Project item refs: \"bin/name\" or a name"},
+    "bin": {"type": "string", "doc": "Bin path for the new sequence; default Premiere's choice"}
+   },
+   "readBack": "Project#getSequences before and after, Project#getActiveSequence, and the project tree (the new sequence's bin when bin is given)",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): sequences: create from media",
+   "direct": true
+  },
+  "sequence.open": {
+   "doc": "Open a sequence in the Timeline (Project#openSequence): it becomes the active sequence. A direct Project call, not an undo step. A request pinned to the previous sequence (guard) is refused until that one is active again (set_active_sequence).",
+   "properties": {
+    "sequence": {"type": "string", "required": true, "doc": "The sequence: its guid or exact name (list_sequences)"}
+   },
+   "readBack": "the call's result and Project#getActiveSequence (the opened sequence)",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): sequences: create, open, close, delete",
+   "direct": true
+  },
+  "sequence.close": {
+   "doc": "Close a sequence's Timeline tab (Project#closeSequence). It stays in the project. Closing the active sequence makes Premiere activate another open one (or none): the readBack names it. A direct Project call, not an undo step.",
+   "properties": {
+    "sequence": {"type": "string", "required": true, "doc": "The sequence: its guid or exact name (list_sequences)"}
+   },
+   "readBack": "the call's result, Project#getSequences (still there) and Project#getActiveSequence (no longer this one)",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): sequences: create, open, close, delete",
+   "direct": true
+  },
+  "sequence.delete": {
+   "caution": "deletes a sequence; Edit > Undo does not bring it back",
+   "doc": "Delete a sequence from the project (Project#deleteSequence: no dialog). A direct Project call, NOT an undo step: Edit > Undo does not bring it back. The active sequence is refused (PRECONDITION_FAILED): make another one active first. The MCP server asks for confirmation.",
+   "properties": {
+    "sequence": {"type": "string", "required": true, "doc": "The sequence: its guid or exact name (list_sequences)"}
+   },
+   "readBack": "Project#getSequences afterwards (the guid is gone)",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): sequences: create, open, close, delete",
+   "removes": true,
+   "direct": true
+  },
+  "sequence.subsequence": {
+   "doc": "A new sequence from a sequence's in / out range (Sequence#createSubsequence(ignoreTrackTargeting)), as Premiere's Make Subsequence. createSubsequence is not an Action, so this is a direct call, not an undo step, run after the request's transaction: a sequence.set_in_out earlier in the same request sets the range first (active sequence). fromSeconds / toSeconds, when given, must be the in / out points at that moment (within half a frame), else PRECONDITION_FAILED; unset in / out points are refused too. A new active sequence is switched back as for sequence.create.",
+   "properties": {
+    "fromSeconds": {"type": "number", "minimum": 0, "pairedWith": "toSeconds", "doc": "Expected in point (s)"},
+    "toSeconds": {"type": "number", "minimum": 0, "pairedWith": "fromSeconds", "doc": "Expected out point (s)"},
+    "ignoreTrackTargeting": {"type": "boolean", "doc": "Take every track, not only the targeted ones (default false)"},
+    "sequence": {"type": "string", "doc": "The sequence: its guid or exact name (list_sequences); default the active sequence"}
+   },
+   "readBack": "Sequence#getInPoint / getOutPoint before the call, Project#getSequences before and after (one new guid), Project#getActiveSequence",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): sequences: subsequence on a clone",
+   "direct": true
+  },
+  "scene.detect_edits": {
+   "devOnly": "SequenceUtils#performSceneEditDetectionOnSelection returned true but changed nothing on b72",
+   "doc": "Scene Edit Detection on the clips selected in the active sequence's Timeline (SequenceUtils.performSceneEditDetectionOnSelection(operation, selection), signature from Adobe's docs): markers adds clip markers at the detected cuts, cuts razors the clips there, subclips makes subclips. A direct call, not an undo step (runs after the request's transaction). Nothing selected is PRECONDITION_FAILED (select_items first). The call starts the detection and returns: Premiere may add the markers / cuts / subclips later, in the background (27.1 b72: true, no marker yet when it returned), or find no cut; verified means the call returned true. The readBack counts sequence markers, timeline clips and project items before and right after the call; read them again later (list_markers) for the result.",
+   "properties": {
+    "operation": {"type": "string", "enum": ["markers", "cuts", "subclips"], "doc": "What to do at each detected cut (default markers)"}
+   },
+   "readBack": "the call's result; sequence markers, timeline clips and project items counted before and after",
+   "evidence": "pending live: sequences: scene edit detection on a clone",
+   "direct": true
+  }
+ },
+ "query": {
+  "sequence.settings": {
+   "doc": "A sequence's settings, every SequenceSettings getter read field by field (they are host objects that JSON shows as {}): entries [{name, api, status (ok / absent: no such getter on this build / unreadable: no readable field / threw), value, label (the constant's name, for enums)}], plus the sequence's zero point, video / audio time display formats and isDoneAnalyzingForVideoEffects; frameSize (Sequence#getFrameSize), timebase (ticks per frame) and fps.",
+   "properties": {
+    "sequence": {"type": "string", "doc": "The sequence: its guid or exact name (list_sequences); default the active sequence"}
+   }
+  },
+  "workarea": {
+   "doc": "A sequence's work area: inPoint / outPoint in seconds (WorkAreaUtils.getWorkAreaInPoint / getWorkAreaOutPoint).",
+   "properties": {
+    "sequence": {"type": "string", "doc": "The sequence: its guid or exact name (list_sequences); default the active sequence"}
+   }
+  }
+ }
+}

@@ -42,7 +42,7 @@ SCHEMA_KEYS = {"type", "required", "default", "enum", "minimum", "maximum", "min
                "additionalProperties", "pairedWith", "deprecated", "doc", "localPath", "fileName", "extensions", "variantKey",
                "variants"}
 # A variant of a tagged union (apply_ops' ops, query's what): its param schemas and documentation.
-VARIANT_KEYS = {"doc", "properties", "requireOneOf", "additionalProperties", "readBack", "evidence", "removes", "direct"}
+VARIANT_KEYS = {"doc", "properties", "requireOneOf", "additionalProperties", "readBack", "evidence", "removes", "direct", "caution", "devOnly"}
 # Params Premiere opens as files or folders: each must be a `localPath` (no network, device or stream path), so the
 # panel refuses them itself. A new param with a name like these is a deliberate choice: mark it, or list it here.
 PATH_PARAM = re.compile(r"(?:[Pp]ath|[Dd]ir)$|^paths$")
@@ -223,9 +223,9 @@ class SpecShapeTest(unittest.TestCase):
         self.assertEqual(sorted(marked), sorted([
             "import_media.paths", "open_project.path", "export_frame.dir", "export_frame.name", "export_otio.outputPath",
             "relink.newPath", "export_sequence.outputPath", "export_sequence.presetPath",
-            "export_aaf.outputPath", "export_xml.outputPath",
+            "export_aaf.outputPath", "export_aaf.videoMixdownPresetPath", "export_xml.outputPath",
             "api_smoke.copyPath", "api_smoke.outputDir", "api_smoke.mogrtPath",
-            "api_smoke.lutName", "api_smoke.lutPath"]))
+            "api_smoke.lutName", "api_smoke.lutPath", "api_smoke.outputPath", "api_smoke.presetPath"]))
 
     def test_local_path_rule(self):
         b = "\\"
@@ -493,7 +493,7 @@ class PanelVsSpecTest(unittest.TestCase):
         fake_panel.reset()
 
     def test_edits_leave_the_same_timeline_as_the_fake(self):
-        """clone_clip / trim_clip / shift_items sequences on the interview clip (V1 / A1 0-60 s in both demo projects):
+        """clone_clip / trim_clip / shift_items / razor sequences on the interview clip (V1 / A1 0-60 s in both demo projects):
         every step answers alike, and the panel (mock semantics, as measured on Premiere 27.1 b17) and the fake end
         with the same clips on V1, V3, A1 and A2 - within a frame, since the fake snaps to the frame grid like
         Premiere and the mocks do not."""
@@ -518,6 +518,13 @@ class PanelVsSpecTest(unittest.TestCase):
                 ("shift_items", {"fromSeconds": 25.0, "deltaSeconds": -5.0, "videoTracks": [0], "audioTracks": []}),
                 ("shift_items", {"fromSeconds": 10.0, "deltaSeconds": -5.0, "videoTracks": [0], "audioTracks": [0]}),
                 ("shift_items", {"fromSeconds": 61.0, "deltaSeconds": 3.0, "audioTracks": [0]})],
+            "native razor (one track, linked, all tracks; an edit point refused)": [
+                ("razor", {"track": "V1", "atSeconds": 20.0}),
+                ("razor", {"track": "A1", "atSeconds": 30.0, "linked": True}),
+                ("razor", {"track": "V1", "atSeconds": 20.0}),
+                ("clone_clip", dict(v1, atSeconds=45.0, offsetSeconds=0.0, trackOffset=2)),
+                ("razor", {"track": "V3", "atSeconds": 50.0, "allTracks": True}),
+                ("razor", {"track": "A2", "atSeconds": 50.0})],
             "nothing lands before 0 s": [
                 ("trim_clip", dict(v1, atSeconds=5.0, moveTo=-2.0)),
                 ("trim_clip", dict(a1, atSeconds=5.0, start=-1.0)),

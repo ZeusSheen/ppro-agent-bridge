@@ -1,0 +1,160 @@
+{
+ "apply_ops": {
+  "mogrt.insert": {
+   "doc": "Insert a Motion Graphics template (.mogrt) as a new clip on a video track at atSeconds (snapped to the sequence's frame grid), with SequenceEditor#insertMogrtFromPath inside project.lockedAccess: a direct call after the request's transaction (Premiere has no Action for it; whether Edit > Undo takes it back is not measured). Until a live run shows whether the insert ripples later clips, atSeconds must lie at or after the end of the sequence (Sequence#getEndTime), else PRECONDITION_FAILED. audioTrack (default A1) is the audio track index the call takes (a template with sound puts it there). Read back: the clip that now starts at atSeconds on that track (its name, start, end), the number of track items the call returned, its MOGRT text layers (query mogrt.text lists them; mogrt.set_text changes them) and the project items that were not there before (the template's own item, to remove with remove_project_items when it is no longer wanted). Premiere may show a font dialog for a template with missing fonts.",
+   "properties": {
+    "path": {"type": "string", "required": true, "localPath": true, "extensions": [".mogrt"], "doc": "The .mogrt file (query mogrt.installed_path names Premiere's templates folder)"},
+    "track": {"type": "string", "required": true, "doc": "Video track label: V1, V2, ..."},
+    "atSeconds": {"type": "number", "required": true, "minimum": 0, "doc": "Where the clip starts (sequence seconds): at or after the end of the sequence"},
+    "audioTrack": {"type": "string", "doc": "Audio track label for a template's sound (default A1)"}
+   },
+   "readBack": "the clip on that video track at atSeconds (track items read again after the call), the MogrtText layers of its chain, the project items new since the plan",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): mogrt: insert and remove",
+   "direct": true
+  },
+  "preset.save": {
+   "doc": "Save an effect preset (.prfpset) from components of the video clip under atSeconds, with EffectPresets.createFile (a direct call after the request's transaction, not an undo step: it writes a file and changes nothing in the project). components: match names (the first of that name in chain order) or chain indexes as query effect.components lists them, each once. path: a new .prfpset in a folder that exists (never overwritten). timingMode: how keyframes follow the clip's length (scale, the default; in: anchored to the in point; out: to the out point). The argument form is the one guess made from live b72's errors (createFile(the clip, [components], {name, path, timingMode, description})); api_smoke b72_preset_file measures it. Read back: the file exists. Audio clips: UNSUPPORTED until a live test.",
+   "properties": {
+    "track": {"type": "string", "required": true, "doc": "Track label: V1, V2, ..."},
+    "atSeconds": {"type": "number", "required": true, "doc": "Any sequence time inside the clip (seconds)"},
+    "components": {"type": "array", "required": true, "doc": "The components to save: match names (e.g. AE.ADBE Motion) or chain indexes (0, 1, ...)"},
+    "path": {"type": "string", "required": true, "doc": "The new preset file (.prfpset), absolute; its folder must exist"},
+    "name": {"type": "string", "required": true, "doc": "The preset's name (as the Effects panel shows it)"},
+    "timingMode": {"type": "string", "enum": ["scale", "in", "out"], "doc": "Keyframe timing: scale (default), in (anchor to in point), out (anchor to out point)"},
+    "description": {"type": "string", "doc": "The preset's description (default empty)"}
+   },
+   "readBack": "the file at path exists afterwards (uxp localFileSystem)",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): preset.save",
+   "direct": true
+  },
+  "effect.set_instance_name": {
+   "doc": "Give one component of the clip under atSeconds an instance name (the name the Effect Controls panel shows for it; its match name and display name stay), with Component#createSetInstanceNameAction in the request's one transaction. The component is the occurrence-th (default 1) with that match name in chain order, as param.set finds it (query effect.components lists them). Audio clips: UNSUPPORTED until a live test.",
+   "properties": {
+    "track": {"type": "string", "required": true, "doc": "Track label: V1, V2, ..."},
+    "atSeconds": {"type": "number", "required": true, "doc": "Any sequence time inside the clip (seconds)"},
+    "matchName": {"type": "string", "required": true, "doc": "The component's match name, e.g. AE.ADBE Motion"},
+    "occurrence": {"type": "integer", "minimum": 1, "doc": "The n-th instance of matchName in chain order (default 1)"},
+    "name": {"type": "string", "required": true, "doc": "The new instance name (not empty)"}
+   },
+   "readBack": "Component#getInstanceName (awaited) of the component found again on the clip fetched again after the commit",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): effect.set_instance_name"
+  },
+  "mogrt.set_text": {
+   "doc": "Change one text layer of a MOGRT / graphics clip under atSeconds (video tracks): its text, font name, font size, all caps, small caps, faux bold or faux italic; give at least one. layer is the layer number query mogrt.text lists (0, 1, ...) or the layer's current text (exact; two layers with that text are AMBIGUOUS). The layer's value is read fresh (ComponentParam#getStartValue: a MogrtText), each MogrtText setter is called and awaited before the Action is built, and the value is written back with ComponentParam#createSetValueAction(createKeyframe(the MogrtText)) in the request's one transaction, the set_params path for static values. A font name, font size or faux style the template does not let change (isFontNameEditable / isFontSizeEditable / isFauxStylesEditable false) is PRECONDITION_FAILED before anything is built; a keyframed Source Text is KEYFRAMED. Read back: every key given, from the layer read again; a key Premiere ignored makes verified false and readBack.ignored names it. Audio clips: UNSUPPORTED.",
+   "properties": {
+    "track": {"type": "string", "required": true, "doc": "Track label: V1, V2, ..."},
+    "atSeconds": {"type": "number", "required": true, "doc": "Any sequence time inside the clip (seconds)"},
+    "layer": {"type": "any", "required": true, "doc": "The text layer: its number in query mogrt.text (an integer from 0) or its current text (a string)"},
+    "text": {"type": "string", "doc": "The new text"},
+    "fontName": {"type": "string", "doc": "The font's name as Premiere reports it (mogrt.text fontName)"},
+    "fontSize": {"type": "number", "doc": "The font size (more than 0)"},
+    "allCaps": {"type": "boolean"},
+    "smallCaps": {"type": "boolean"},
+    "fauxBold": {"type": "boolean"},
+    "fauxItalic": {"type": "boolean"}
+   },
+   "requireOneOf": [["text", "fontName", "fontSize", "allCaps", "smallCaps", "fauxBold", "fauxItalic"]],
+   "readBack": "MogrtText#getText / getFontName / getFontSize / getAllCaps / getSmallCaps / getFauxBold / getFauxItalic (awaited) of the layer's ComponentParam#getStartValue, read again on the clip fetched again after the commit",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): mogrt: text"
+  },
+  "effect.insert": {
+   "doc": "Insert an effect into the clip under atSeconds at a chain index (VideoComponentChain / AudioComponentChain#createInsertComponentAction(component, index)), in the request's one transaction: video clips by matchName (VideoFilterFactory.createComponent), audio clips by displayName in Premiere's UI language (AudioFilterFactory.createComponentByDisplayName), as list_effects lists them. index 0..the chain's length (the length appends): where the new effect ends up (it goes before the component at index; live b72 measured at the chain's end only). Live b72 (10 Dec): a fresh component gives no match name until it is in a chain, and an audio effect's match name is a GUID (降噪 = c6762838-...), so the read-back finds the new component by comparing the chain with the one before (one more entry, every other one in its order) and reports landedAt, its matchName and displayName there. Verified when it landed at index and, on video, its match name is matchName (an audio effect's display name is reported, not compared); else readBack.problem says what differs.",
+   "properties": {
+    "track": {
+     "type": "string",
+     "required": true,
+     "doc": "Track label: V1, V2, ... or A1, A2, ..."
+    },
+    "atSeconds": {
+     "type": "number",
+     "required": true,
+     "doc": "Any sequence time inside the clip (seconds)"
+    },
+    "index": {
+     "type": "integer",
+     "required": true,
+     "minimum": 0,
+     "doc": "Where the effect ends up in the chain (0 = first; the chain's length appends)"
+    },
+    "matchName": {
+     "type": "string",
+     "doc": "Video: the effect's match name, e.g. AE.ADBE Gaussian Blur 2"
+    },
+    "displayName": {
+     "type": "string",
+     "doc": "Audio: the effect's display name in Premiere's UI language"
+    }
+   },
+   "readBack": "the clip's component chain (match names, in order) fetched again after the commit: the new component found by comparing it with the chain before (landedAt, matchName, displayName)",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): effect.insert (video and audio)"
+  },
+  "keyframes.set_interpolation": {
+   "doc": "Set the temporal interpolation of every keyframe of one param of the clip under atSeconds (video or audio), in the request's one transaction: one ComponentParam#createSetInterpolationAtKeyframeAction(key time, mode, false) per key (set_params' interpolation route, live b72 HOLD and LINEAR). Live b72 (10 Dec): Keyframe#setTemporalInterpolationMode on the Keyframe findNearestKeyframe gives returned true and left every key's mode as it was, so it is not used. mode: linear, hold, bezier, time, ... (Constants.InterpolationMode) or Premiere's number 0-8. The component and param are named as param.set names them; a param without keyframes is refused. Read back: every key's mode again, as keyframes.interpolation reads it.",
+   "properties": {
+    "track": {
+     "type": "string",
+     "required": true,
+     "doc": "Track label: V1, V2, ... or A1, A2, ..."
+    },
+    "atSeconds": {
+     "type": "number",
+     "required": true,
+     "doc": "Any sequence time inside the clip (seconds)"
+    },
+    "matchName": {
+     "type": "string",
+     "required": true,
+     "doc": "The component's match name, e.g. AE.ADBE Opacity"
+    },
+    "occurrence": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "The n-th instance of matchName in chain order (default 1)"
+    },
+    "index": {
+     "type": "integer",
+     "required": true,
+     "minimum": 0,
+     "doc": "The param's index in the component"
+    },
+    "mode": {
+     "type": "any",
+     "required": true,
+     "doc": "linear, hold, bezier, time, time_transition_start, time_transition_end, or Premiere's number 0-8"
+    }
+   },
+   "readBack": "each key's mode through Keyframe#getTemporalInterpolationMode (findNearestKeyframe) or ComponentParam#getInterpolationAtKeyframe, on the param fetched again after the commit",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): keyframes.set_interpolation"
+  }
+ },
+ "query": {
+  "effect.components": {
+   "doc": "Every component of the clip under atSeconds (video or audio), in chain order: entries [{index, matchName, displayName, instanceName (Component#getInstanceName, awaited; null where this build lacks it), occurrence (the n-th of its match name), paramCount, hasObjectMask (ObjectMaskUtils.hasObjectMask(component) on a video clip's components, its argument not measured yet; null when it cannot be read, and on audio)}]; clip {track, name, start, end, objectMaskError (the first error hasObjectMask gave, if any)}. Changes nothing.",
+   "properties": {
+    "track": {"type": "string", "required": true, "doc": "Track label: V1, V2, ... or A1, A2, ..."},
+    "atSeconds": {"type": "number", "required": true, "doc": "Any sequence time inside the clip (seconds)"}
+   }
+  },
+  "keyframes.interpolation": {
+   "doc": "The keyframes of one param of the clip under atSeconds, in time order: entries [{index, t (media seconds: the time base keyframes are kept in), sequenceSeconds (where it lies on the timeline, start + t - inPoint, at speed 1 only; else null), value, mode (Premiere's temporal interpolation number: Constants.InterpolationMode LINEAR 0, HOLD 4, BEZIER 5, TIME 6, ...), modeName, source (which call gave the mode: Keyframe#getTemporalInterpolationMode on the Keyframe ComponentParam#findNearestKeyframe gives for that time, else ComponentParam#getInterpolationAtKeyframe; null when neither could be read)}]; clip {track, name, start, end, inPoint, speed, matchName, occurrence, index, param (its display name), timeVarying, sourceErrors (the first error of each way of reading a mode)}. Neither way is measured live yet. A param without keyframes gives count 0. The component and param are named as param.set names them. Changes nothing.",
+   "properties": {
+    "track": {"type": "string", "required": true, "doc": "Track label: V1, V2, ... or A1, A2, ..."},
+    "atSeconds": {"type": "number", "required": true, "doc": "Any sequence time inside the clip (seconds)"},
+    "matchName": {"type": "string", "required": true, "doc": "The component's match name, e.g. AE.ADBE Opacity"},
+    "occurrence": {"type": "integer", "minimum": 1, "doc": "The n-th instance of matchName in chain order (default 1)"},
+    "index": {"type": "integer", "required": true, "minimum": 0, "doc": "The param's index in the component"}
+   }
+  },
+  "mogrt.text": {
+   "doc": "The text of a MOGRT / graphics clip under atSeconds: every param of every component whose value (ComponentParam#getStartValue) is a MogrtText or a MogrtComment, in chain order. entries [{kind (text | comment), layer (text layers: 0, 1, ..., the number mogrt.set_text takes; comments: null), component {index, matchName, displayName}, param {index, name}, text, keyframed, and for text layers fontName, fontSize, allCaps, smallCaps, fauxBold, fauxItalic (each null when it cannot be read: the getters throw on mixed styling), uniformStyling, editable {fontName, fontSize, fauxStyles}}]; clip {track, name, start, end}. A clip without any gives count 0. UNSUPPORTED on a build without MogrtText. Changes nothing.",
+   "properties": {
+    "track": {"type": "string", "required": true, "doc": "Track label: V1, V2, ..."},
+    "atSeconds": {"type": "number", "required": true, "doc": "Any sequence time inside the clip (seconds)"}
+   }
+  },
+  "mogrt.installed_path": {
+   "doc": "The folder Premiere installs Motion Graphics templates into (SequenceEditor.getInstalledMogrtPath): entries [{path (null when Premiere gives none), folder (true when it is a folder this panel can see, false when not, null when the panel cannot check files)}]. Live b72 (api_smoke, 9 Dec 2026) it named the user's own templates folder in the roaming profile (Adobe/Common/Motion Graphics Templates), not the templates bundled with Premiere (Essential Graphics in Premiere's program folder). Changes nothing.",
+   "properties": {}
+  }
+ }
+}

@@ -2175,6 +2175,25 @@ class ExportAafTest(unittest.TestCase):
         self.assertEqual(data["optionsSet"], ["embedAudio", "audioFormat", "sampleRate", "bitsPerSample",
                                               "handleFrames", "trimSources"])
 
+    def test_the_08_options_are_sent_and_the_preset_checked(self):
+        preset = Path(self.out).parent / "mix.epr"
+        preset.parent.mkdir(parents=True, exist_ok=True)
+        preset.write_bytes(b"<preset/>")
+        for bad, why in ((str(preset.with_name("none.epr")), "no preset file"), (str(preset.with_suffix(".txt")), ".epr")):
+            with self.subTest(preset=bad):
+                with self.assertRaises(BridgeError) as cm:
+                    self.export(self.panel([self.view("done")], start_state="done", start_bytes=100),
+                                video_mixdown_preset=bad)
+                self.assertEqual(cm.exception.code, "BAD_PARAMS")
+                self.assertIn(why, str(cm.exception))
+        rpc = self.panel([self.view("done")], start_state="done", start_bytes=100)
+        self.export(rpc, explode_to_mono=True, interleave_without_effects=False, preserve_parent_folder=True,
+                    mixdown_video=True, video_mixdown_preset=str(preset))
+        self.assertEqual(dict(rpc.calls)["export_aaf"], {"outputPath": str(self.out), "mixdownVideo": True,
+                                                         "explodeToMono": True, "interleaveWithoutEffects": False,
+                                                         "preserveParentFolder": True,
+                                                         "videoMixdownPresetPath": str(preset.resolve())})
+
     def test_waiting_without_new_bytes_suspects_the_modal_log(self):
         """Running for over 10 s with no new bytes: the done reply says the log was probably up (ask what it listed)."""
         rpc = self.panel([self.view()] * 7 + [self.view("done")], files=[None] * 7 + [4096])

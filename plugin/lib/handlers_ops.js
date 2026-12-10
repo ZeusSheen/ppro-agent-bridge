@@ -12,8 +12,22 @@
  * Ops are only calls api_smoke passed live on Premiere 27.1 b21 (22 Oct 2026; each variant's `evidence` in
  * actions.json names it). Clip and track ops are video-only until their audio counterparts are tested live.
  * broker/fake_panel.py mirrors both actions (h_apply_ops, h_query); keep the two in step.
+ *
+ * Category modules (0.8). OPS and QUERIES below are the built-in tables. More ops and reads live one category per
+ * file, lib/ops_<category>.js, each a factory
+ *     module.exports = function (deps, shared) { return { ops: {...}, queries: {...} }; };
+ * with `deps` this module's deps, `shared` the helpers below (the `shared` object near the end of this file lists
+ * them), `ops` entries shaped like OPS' ({needs: "sequence" | "project", removes?, direct?, plan(env, op)}) and
+ * `queries` entries like QUERIES' (async (params, ctx) -> reply with `what`). A lib module loads no file itself:
+ * main.js holds THE list of category modules (opsModules) and hands it over as deps.opsModules; mergeModules adds
+ * them to OPS / QUERIES when the panel loads and throws when a name is defined twice. Each name is also a variant in
+ * actions.json (from ppro_bridge/spec_parts/<category>.json, scripts/merge_spec.py) and an entry of the fake panel's
+ * tables (broker/fake_parts/<category>.py).
+ * env, the one object every plan() of a request shares: { project, sequence (null when no op of the request needs
+ * one: a "project" op reads env.project only), frameTicks, half (half a frame in seconds: the tolerance of a time
+ * read back), cache (reads made while planning, e.g. cache.markers), after (reads made after the commit) }.
  * Factory module returning {actionName: async function (params, ctx)}.
- * deps: { ppro, core, timeline, projectLib, effects, capabilities }
+ * deps: { ppro, core, timeline, projectLib, effects, capabilities, opsModules?, spec?, build? } (spec + build: devOnly ops)
  */
 module.exports = function (deps) {
   const ppro = deps.ppro;
@@ -31,6 +45,10 @@ module.exports = function (deps) {
   const MAX_OPS = 200;
   const UNSET_BELOW = -1000;  // an unset sequence in / out point reads as -400000 s (live 27.1)
   const VALUE_TOL = 1e-4;
+  // A read-back that met an object Premiere invalidated ("The script object is no longer valid."; 27.1 betas, for seconds
+  // after an edit; forum threads 12332, 12480, 11999) is read once more, every object fetched again, after this pause.
+  const STALE_RE = core.STALE_RE;
+  const STALE_RETRY_MS = 500;
   const TRACK_RE = /^([VvAa])([1-9][0-9]*)$/;
   const PENDING_AUDIO = "verified live on video only (api_smoke, 27.1 b21); audio is pending a live test";
 
@@ -276,6 +294,38 @@ module.exports = function (deps) {
 
   const where = (path) => (path ? `bin "${path}"` : "the root bin");
 
+  /* ---------- sequence in / out ---------- */
+
+  /* The sequence's in / out points in seconds: {inPoint, outPoint}, null for a point that is unset (Premiere reads
+     -400000 s) or could not be read; `unset` names the unset ones and `readErrors` the reads that threw (only when
+     there are any). A stale object ("no longer valid") is thrown on, so apply_ops reads once more. */
+  async function inOutOf(seq) {
+    const out = { inPoint: null, outPoint: null };
+    const one = async (key, read) => {
+      let s = null;
+      try {
+        s = secs(await read());
+      } catch (e) {
+        if (STALE_RE.test(core.errorMessage(e))) throw e;
+        out.readErrors = Object.assign(out.readErrors || {}, { [key]: core.errorMessage(e) });
+        return;
+      }
+      if (s !== null && s < UNSET_BELOW) out.unset = (out.unset || []).concat([key]);
+      else out[key] = s;
+    };
+    await one("inPoint", () => seq.getInPoint());
+    await one("outPoint", () => seq.getOutPoint());
+    return out;
+  }
+
+  /* The project's sequence with this guid, fetched again (null when it cannot be found). */
+  async function sequenceByGuid(env, guid) {
+    if (!guid || !env.project) return null;
+    const list = await tryGet(() => env.project.getSequences(), null);
+    for (const s of list || []) if (core.readGuid(s) === guid) return s;
+    return null;
+  }
+
   /* ---------- the op table ---------- */
 
   const OPS = {
@@ -359,7 +409,7 @@ module.exports = function (deps) {
     "clip.set_name": {
       needs: "sequence",
       async plan(env, op) {
-        const c = await clipTarget(env, op, true, "clip.set_name");
+        const c = await clipTarget(env, op, false, "clip.set_name");  // video and audio clips (audio: pending live, fix-live-5)
         requireName(op.name, "name");
         if (!core.isFn(c.it, "createSetNameAction")) throw new BridgeError("UNSUPPORTED", "TrackItem#createSetNameAction is not available on this Premiere build.");
         return {
@@ -376,7 +426,7 @@ module.exports = function (deps) {
     "clip.set_disabled": {
       needs: "sequence",
       async plan(env, op) {
-        const c = await clipTarget(env, op, true, "clip.set_disabled");
+        const c = await clipTarget(env, op, false, "clip.set_disabled");  // video and audio clips (audio: pending live, fix-live-5)
         if (capabilities.flag("trackItemDisable") === false || !core.isFn(c.it, "createSetDisabledAction")) {
           throw new BridgeError("UNSUPPORTED", "clip.set_disabled needs the trackItemDisable capability " +
             "(VideoClipTrackItem#createSetDisabledAction), which this Premiere build lacks.");
@@ -443,23 +493,38 @@ module.exports = function (deps) {
         const inT = typeof op.inSeconds === "number" ? core.seqTicks(op.inSeconds, env.frameTicks) : null;
         const outT = typeof op.outSeconds === "number" ? core.seqTicks(op.outSeconds, env.frameTicks) : null;
         if (inT !== null && outT !== null && outT <= inT) throw bad("outSeconds must be after inSeconds (on the frame grid)");
-        const point = async (fn) => { const s = secs(await tryGet(fn)); return s === null || s < UNSET_BELOW ? null : s; };
-        const before = { inPoint: await point(() => seq.getInPoint()), outPoint: await point(() => seq.getOutPoint()) };
+        const now = await inOutOf(seq);
+        const before = { inPoint: now.inPoint, outPoint: now.outPoint };
         const after = {};
         const keys = [];
         if (inT !== null) { after.inPoint = inT / TPS; keys.push(["sequence", "inPoint"]); }
         if (outT !== null) { after.outPoint = outT / TPS; keys.push(["sequence", "outPoint"]); }
+        // Live b72 (9 Dec, uxp_live "export: AAF, every option"): a copy holding in / out 54-56 s, set to 1-3 s with
+        // the in point's Action first, read back out 3.003 and the in point UNSET. Taken as: an Action checks the
+        // other point as it was when the Actions were built (every Action is built before the first runs), so an out
+        // before the current in clears the in, and an in after the current out clears the out. The Action that may
+        // clear the other point therefore goes first, and the other one sets its point after it: out first when the
+        // new out is not after the current in (the range moves back), in first otherwise (as before). Run one by one
+        // in that order, every step is valid as well.
+        const outFirst = inT !== null && outT !== null && before.inPoint !== null && outT / TPS <= before.inPoint + env.half;
+        const guid = core.readGuid(seq);
+        const tol = 2 * env.half;  // within a frame
         return {
           target: { sequence: seq.name }, keys, before, after,
           build: () => {
             const out = [];
-            if (inT !== null) out.push(seq.createSetInPointAction(core.tickTimeFromTicks(inT)));
-            if (outT !== null) out.push(seq.createSetOutPointAction(core.tickTimeFromTicks(outT)));
+            const setIn = () => out.push(seq.createSetInPointAction(core.tickTimeFromTicks(inT)));
+            const setOut = () => out.push(seq.createSetOutPointAction(core.tickTimeFromTicks(outT)));
+            if (outFirst) { setOut(); setIn(); } else {
+              if (inT !== null) setIn();
+              if (outT !== null) setOut();
+            }
             return out;
           },
           async readBack() {
-            const got = { inPoint: await point(() => seq.getInPoint()), outPoint: await point(() => seq.getOutPoint()) };
-            const ok = Object.keys(after).every((k) => near(got[k], after[k], env.half));
+            // the sequence fetched again by its guid: an object from before the transaction may be no longer valid
+            const got = await inOutOf((await sequenceByGuid(env, guid)) || env.sequence);
+            const ok = Object.keys(after).every((k) => near(got[k], after[k], tol));
             return { readBack: got, verified: ok };
           },
         };
@@ -684,6 +749,73 @@ module.exports = function (deps) {
     },
   };
 
+  /* ---------- category modules (lib/ops_<category>.js; see the header) ---------- */
+
+  /* A category module's second argument: the helpers and conventions the built-in ops and queries use, so that a
+     new op resolves its target, refuses a value and reads back the way they do. Frozen: read, never replaced. */
+  const shared = Object.freeze({
+    // conventions: the op limit, "unset" for a sequence in / out point, the value tolerance, the audio caveat's text
+    MAX_OPS, UNSET_BELOW, VALUE_TOL, PENDING_AUDIO,
+    // params and values
+    bad, round3, near, requireName, parseTrack, unsetPoint,
+    // markers (env-cached reads, the one-marker target rules)
+    describeMarker, readMarkers, markersOf, markersAfter, briefMarker, markerKey, markerTarget, markerNow,
+    // clips and their effect params
+    clipTarget, clipNow, opValue, asPoint, kindOf, sameValue, findParam, paramValue,
+    // bins
+    trimPath, joinPath, noSlash, binsIn, binAt, where,
+  });
+
+  const CATEGORY_RE = /^[a-z][a-z0-9_]*$/;
+  const OP_NAME_RE = /^[a-z]+\.[a-z_]+$/;                  // scripts/merge_spec.py OP_NAME
+  const QUERY_NAME_RE = /^[a-z][a-z0-9_]*(\.[a-z0-9_]+)?$/;  // scripts/merge_spec.py QUERY_NAME
+
+  /* Add the category modules' ops and queries to OPS / QUERIES. modules: main.js's list, [[category, factory], ...].
+     Throws - the panel then does not load, which is the point: a module that is not one, an entry that is not an
+     op or a query, or a name defined twice would otherwise run something the spec does not describe. */
+  function mergeModules(modules) {
+    const fail = (message) => { throw new Error(`Agent Bridge ops modules: ${message}`); };
+    const owner = {};
+    for (const name of Object.keys(OPS)) owner[`op ${name}`] = "handlers_ops.js";
+    for (const name of Object.keys(QUERIES)) owner[`query ${name}`] = "handlers_ops.js";
+    if (!Array.isArray(modules)) fail("deps.opsModules is not a list");
+    const listed = [];
+    for (const entry of modules) {
+      const category = Array.isArray(entry) && entry.length === 2 ? entry[0] : null;
+      const factory = category === null ? null : entry[1];
+      if (typeof category !== "string" || !CATEGORY_RE.test(category) || typeof factory !== "function") {
+        fail("every entry of the list is [category, factory], the category made of a-z, 0-9 and _");
+      }
+      const file = `ops_${category}.js`;
+      if (listed.indexOf(category) >= 0) fail(`${file} is listed twice`);
+      listed.push(category);
+      const made = factory(deps, shared);
+      if (!core.isPlainObject(made)) fail(`${file} did not return { ops, queries }`);
+      const extra = Object.keys(made).filter((k) => k !== "ops" && k !== "queries");
+      if (extra.length) fail(`${file} returned ${extra.join(", ")}; a module returns ops and queries only`);
+      for (const [key, table, kind, nameRe] of [["ops", OPS, "op", OP_NAME_RE], ["queries", QUERIES, "query", QUERY_NAME_RE]]) {
+        const add = made[key] === undefined ? {} : made[key];
+        if (!core.isPlainObject(add)) fail(`${file}: ${key} is not an object`);
+        for (const name of Object.keys(add)) {
+          const id = `${kind} ${name}`;
+          if (owner[id]) fail(`${kind} "${name}" is defined twice (${owner[id]} and ${file})`);
+          if (!nameRe.test(name)) fail(`${file}: "${name}" is not a name for ${kind === "op" ? "an op" : "a query"} (${nameRe.source})`);
+          const v = add[name];
+          const sound = kind === "op"
+            ? core.isPlainObject(v) && typeof v.plan === "function" && (v.needs === "sequence" || v.needs === "project")
+            : typeof v === "function";
+          if (!sound) {
+            fail(`${file}: ${kind} "${name}" is not ` + (kind === "op"
+              ? '{ needs: "sequence" | "project", plan(env, op) }' : "a function (params, ctx)"));
+          }
+          owner[id] = file;
+          table[name] = v;
+        }
+      }
+    }
+  }
+  mergeModules(deps.opsModules === undefined ? [] : deps.opsModules);
+
   return {
     /*
      * Whitelisted ops in one transaction (see the header).   params: { ops: [{op, ...}], undoLabel?, dryRun? }
@@ -693,6 +825,14 @@ module.exports = function (deps) {
     async apply_ops(params, ctx) {
       const list = params.ops;
       if (list.length > MAX_OPS) throw bad(`apply_ops takes at most ${MAX_OPS} ops in one request (${list.length} given); split it.`);
+      // An op whose variant says devOnly (actions.json) runs on a dev build only: it is not proved live (0.8 release)
+      const variants = deps.spec && deps.spec.actions.apply_ops.params.ops.items.variants;
+      if (!(deps.build && deps.build.dev === true)) {
+        list.forEach((op, i) => {
+          const why = variants && variants[op.op] && variants[op.op].devOnly;
+          if (why) throw new BridgeError("UNSUPPORTED", `ops[${i}] ${op.op}: off in a release panel: ${why}.`);
+        });
+      }
       const needsSequence = list.some((op) => OPS[op.op].needs === "sequence");
       const env = { project: null, sequence: null, frameTicks: null, half: core.EPS, cache: {}, after: {} };
       if (needsSequence) {
@@ -723,6 +863,18 @@ module.exports = function (deps) {
       if (direct.length) out.notUndoable = direct.map((p) => p.op);
       if (params.dryRun) return out;
 
+      // prepare(): optional, async; work an op may do only when the request really runs (a setter on a settings object
+      // that may be Premiere's live one: live b72 a ScratchDiskSettings setter awaited in plan() changed the project's
+      // setting during a dry run). After every plan, before the transaction; a throw commits nothing.
+      for (const p of planned) {
+        if (typeof p.prepare !== "function") continue;
+        try {
+          await p.prepare();
+        } catch (e) {
+          throw core.prefixError(e, `ops[${p.index}] ${p.op}: `);
+        }
+      }
+
       if (tx.length) {
         core.runTransaction(env.project, label, () => {
           const actions = [];
@@ -747,17 +899,38 @@ module.exports = function (deps) {
         } catch (e) {
           const opts = { data: { completed, undoLabel: label } };
           if (completed.length) opts.outcome = "partial";
+          else if (e && e.outcome === "not_committed") opts.outcome = "not_committed";  // the call itself said nothing changed
           throw new BridgeError(core.codeOf(e), `ops[${p.index}] ${p.op}: ${core.errorMessage(e)}` +
             (tx.length ? ` The transaction "${label}" had committed ops ${tx.map((t) => t.index).join(", ")}.` : ""), opts);
         }
       }
 
-      for (let k = 0; k < planned.length; k++) {
+      // a read-back met a stale object when it threw that error, names it, or a tryGet inside it swallowed one
+      const readOnce = async (p) => {
+        const seen = core.staleCount();
         let rb;
         try {
-          rb = await planned[k].readBack();
+          rb = await p.readBack();
         } catch (e) {
           rb = { readBack: { error: core.errorMessage(e) }, verified: false };
+        }
+        rb.stale = core.staleCount() !== seen || STALE_RE.test(core.tryGetSync(() => JSON.stringify(rb.readBack), "") || "");
+        return rb;
+      };
+      for (let k = 0; k < planned.length; k++) {
+        let rb = await readOnce(planned[k]);
+        if (rb.verified !== true && rb.stale) {
+          // once: the reads made after the commit are dropped (env.after), so the op fetches everything again, and the
+          // request's sequence is fetched again when it is still the active one
+          env.after = {};
+          await core.sleep(STALE_RETRY_MS);
+          if (env.sequence) {
+            const guid = core.readGuid(env.sequence);
+            const seq = await core.tryGet(() => env.project.getActiveSequence());
+            if (seq && guid && core.readGuid(seq) === guid) env.sequence = seq;
+          }
+          rb = await readOnce(planned[k]);
+          out.results[k].staleRetry = true;
         }
         out.results[k].readBack = rb.readBack;
         out.results[k].verified = rb.verified === true;

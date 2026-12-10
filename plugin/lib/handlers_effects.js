@@ -357,6 +357,11 @@ module.exports = function (deps) {
      * `added` compares the track's transition count before and after: Premiere 27.1 keeps a
      * transition already at that edit point and adds nothing (19 Oct 2026). Transition items give no
      * name or times over UXP, so where and how long it is comes from export_otio (ops.add_transition).
+     * alignment (0..1, the spec refuses others) goes to AddTransitionOptions#setTransitionAlignment as given: the
+     * share of a double-sided transition before the cut (0 starts at the cut, 0.5 centres, 1 ends at it). Live b72
+     * (10 Dec, OTIO): 1 gave the whole dissolve before the cut, 2 twice its length before it (before = alignment x
+     * duration), so it is a fraction, not an enum (probe_api b72 lists no Constants for it); 0 / 0.5 pending live.
+     * The track is fetched again for the count after the transaction (objects go stale after an edit on 27.1).
      */
     async add_transition(params, ctx) {
       core.requireText(params, ["matchName"]);
@@ -375,7 +380,7 @@ module.exports = function (deps) {
       const tl = `V${params.videoTrack + 1}`;
       const before = (await timeline.transitionItems(track, tl)).length;  // strict: a failed read must not count as 0
       core.runTransaction(project, label, () => it.createAddVideoTransitionAction(transition, opts), ctx);
-      const after = (await timeline.transitionItems(track, tl)).length;
+      const after = (await timeline.transitionItems(await timeline.getTrack(sequence, "video", params.videoTrack), tl)).length;
       return { added: after > before, matchName: params.matchName, applyToStart: !!params.applyToStart,
                durationSeconds: params.durationSeconds, transitionCount: { before, after }, undoLabel: label };
     },

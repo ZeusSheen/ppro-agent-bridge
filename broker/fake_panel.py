@@ -78,7 +78,7 @@ if str(REPO) not in sys.path:
 from ppro_bridge import auth, items as pitems, spec  # noqa: E402  (stdlib only)
 
 BROKER_URL = os.environ.get("PPRO_BRIDGE_URL", "ws://127.0.0.1:8017")
-VERSION = "0.7.3"
+VERSION = "0.8.0"
 PLUGIN_ID = "org.pproagentbridge.panel"  # the real panel's manifest id: its hello names it, as this one does
 FPS = 60000 / 1001
 TIMEBASE = "4237833600"  # ticks per frame at 59.94
@@ -1309,8 +1309,10 @@ def h_insert_clip(p):
     if has_range and os.environ.get("PPRO_FAKE_SOURCE_FLOOR") == "1":
         src_in, src_out = source_frame(src_in, item), source_frame(src_out, item)
     start, end = snap(at), snap(at + (src_out - src_in))
-    clip = {"name": item["name"], "start": start, "end": end, "inPoint": src_in, "outPoint": src_out, "scale": 100.0,
-            "mediaPath": item["mediaPath"]}
+    # an item set to scale to frame size (item.set_scale_to_frame) lands fitted: the fake's 1920x1080 media in its
+    # 1080x1920 frame reads Motion scale 56.25
+    clip = {"name": item["name"], "start": start, "end": end, "inPoint": src_in, "outPoint": src_out,
+            "scale": 56.25 if item.get("scaleToFrame") else 100.0, "mediaPath": item["mediaPath"]}
     if item.get("graphic"):
         clip["graphic"] = True
         if item.get("layers") is False:
@@ -1579,6 +1581,12 @@ def h_add_transition(p):
         start, end = (cut, cut + dur) if at_start else (cut - dur, cut)
     else:
         start, end = cut - dur / 2, cut + dur / 2
+        # AddTransitionOptions#setTransitionAlignment: the share of the transition before the cut (0 starts at it, 0.5
+        # centres, 1 ends at it; the spec allows 0..1). Live b72 (10 Dec, OTIO): 1 put it all before the cut, 2 twice
+        # its length (before = alignment x duration); 0 / 0.5 pending live
+        if is_num(p.get("alignment")):
+            start = cut - p["alignment"] * dur
+            end = start + dur
         if STATE.get("transitionsCentreAtNeighbours"):
             # 27.1, live 6 Nov 2026: centred even when asked single-sided; each half stays only as far as a clip has
             # media to cover it: the half before the cut needs the incoming clip's media before its in point, the half
@@ -2419,6 +2427,130 @@ def h_trim_clip(p):
             "undoLabel": label}
 
 
+# ---------------------------------------------------------------- native razor (27.1 build 72; pending a live test)
+#
+# The panel's razor (plugin/lib/handlers_edit.js), refusals and reply alike. Semantics ASSUMED, the same as the harness
+# mocks' razor block (tests/panel/mocks.js): the clip strictly across the (frame-snapped) time ends there and a copy
+# starts there with its source continuing; "linked" items are clips on other tracks with the same project item and the
+# same start and end; allTracks cuts every track of the track's kind. Transitions stay where they are (a transition on
+# the clip's end edge is then on the right piece's end).
+
+RAZOR_EXACT = 1e-9
+RAZOR_SOURCE = 1e-6
+
+
+def _razor_view(it):
+    d = describe(it)
+    return {k: d[k] for k in ("name", "start", "end", "inPoint", "outPoint")}
+
+
+def _razor_near(kind, idx, cut, half):
+    return sorted((_razor_view(it) for it in track(kind, idx) if it["start"] <= cut + half and it["end"] >= cut - half),
+                  key=lambda d: d["start"])
+
+
+def _razor_across(views, cut, half):
+    return next((d for d in views if d["start"] < cut - half and d["end"] > cut + half), None)
+
+
+def _razor_split(was, after, cut):
+    left = next((d for d in after if d["name"] == was["name"] and abs(d["start"] - was["start"]) <= RAZOR_EXACT
+                 and abs(d["end"] - cut) <= RAZOR_EXACT), None)
+    right = next((d for d in after if d["name"] == was["name"] and abs(d["start"] - cut) <= RAZOR_EXACT
+                  and abs(d["end"] - was["end"]) <= RAZOR_EXACT), None)
+    return bool(left and right and abs(left["outPoint"] - right["inPoint"]) <= RAZOR_SOURCE
+                and abs(left["inPoint"] - was["inPoint"]) <= RAZOR_SOURCE
+                and abs(right["outPoint"] - was["outPoint"]) <= RAZOR_SOURCE)
+
+
+def _razor_cut(kind, idx, clip, cut):
+    right = copy.deepcopy(clip)
+    right.update(start=cut, inPoint=clip["inPoint"] + (cut - clip["start"]))
+    clip.update(end=cut, outPoint=clip["inPoint"] + (cut - clip["start"]))
+    STATE[kind][idx].append(right)
+    STATE[kind][idx].sort(key=lambda x: x["start"])
+
+
+def h_razor(p):
+    kind, idx, tl = parse_track_label(p["track"])
+    linked, every = p.get("linked") is True, p.get("allTracks") is True
+    if linked and every:
+        raise Coded("BAD_PARAMS", "linked does not combine with allTracks (createRazorAllTracksAction cuts every track "
+                                  "of one kind and takes no linked flag).")
+    require_sequence()
+    method = "createRazorAllTracksAction" if every else "createRazorTrackAction"
+    flag = "razorAllTracks" if every else "razor"
+    if capabilities().get(flag) is False:
+        raise Coded("UNSUPPORTED", f"SequenceEditor#{method} is not available on this Premiere build (capability "
+                                   f"{flag}); split_clip still splits by clone + trim.")
+    track(kind, idx)  # NOT_FOUND past the last track
+    cut, half = snap(p["atSeconds"]), 0.5 / FPS
+    target = _razor_near(kind, idx, cut, half)
+    if not _razor_across(target, cut, half):
+        if target:
+            e = target[0]
+            raise Coded("BAD_PARAMS", f"{cut:.3f}s is an edit point on {tl} (\"{e['name']}\" {e['start']:.3f}-"
+                                      f"{e['end']:.3f}s): nothing to cut.")
+        raise Coded("BAD_PARAMS", f"No clip on {tl} at {cut:.3f}s: nothing to cut.")
+    targets = list(range(len(STATE[kind]))) if every else [idx]
+    tracks = [{"kind": kind, "index": i, "before": _razor_near(kind, i, cut, half)} for i in targets]
+    tracks = [t for t in tracks if t["before"]]
+    others = []
+    for k in ("video", "audio"):
+        for i in range(len(STATE[k])):
+            if k == kind and i in targets:
+                continue
+            before = _razor_near(k, i, cut, half)
+            if _razor_across(before, cut, half):
+                others.append({"kind": k, "index": i, "before": before})
+
+    def entry(t):
+        was = _razor_across(t["before"], cut, half)
+        e = {"track": label_of(t["kind"], t["index"]), "crossing": was is not None, "before": t["before"]}
+        if "after" in t:
+            e["after"] = t["after"]
+            e["split"] = was is not None and _razor_split(was, t["after"], cut)
+        return e
+
+    out = {"razored": False, "dryRun": bool(p.get("dryRun")), "track": tl, "kind": kind, "atSeconds": p["atSeconds"],
+           "cutSeconds": cut, "linked": linked, "allTracks": every, "method": method}
+    if p.get("dryRun"):
+        out.update(tracks=[entry(t) for t in tracks], others=[entry(t) for t in others])
+        return out
+    label = p.get("undoLabel") or f"Agent: razor {tl} at {cut:.3f}s"
+    transact(label)
+
+    def crossing(k, i):
+        return [c for c in track(k, i) if c["start"] < cut - EPS and c["end"] > cut + EPS]
+
+    if every:
+        for i in targets:
+            for c in crossing(kind, i):
+                _razor_cut(kind, i, c, cut)
+    else:
+        hit = crossing(kind, idx)[0]
+        also = []
+        if linked:
+            media = describe(hit)["mediaPath"]
+            also = [(k, i, c) for k in ("video", "audio") for i in range(len(STATE[k])) if not (k == kind and i == idx)
+                    for c in crossing(k, i) if c["name"] == hit["name"] and describe(c)["mediaPath"] == media
+                    and abs(c["start"] - hit["start"]) < EPS and abs(c["end"] - hit["end"]) < EPS]
+        _razor_cut(kind, idx, hit, cut)
+        for k, i, c in also:
+            _razor_cut(k, i, c, cut)
+    for t in tracks + others:
+        t["after"] = _razor_near(t["kind"], t["index"], cut, half)
+    out.update(razored=True, tracks=[entry(t) for t in tracks], others=[entry(t) for t in others])
+    out["verified"] = all(e["split"] for e in out["tracks"] if e["crossing"])
+    out["undoLabel"] = label
+    if not out["verified"]:
+        bad = [e["track"] for e in out["tracks"] if e["crossing"] and not e["split"]]
+        raise Coded("VERIFY_FAILED", f"The razor at {cut:.3f}s ran (\"{label}\"), but the read-back does not show the "
+                                     f"clip split there on {', '.join(bad)}: check the timeline (Edit > Undo takes it "
+                                     "back).", outcome="committed", data=out)
+    return out
+
+
 def h_shift_items(p):
     """Move every clip that starts at or after fromSeconds (half a frame tolerance) on the given tracks (absent: all
     tracks of that kind; [] : none) by deltaSeconds in one transaction - the sync-keeping ripple after a cut. A left
@@ -2596,7 +2728,8 @@ AAF_HINT_MS = 3000  # the panel's: an AAF job running this long may be held by t
 AAF_HINT = ('Premiere may be showing its "AAF export log" window (an effect or transition that cannot go into the AAF): '
             "exportAAF does not return until someone clicks OK there. Ask the user to click OK in Premiere.")
 AAF_OPTIONS = ("embedAudio", "audioFormat", "sampleRate", "bitsPerSample", "handleFrames", "mixdownVideo",
-               "renderAudioEffects", "trimSources")  # the panel's order (AAF_OPTIONS in handlers_read.js)
+               "renderAudioEffects", "trimSources", "explodeToMono", "interleaveWithoutEffects", "preserveParentFolder",
+               "videoMixdownPresetPath")  # the panel's order (AAF_OPTIONS in handlers_read.js)
 AAF_DEFAULTS = {"audioFileFormat": 1, "bitsPerSample": 16, "embedAudio": False, "explodeToMono": False,
                 "handleFrames": 0, "interleaveWithoutEffects": False, "mixdownVideo": False,
                 "preserveParentFolder": False, "renderAudioEffects": False, "sampleRate": 48000, "trimSources": False,
@@ -2745,8 +2878,16 @@ SMOKE_NEEDS = {  # mirrors requireInputs in plugin/lib/smoke.js
     "clip_props": ["videoTrack", "atSeconds"], "track": ["videoTrack"], "project_items": ["itemName"],
     "source_monitor": ["itemName"], "relink": ["itemName", "copyPath"], "input_lut": ["itemName"],
     "converter_exports": ["outputDir"],
-    "cleanup_bin": ["binName"],
+    "cleanup_bin": ["binName"], "b72_subclip_time": ["itemName", "videoTrack", "audioTrack"],
 }
+SMOKE_B72_NEEDS = {  # the same, for the build 72 cases once allowB72Writes / allowB72Risky / allowExport is set
+    "b72_track_state": ["videoTrack", "audioTrack"], "b72_clip_speed": ["videoTrack", "audioTrack", "atSeconds"],
+    "b72_new_items": ["binName"], "b72_export_area": ["outputPath", "presetPath", "atSeconds"],
+    "b72_selection": ["videoTrack", "atSeconds"], "b72_settings_types": [],
+    "b72_preset_file": ["videoTrack", "atSeconds", "outputDir"],
+    "b72_mogrt_dump": ["mogrtPath", "videoTrack", "audioTrack", "atSeconds"],
+}
+SMOKE_B72_OPT_IN = {"b72_export_area": "allowExport", "b72_selection": "allowB72Risky"}  # else allowB72Writes
 
 
 def h_api_smoke(p):
@@ -2761,16 +2902,26 @@ def h_api_smoke(p):
         needs = ["videoTrack", "audioTrack", "atSeconds"]
     if case == "implicit_track" and p.get("allowTrackAdd"):
         needs = ["atSeconds", "itemName"]
+    if case in SMOKE_B72_NEEDS and p.get(SMOKE_B72_OPT_IN.get(case, "allowB72Writes")):
+        needs = list(SMOKE_B72_NEEDS[case])  # the build 72 write cases check their inputs only once opted in
     missing = [n for n in needs if p.get(n) is None or p.get(n) == ""]
     if missing:
         raise Coded("BAD_PARAMS", f"Case {case} needs {', '.join(missing)}.")
     if case == "cleanup_bin" and not str(p["binName"]).startswith("PAB_API_"):
         raise Coded("BAD_PARAMS", f'cleanup_bin only removes bins named PAB_API_*, not "{p["binName"]}".')
-    if "videoTrack" in needs and "atSeconds" in needs:
+    if case == "b72_new_items" and "binName" in needs and not str(p["binName"]).startswith("PAB_API_"):
+        raise Coded("BAD_PARAMS", f'b72_new_items works only in a bin named PAB_API_*, not "{p["binName"]}".')
+    if "videoTrack" in needs and "atSeconds" in needs and case != "b72_mogrt_dump":  # that one inserts at an empty time
         item_at("video", p["videoTrack"], p["atSeconds"])
     steps = [{"api": case, "status": "skipped", "detail": "fake panel: no Premiere API", "ms": 0}]
+    if case == "dev_flags":  # the panel's state.devFlags (ops_clips.js reads riskySelection): this one is real here
+        was = dict(STATE.get("devFlags") or {})
+        STATE["devFlags"] = dict(was, riskySelection=p.get("riskySelection") is True)
+        steps = [{"api": "state.devFlags", "status": "pass", "detail": {"was": was, "now": dict(STATE["devFlags"])},
+                  "ms": 0}]
     return {"case": case, "project": project_name(), "steps": steps,
-            "summary": {"pass": 0, "fail": 0, "absent": 0, "error": 0, "skipped": 1}, "leftovers": []}
+            "summary": {s: sum(1 for x in steps if x["status"] == s) for s in ("pass", "fail", "absent", "error", "skipped")},
+            "leftovers": []}
 
 
 # ---------------------------------------------------------------- list_effects / add_audio_effect
@@ -3049,7 +3200,7 @@ def _ops_clip(op, video_only, name):
 
 
 def _op_clip_set_name(env, op):
-    c = _ops_clip(op, True, "clip.set_name")
+    c = _ops_clip(op, False, "clip.set_name")  # video and audio clips, as the panel
     _ops_name(op["name"], "name")
 
     def apply():
@@ -3064,7 +3215,7 @@ def _op_clip_set_name(env, op):
 
 
 def _op_clip_set_disabled(env, op):
-    c = _ops_clip(op, True, "clip.set_disabled")
+    c = _ops_clip(op, False, "clip.set_disabled")  # video and audio clips, as the panel
     if capabilities().get("trackItemDisable") is False:
         raise Coded("UNSUPPORTED", "clip.set_disabled needs the trackItemDisable capability "
                                    "(VideoClipTrackItem#createSetDisabledAction), which this Premiere build lacks.")
@@ -3180,9 +3331,11 @@ def _op_set_in_out(env, op):
     def apply():
         seq.update(after)
 
-    def read_back():
+    def read_back():  # the panel: within a frame; `unset` names the points that read unset
         got = {"inPoint": seq.get("inPoint", OPS_UNSET), "outPoint": seq.get("outPoint", OPS_UNSET)}
-        return got, all(_near(got[k], v, env["half"]) for k, v in after.items())
+        unset = [k for k in ("inPoint", "outPoint") if got[k] is None]
+        ok = all(_near(got[k], v, 2 * env["half"]) for k, v in after.items())
+        return (dict(got, unset=unset) if unset else got), ok
 
     return {"target": {"sequence": seq["name"]}, "keys": keys, "before": before, "after": after, "apply": apply,
             "read_back": read_back}
@@ -3461,6 +3614,84 @@ def _q_sequence(p):
 QUERIES = {"clips": _q_clips, "clip": _q_clip, "markers": _q_markers, "bins": _q_bins, "sequence": _q_sequence}
 
 
+# ---------------------------------------------------------------- category parts (broker/fake_parts/<category>.py)
+
+# OPS and QUERIES above are the built-in tables (plugin/lib/handlers_ops.js' own). More ops and reads live one category
+# per file, as in the panel (plugin/lib/ops_<category>.js): broker/fake_parts/__init__.py says what a part is.
+# THE list: one import line per part and its (category, module) pair in PARTS, in category (file name) order - the
+# order of the fragments in ppro_bridge/spec_parts/ and of opsModules in plugin/main.js. For a part `sequence`:
+#     from fake_parts import sequence as _part_sequence
+#     PARTS = (("sequence", _part_sequence),)
+if str(Path(__file__).resolve().parent) not in sys.path:  # for `from fake_parts import ...`, however this file is loaded
+    sys.path.insert(1, str(Path(__file__).resolve().parent))
+from fake_parts import clips as _part_clips  # noqa: E402
+from fake_parts import effects as _part_effects  # noqa: E402
+from fake_parts import events as _part_events  # noqa: E402
+from fake_parts import export as _part_export  # noqa: E402
+from fake_parts import items as _part_items  # noqa: E402
+from fake_parts import metadata as _part_metadata  # noqa: E402
+from fake_parts import project as _part_project  # noqa: E402
+from fake_parts import sequences as _part_sequences  # noqa: E402
+from fake_parts import tracks as _part_tracks  # noqa: E402
+PARTS = (
+    ("clips", _part_clips),
+    ("effects", _part_effects),
+    ("events", _part_events),
+    ("export", _part_export),
+    ("items", _part_items),
+    ("metadata", _part_metadata),
+    ("project", _part_project),
+    ("sequences", _part_sequences),
+    ("tracks", _part_tracks),
+)
+PART_NAME = re.compile(r"[a-z][a-z0-9_]*")
+PART_OP_NAME = re.compile(r"[a-z]+\.[a-z_]+")                 # scripts/merge_spec.py OP_NAME
+PART_QUERY_NAME = re.compile(r"[a-z][a-z0-9_]*(\.[a-z0-9_]+)?")  # scripts/merge_spec.py QUERY_NAME
+
+
+def merge_parts(ops_table, queries_table, parts, host):
+    """Add every part's OPS and QUERIES to the two tables (in place) and hand each part `host`, the fake panel module,
+    as its `fp` (a part never imports fake_panel: run as a script this file is __main__, and a second copy would have
+    its own STATE). Raises ValueError - the fake then does not load, like the panel (mergeModules) - for a part that is
+    not one, an entry of the wrong shape, or a name defined twice."""
+    owner = {("op", n): "fake_panel.py" for n in ops_table}
+    owner.update({("query", n): "fake_panel.py" for n in queries_table})
+    listed = []
+    for entry in parts:
+        if not (isinstance(entry, tuple) and len(entry) == 2 and isinstance(entry[0], str)
+                and PART_NAME.fullmatch(entry[0])):
+            raise ValueError("fake parts: every entry of PARTS is (category, module), the category made of a-z, 0-9 and _")
+        category, part = entry
+        file = f"fake_parts/{category}.py"
+        if category in listed:
+            raise ValueError(f"fake parts: {file} is listed twice")
+        listed.append(category)
+        for attr, table, kind, pattern in (("OPS", ops_table, "op", PART_OP_NAME),
+                                           ("QUERIES", queries_table, "query", PART_QUERY_NAME)):
+            add = getattr(part, attr, None)
+            if not isinstance(add, dict):
+                raise ValueError(f"fake parts: {file} has no {attr} dict (an empty one when it adds none)")
+            for name, value in add.items():
+                if (kind, name) in owner:
+                    raise ValueError(f'fake parts: {kind} "{name}" is defined twice ({owner[(kind, name)]} and {file})')
+                if not isinstance(name, str) or not pattern.fullmatch(name):
+                    raise ValueError(f'fake parts: {file}: "{name}" is not a name for a{"n op" if kind == "op" else " query"} '
+                                     f"({pattern.pattern})")
+                sound = callable(value) if kind == "query" else (
+                    isinstance(value, tuple) and len(value) == 3 and value[0] in ("sequence", "project")
+                    and callable(value[1]) and isinstance(value[2], bool))
+                if not sound:
+                    raise ValueError(f'fake parts: {file}: {kind} "{name}" is not '
+                                     + ("a function (params)" if kind == "query"
+                                        else '("sequence" | "project", plan(env, op), direct)'))
+                owner[(kind, name)] = file
+                table[name] = value
+        part.fp = host
+
+
+merge_parts(OPS, QUERIES, PARTS, sys.modules[__name__])
+
+
 def h_query(p):
     return QUERIES[p["what"]](p)
 
@@ -3504,6 +3735,7 @@ HANDLERS = {  # in actions.json order
     "remove_project_items": h_remove_project_items,
     "clone_clip": h_clone_clip,
     "trim_clip": h_trim_clip,
+    "razor": h_razor,
     "export_sequence": h_export_sequence,
     "export_status": h_export_status,
     "export_aaf": h_export_aaf,

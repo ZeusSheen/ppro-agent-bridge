@@ -1,0 +1,62 @@
+{
+ "apply_ops": {
+  "track.set_locked": {
+   "doc": "Lock or unlock a video, audio or caption track (VideoTrack / AudioTrack / CaptionTrack#createSetLockedAction, in the request's one transaction). The track is read again after the commit: a track object from before a transaction is no longer valid after it.",
+   "properties": {
+    "track": {"type": "string", "required": true, "doc": "Track label: V1, V2, ..., A1, A2, ... or C1, C2, ... (caption tracks)"},
+    "locked": {"type": "boolean", "required": true}
+   },
+   "readBack": "VideoTrack / AudioTrack / CaptionTrack#locked (the track fetched again after the commit)",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): track.set_locked"
+  },
+  "track.set_targeted": {
+   "doc": "Target or untarget a video, audio or caption track (VideoTrack / AudioTrack / CaptionTrack#createSetTargetedAction, in the request's one transaction). The track is read again after the commit.",
+   "properties": {
+    "track": {"type": "string", "required": true, "doc": "Track label: V1, V2, ..., A1, A2, ... or C1, C2, ... (caption tracks)"},
+    "targeted": {"type": "boolean", "required": true}
+   },
+   "readBack": "VideoTrack / AudioTrack / CaptionTrack#isTargeted (the track fetched again after the commit)",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): track.set_targeted"
+  },
+  "track.set_muted": {
+   "doc": "Mute or unmute a video, audio or caption track (Track#setMute). A direct call, not an undo step and not in Edit > Undo: Premiere offers no Action for it, so it runs after the transaction (on the track fetched again) and the reply lists it under notUndoable.",
+   "properties": {
+    "track": {"type": "string", "required": true, "doc": "Track label: V1, V2, ..., A1, A2, ... or C1, C2, ... (caption tracks)"},
+    "muted": {"type": "boolean", "required": true}
+   },
+   "direct": true,
+   "readBack": "VideoTrack / AudioTrack / CaptionTrack#isMuted (the track fetched again after the call)",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): track.set_muted"
+  },
+  "track.set_name": {
+   "doc": "Rename an audio or caption track (AudioTrack / CaptionTrack#createSetNameAction, in the request's one transaction). Video tracks: track.rename (a video label here is BAD_PARAMS).",
+   "properties": {
+    "track": {"type": "string", "required": true, "doc": "Track label: A1, A2, ... or C1, C2, ... (caption tracks)"},
+    "name": {"type": "string", "required": true}
+   },
+   "readBack": "AudioTrack / CaptionTrack#name (the track fetched again after the commit)",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): track.set_name (audio)"
+  }
+ },
+ "query": {
+  "tracks.state": {
+   "doc": "Every video, audio and caption track of the active sequence, in that order: label (V1 / A1 / C1 ...), kind, index, trackIndex (Track#getIndex), name, locked, targeted, muted, id, mediaType (the Guid Track#getMediaType gives, as a string), mediaTypeName (VIDEO / AUDIO / DATA when it is one of Constants.MediaType, else null), clipCount (clips, or caption items). A flag that cannot be read is null.",
+   "properties": {}
+  },
+  "captions.items": {
+   "doc": "The items on one caption track, in start order: index, start, end, duration (sequence seconds; CaptionDataClipTrackItem#getStartTime / getEndTime / getDuration). A caption track the sequence does not have is NOT_FOUND.",
+   "properties": {
+    "track": {"type": "string", "required": true, "doc": "Caption track label: C1, C2, ..."}
+   }
+  },
+  "clips.flags": {
+   "doc": "Per clip on a video or audio track (default every one), in start order: name, start, end, selected (getIsSelected), trackIndex (getTrackIndex), mediaType / mediaTypeName (getMediaType, as tracks.state gives them), adjustmentLayer (isAdjustmentLayer), speedReversed (isSpeedReversed); optionally only those under atSeconds or touching [fromSeconds, toSeconds]. A flag that cannot be read is null.",
+   "properties": {
+    "track": {"type": "string", "doc": "One track label: V1, V2, ... or A1, A2, ... (default every video and audio track)"},
+    "atSeconds": {"type": "number"},
+    "fromSeconds": {"type": "number", "pairedWith": "toSeconds"},
+    "toSeconds": {"type": "number", "pairedWith": "fromSeconds"}
+   }
+  }
+ }
+}

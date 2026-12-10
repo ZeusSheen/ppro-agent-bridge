@@ -13,6 +13,7 @@ All data is synthetic; nothing connects anywhere.
 import helpers  # noqa: F401  (first: points PPRO_BRIDGE_URL at a dead port, so nothing here can reach 8017)
 
 import copy
+import json
 import os
 import shutil
 import tempfile
@@ -394,6 +395,135 @@ class SplitTest(EditingCase):
         with self.assertRaises(BridgeError) as cm:
             editing.split_clip(self.rpc, kind="video", track=0, at=20.0, label=" ")
         self.assertEqual(cm.exception.code, "BAD_PARAMS")
+
+
+class RazorSplitTest(EditingCase):
+    """split_clip with method "razor": one call to the panel's native razor (27.1 build 72, pending a live test)
+    instead of clone + trim; the same guards, model and whole-timeline check."""
+
+    def razors(self):
+        return [p for a, p in self.calls if a == "razor"]
+
+    def test_one_razor_step_keeps_attributes_and_leaves_the_audio_alone(self):
+        self.rpc("set_params", {"videoTrack": 0, "atSeconds": 5.0, "components": [
+            {"matchName": "AE.ADBE Motion", "params": [{"index": 1, "value": 150.0}]}]})
+        chain = self.components(0, 5.0)
+        out = editing.split_clip(self.rpc, kind="video", track=0, at=20.0, label="Split test", method="razor")
+        at = S(20.0)
+        self.assertEqual((out["split"], out["verified"], out["method"], out["undoSteps"]), (True, True, "razor", 1))
+        self.assertEqual(out["steps"], [f"Split test: split V1 interview.mp4 at {at:.3f}s [razor]"])
+        self.assertEqual([t for t in self.fake.TRANSACTIONS if t.startswith("Split test")], out["steps"])
+        self.assertEqual(self.razors(), [{"track": "V1", "atSeconds": at, "linked": False,
+                                          "undoLabel": out["steps"][0]}])
+        self.assertSpans("V1", [(0.0, at, 0.0, at), (at, 60.0, at, 60.0)])
+        self.assertSpans("A1", [(0.0, 60.0, 0.0, 60.0)])  # linked false: the audio stays whole
+        self.assertEqual(self.components(0, 5.0), chain)
+        self.assertEqual(self.components(0, 30.0), chain)
+        self.assertEqual(self.writes(), [("set_params", self.calls[0][1])])  # no clone, trim or removal
+
+    def test_dry_run_plans_one_step_and_writes_nothing(self):
+        before = copy.deepcopy((self.fake.STATE["video"], self.fake.STATE["audio"]))
+        out = editing.split_clip(self.rpc, track="A1", at=20.0, label="Split", dry_run=True, method="razor")
+        self.assertEqual((out["dryRun"], out["split"], out["method"], len(out["steps"])), (True, False, "razor", 1))
+        self.assertAlmostEqual(out["right"]["start"], S(20.0), places=6)
+        self.assertEqual((self.fake.STATE["video"], self.fake.STATE["audio"]), before)
+        self.assertEqual(self.razors(), [])
+        self.assertEqual(self.fake.TRANSACTIONS, [])
+
+    def test_an_edge_is_still_a_no_op_and_a_gap_not_found(self):
+        out = editing.split_clip(self.rpc, track="V1", at=60.0, label="Split", method="razor")
+        self.assertEqual((out["split"], out["noop"], out["method"]), (False, True, "razor"))
+        with self.assertRaises(BridgeError) as cm:
+            editing.split_clip(self.rpc, track="V2", at=5.0, label="Split", method="razor")
+        self.assertEqual((cm.exception.code, cm.exception.outcome), ("NOT_FOUND", "not_committed"))
+        self.assertEqual(self.razors(), [])
+
+    def test_speed_changed_clip_and_bad_method_are_refused(self):
+        self.fake.STATE["video"][0][0]["speed"] = 2.0
+        with self.assertRaises(BridgeError) as cm:
+            editing.split_clip(self.rpc, track="V1", at=20.0, label="Split", method="razor")
+        self.assertEqual(cm.exception.code, "UNSUPPORTED")
+        with self.assertRaises(BridgeError) as cm:
+            editing.split_clip(self.rpc, track="V1", at=20.0, label="Split", method="blade")
+        self.assertEqual(cm.exception.code, "BAD_PARAMS")
+        self.assertEqual(self.razors(), [])
+
+    def test_a_razor_that_also_cuts_the_linked_audio_is_caught(self):
+        real = self.fake.HANDLERS["razor"]
+        self.fake.HANDLERS["razor"] = lambda p: real(dict(p, linked=True))
+        try:
+            with self.assertRaises(BridgeError) as cm:
+                editing.split_clip(self.rpc, track="V1", at=20.0, label="Split", method="razor")
+        finally:
+            self.fake.HANDLERS["razor"] = real
+        e = cm.exception
+        self.assertEqual((e.code, e.outcome), ("VERIFY_FAILED", "partial"))
+        self.assertEqual(len(e.data["completed"]), 1)
+        self.assertIn("A1", str(e))
+
+    def test_a_failed_razor_transaction_is_not_partial(self):
+        self.fake.FAIL_TRANSACTIONS.add("[razor]")
+        with self.assertRaises(BridgeError) as cm:
+            editing.split_clip(self.rpc, track="V1", at=20.0, label="Split", method="razor")
+        self.assertEqual(cm.exception.code, "TRANSACTION_FAILED")
+        self.assertNotEqual(cm.exception.outcome, "partial")
+        self.assertSpans("V1", [(0.0, 60.0, 0.0, 60.0)])
+
+
+class OpsSplitMethodTest(EditingCase):
+    """ops.split_clip picks the native razor only when the panel has the razor action and reports the razor
+    capability exactly true; --no-razor (no_razor) forces clone + trim. Both keep split_clip's fields."""
+
+    def actions(self, name):
+        return [p for a, p in self.calls if a == name and not p.get("dryRun")]
+
+    def test_razor_when_the_panel_reports_it(self):
+        out = ops.split_clip(self.rpc, track="V1", at=20.0, expect_seq="Sequence 01")
+        self.assertEqual((out["method"], out["undoSteps"], out["verified"]), ("razor", 1, True))
+        self.assertIn("razor capability", out["methodReason"])
+        self.assertEqual(len(self.actions("razor")), 1)
+        self.assertEqual(self.actions("clone_clip"), [])
+        for key in ("kind", "track", "at", "dryRun", "notes", "name", "clip", "split", "noop", "left", "right", "steps",
+                    "undoSteps", "verified"):
+            self.assertIn(key, out)
+
+    def test_no_razor_forces_clone_and_trim(self):
+        out = ops.split_clip(self.rpc, track="V1", at=20.0, no_razor=True)
+        self.assertEqual((out["method"], out["undoSteps"], out["methodReason"]), ("clone_trim", 5, "--no-razor"))
+        self.assertEqual(self.actions("razor"), [])
+        self.assertEqual(len(self.actions("clone_clip")), 2)
+
+    def test_clone_and_trim_when_the_capability_is_false_or_unknown(self):
+        for flag in (False, "unknown"):
+            with self.subTest(flag=flag):
+                self.fake.reset()
+                self.calls.clear()
+                os.environ["PPRO_FAKE_CAPS"] = json.dumps({"razor": flag})
+                out = ops.split_clip(self.rpc, track="V1", at=20.0)
+                self.assertEqual(out["method"], "clone_trim")
+                self.assertIn(json.dumps(flag), out["methodReason"])
+                self.assertEqual(self.actions("razor"), [])
+                if flag == "unknown":  # probed once more before giving up on it
+                    self.assertIn(("ping", {"probe": True}), self.calls)
+
+    def test_an_older_panel_without_the_razor_action_still_splits(self):
+        def old_panel(action, params=None):
+            data = self.rpc(action, params)
+            if action == "ping":
+                data = dict(data, actions=[a for a in data["actions"] if a != "razor"])
+            return data
+        out = ops.split_clip(old_panel, track="V1", at=20.0)
+        self.assertEqual(out["method"], "clone_trim")
+        self.assertIn("no razor action", out["methodReason"])
+
+    def test_dry_run_and_expect_seq_still_guard(self):
+        out = ops.split_clip(self.rpc, track="V1", at=20.0, dry_run=True)
+        self.assertEqual((out["dryRun"], out["method"]), (True, "razor"))
+        self.assertEqual(self.fake.TRANSACTIONS, [])
+        with self.assertRaises(BridgeError) as cm:
+            ops.split_clip(self.rpc, track="V1", at=20.0, expect_seq="Another sequence")
+        self.assertEqual((cm.exception.code, cm.exception.outcome), ("SEQUENCE_MISMATCH", "not_committed"))
+        self.assertEqual(self.actions("razor"), [])
 
 
 # ---------------------------------------------------------------- cut_range
@@ -1007,6 +1137,14 @@ class MovedTransitionsTest(EditingCase):
         self.assertEqual(self.cuts(0), [round(S(10), 6), round(S(25), 6)])
         self.assertTrue(out.get("transitionsVerified", True))
         self.assertNotIn("unexpectedTransitions", out)
+
+    def test_a_razor_split_keeps_the_transition_on_the_clip_end_too(self):
+        out = editing.split_clip(self.rpc, track="V1", at=20.0, label="Split", method="razor")
+        self.assertEqual((out["method"], out["undoSteps"]), ("razor", 1))
+        self.assertEqual(self.cuts(0), [round(S(10), 6), round(S(25), 6)])
+        self.assertTrue(out.get("transitionsVerified", True))
+        self.assertNotIn("unexpectedTransitions", out)
+        self.assertEqual(self.adds(), [])  # nothing went, so nothing was put back
 
 
 class ConformCaptionsTest(EditingCase):

@@ -2958,7 +2958,10 @@
      "default": true
     },
     "alignment": {
-     "type": "number"
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1,
+     "doc": "AddTransitionOptions#setTransitionAlignment: the share of the transition before the cut, for a double-sided one (forceSingleSided false): 0 = starts at the cut, 0.5 = centred, 1 = ends at the cut. Live b72 (10 Dec, OTIO): 1 put the whole dissolve before the cut and 2 twice its length (before = alignment x duration); 0 and 0.5 pending live. Premiere has no constant for it (probe_api b72: no Constants.TransitionAlignment)"
     },
     "undoLabel": {
      "type": "string",
@@ -5324,6 +5327,152 @@
    ]
   },
   {
+   "name": "razor",
+   "kind": "write",
+   "since": "0.8.0",
+   "timeoutSeconds": 30,
+   "capability": "razor",
+   "allowedWhenStuck": false,
+   "allowedWhenDenied": false,
+   "readOnly": false,
+   "destructive": false,
+   "idempotent": false,
+   "doc": "Native razor (Premiere 27.1 build 72+): cut the one clip that crosses atSeconds (snapped to the sequence frame grid) on one track with SequenceEditor#createRazorTrackAction(mediaType, trackIndex, time, linked, VIDEO), or every track of that kind with SequenceEditor#createRazorAllTracksAction(mediaType, time, VIDEO); one undo step, then read back: verified = the clip that crossed the time now ends exactly there and a new one starts there with the source continuing (out point of the left = in point of the right). Refused (BAD_PARAMS) with no clip under the time or on an existing edit point. Pending a live test on build 72: whether effects, linked items and the render follow is not measured yet.",
+   "params": {
+    "track": {
+     "type": "string",
+     "required": true,
+     "doc": "Track label: V1, V2, ... or A1, A2, ... (its kind picks Constants.MediaType VIDEO / AUDIO)"
+    },
+    "atSeconds": {
+     "type": "number",
+     "required": true,
+     "doc": "Sequence time of the cut; snapped to the nearest frame of the sequence"
+    },
+    "linked": {
+     "type": "boolean",
+     "default": false,
+     "doc": "razorLinkedTrackItems: also cut the items linked to the clip (e.g. its audio). Not with allTracks"
+    },
+    "allTracks": {
+     "type": "boolean",
+     "default": false,
+     "doc": "Cut every track of the track's kind (createRazorAllTracksAction, capability razorAllTracks); the named track must still have a clip across the time"
+    },
+    "dryRun": {
+     "type": "boolean",
+     "default": false,
+     "doc": "Resolve the track, the time and the clip(s) that would be cut; change nothing"
+    },
+    "undoLabel": {
+     "type": "string",
+     "doc": "Label for Premiere's undo history"
+    }
+   },
+   "reply": [
+    "razored",
+    "dryRun",
+    "track",
+    "kind",
+    "atSeconds",
+    "cutSeconds",
+    "linked",
+    "allTracks",
+    "method",
+    "tracks",
+    "others"
+   ],
+   "replyOptional": [
+    "verified",
+    "undoLabel"
+   ],
+   "fakeOnlyReply": [],
+   "errors": [
+    "NO_PROJECT",
+    "NO_SEQUENCE",
+    "NOT_FOUND",
+    "UNSUPPORTED",
+    "TRANSACTION_FAILED",
+    "VERIFY_FAILED"
+   ],
+   "example": {
+    "params": {
+     "track": "V1",
+     "atSeconds": 20.0,
+     "undoLabel": "Agent: razor V1"
+    },
+    "reply": {
+     "razored": true,
+     "dryRun": false,
+     "track": "V1",
+     "kind": "video",
+     "atSeconds": 20.0,
+     "linked": false,
+     "allTracks": false,
+     "method": "createRazorTrackAction",
+     "verified": true,
+     "undoLabel": "Agent: razor V1"
+    }
+   },
+   "errorExamples": [
+    {
+     "params": {
+      "track": "V1",
+      "atSeconds": 70.0
+     },
+     "code": "BAD_PARAMS",
+     "outcome": "not_committed",
+     "doc": "no clip under atSeconds on that track"
+    },
+    {
+     "params": {
+      "track": "V1",
+      "atSeconds": 0.0
+     },
+     "code": "BAD_PARAMS",
+     "outcome": "not_committed",
+     "doc": "on an edit point (the clip's start): nothing to cut"
+    },
+    {
+     "params": {
+      "track": "X1",
+      "atSeconds": 20.0
+     },
+     "code": "BAD_PARAMS",
+     "outcome": "not_committed",
+     "doc": "not a track label"
+    },
+    {
+     "params": {
+      "track": "V9",
+      "atSeconds": 20.0
+     },
+     "code": "NOT_FOUND",
+     "outcome": "not_committed",
+     "doc": "track out of range"
+    },
+    {
+     "params": {
+      "track": "A1",
+      "atSeconds": 20.0,
+      "linked": true,
+      "allTracks": true
+     },
+     "code": "BAD_PARAMS",
+     "outcome": "not_committed",
+     "doc": "linked does not combine with allTracks"
+    },
+    {
+     "params": {
+      "track": "V1"
+     },
+     "code": "BAD_PARAMS",
+     "outcome": "not_committed",
+     "doc": "atSeconds is required"
+    }
+   ]
+  },
+  {
    "name": "export_sequence",
    "kind": "read",
    "since": "0.4.0",
@@ -5601,6 +5750,26 @@
     "trimSources": {
      "type": "boolean",
      "doc": "AAFExportOptions.setTrimSources"
+    },
+    "explodeToMono": {
+     "type": "boolean",
+     "doc": "AAFExportOptions.setExplodeToMono: multichannel audio as separate mono files, one per channel"
+    },
+    "interleaveWithoutEffects": {
+     "type": "boolean",
+     "doc": "AAFExportOptions.setInterleaveWithoutEffects"
+    },
+    "preserveParentFolder": {
+     "type": "boolean",
+     "doc": "AAFExportOptions.setPreserveParentFolder: exploded mono audio under a folder named after each clip's source folder"
+    },
+    "videoMixdownPresetPath": {
+     "type": "string",
+     "localPath": true,
+     "extensions": [
+      ".epr"
+     ],
+     "doc": "AAFExportOptions.setVideoMixdownPresetPath: the encoder preset (.epr) the video mixdown uses (with mixdownVideo)"
     }
    },
    "reply": [
@@ -6362,7 +6531,7 @@
         "evidence": "Markers#createMoveMarkerAction: pass, api_smoke on Premiere 27.1 b21, 22 Oct 2026 (uxp-port/LIVE_RESULTS_2026-10-22.md)"
        },
        "clip.set_name": {
-        "doc": "Rename the clip instance under atSeconds on a video track (the project item keeps its name). Audio clips: UNSUPPORTED until a live test.",
+        "doc": "Rename the clip instance under atSeconds on a video or audio track (the project item keeps its name). Audio clips: pending live (uxp_live case \"clip ops on audio and video (scratch clips)\").",
         "properties": {
          "track": {
           "type": "string",
@@ -6380,10 +6549,10 @@
          }
         },
         "readBack": "TrackItem#getName",
-        "evidence": "VideoClipTrackItem#createSetNameAction: pass, api_smoke on Premiere 27.1 b21, 22 Oct 2026 (uxp-port/LIVE_RESULTS_2026-10-22.md) (clip_props; video clips only)"
+        "evidence": "VideoClipTrackItem#createSetNameAction: pass, api_smoke on Premiere 27.1 b21, 22 Oct 2026 (uxp-port/LIVE_RESULTS_2026-10-22.md) (clip_props; video clips; audio pending live: clip ops on audio and video (scratch clips))"
        },
        "clip.set_disabled": {
-        "doc": "Disable (true) or enable (false) the clip under atSeconds on a video track. Needs the trackItemDisable capability; audio clips: UNSUPPORTED until a live test.",
+        "doc": "Disable (true) or enable (false) the clip under atSeconds on a video or audio track. Needs the trackItemDisable capability. Audio clips: pending live (uxp_live case \"clip ops on audio and video (scratch clips)\").",
         "properties": {
          "track": {
           "type": "string",
@@ -6401,7 +6570,7 @@
          }
         },
         "readBack": "TrackItem#isDisabled",
-        "evidence": "VideoClipTrackItem#createSetDisabledAction: pass, api_smoke on Premiere 27.1 b21, 22 Oct 2026 (uxp-port/LIVE_RESULTS_2026-10-22.md) (clip_props; video clips only)"
+        "evidence": "VideoClipTrackItem#createSetDisabledAction: pass, api_smoke on Premiere 27.1 b21, 22 Oct 2026 (uxp-port/LIVE_RESULTS_2026-10-22.md) (clip_props; video clips; audio pending live: clip ops on audio and video (scratch clips))"
        },
        "param.set": {
         "doc": "A static value for one param of a component the clip already has (matchName + occurrence, param by index as inspect_items lists them), on a video or audio track. Numbers, booleans and points ([x, y] or {x, y}) of the same kind as the current value; strings and colours are refused (unverified over UXP). A param with keyframes is refused (KEYFRAMED); one with animation on and no keys is switched off in the same transaction. Adding an effect is not an op (set_params / add_audio_effect).",
@@ -6521,6 +6690,1904 @@
         },
         "readBack": "the parent holds a bin named newName",
         "evidence": "FolderItem#createRenameBinAction: pass, api_smoke on Premiere 27.1 b21, 22 Oct 2026 (uxp-port/LIVE_RESULTS_2026-10-22.md) (project_items)"
+       },
+       "clip.set_speed": {
+        "doc": "Set the speed of the clip under atSeconds on a video or audio track (ClipSpeed.createSetClipSpeedAction on a TrackItemSelection made in the transaction), with its linked clips (linked, default true: UXP lists no links, so the clips on the other kind's tracks with the same project item, start and end are taken; target.linked lists them). speed is a playback multiplier (2 = 200 %, more than 0, at most 100) or percent (200 = 2x); not both. reverse: play backwards (default: keep the clip's current direction); maintainPitch (default true); ripple (default false: later clips stay where they are). A speed that makes the clip longer sets its duration too (its media length / the new speed, on whole frames); duration (seconds) sets it explicitly. Premiere does not lengthen a clip for a slower speed (nor for ClipSpeedOptions' duration), so a clip that must grow also gets an end trim (TrackItem#createSetEndAction, end = start + the new length) after the speed change in the same transaction, when the room after it on its track is free for every clip of the op; otherwise none is lengthened and readBack.inTheWay / problems name the clip in the way (verified false). after.endTrims lists the trims. Premiere keeps the length on whole frames, so 2x may read back 1.994. Read back: every changed clip's speed (within 1 % or one frame of length), reversed flag, start and end (within one frame); a value that did not take is verified false with readBack.problems naming it.",
+        "properties": {
+         "track": {
+          "type": "string",
+          "required": true,
+          "doc": "Track label: V1, V2, ... or A1, A2, ..."
+         },
+         "atSeconds": {
+          "type": "number",
+          "required": true,
+          "doc": "Any sequence time inside the clip (seconds)"
+         },
+         "speed": {
+          "type": "number",
+          "maximum": 100,
+          "doc": "Playback multiplier: 2 = 200 %, 0.5 = 50 % (more than 0, at most 100)"
+         },
+         "percent": {
+          "type": "number",
+          "maximum": 10000,
+          "doc": "The same as a percentage: 200 = 2x (more than 0)"
+         },
+         "reverse": {
+          "type": "boolean",
+          "doc": "Play backwards (default: the clip's current direction)"
+         },
+         "maintainPitch": {
+          "type": "boolean",
+          "doc": "Keep the audio pitch (default true)"
+         },
+         "ripple": {
+          "type": "boolean",
+          "doc": "Ripple the change into the clips after it (default false)"
+         },
+         "linked": {
+          "type": "boolean",
+          "doc": "Change the linked clips too (default true)"
+         },
+         "duration": {
+          "type": "number",
+          "doc": "The clip's new length in seconds (whole frames); default: as the speed gives it"
+         }
+        },
+        "requireOneOf": [
+         [
+          "speed",
+          "percent"
+         ]
+        ],
+        "readBack": "TrackItem#getSpeed / #isSpeedReversed / #getStartTime / #getEndTime of the clip and its linked clips, fetched again after the commit",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): clip.set_speed"
+       },
+       "selection.set": {
+        "devOnly": "Sequence#setSelection crashed Premiere 27.1 b72 (9 Dec 2026)",
+        "doc": "OFF on every panel for now: UNSUPPORTED (selection.set crashed Premiere 27.1 b72 on 9 Dec) unless a dev build's api_smoke dev_flags turned riskySelection on for the session; select_items selects clips meanwhile. Select exactly these clips in the Timeline (Sequence#setSelection with a TrackItemSelection.createWithTrackItems selection; the createEmptySelection callback form where that does not work: readBack.method says which). A direct call after the transaction, not an undo step; the clips are fetched again first. Read back: every clip is in the selection (getSelection) and getIsSelected() is not false; anything else selected but a linked clip (same name, start and end) is a problem.",
+        "properties": {
+         "clips": {
+          "type": "array",
+          "required": true,
+          "minItems": 1,
+          "doc": "The clips, each {track, atSeconds} as clip ops take them",
+          "items": {
+           "type": "object",
+           "properties": {
+            "track": {
+             "type": "string",
+             "required": true,
+             "doc": "Track label: V1, V2, ... or A1, A2, ..."
+            },
+            "atSeconds": {
+             "type": "number",
+             "required": true,
+             "doc": "Any sequence time inside the clip (seconds)"
+            }
+           }
+          }
+         }
+        },
+        "readBack": "Sequence#getSelection().getTrackItems() matched to the timeline's clips, with TrackItem#getIsSelected",
+        "evidence": "pending live: selection set / remove / clear",
+        "direct": true
+       },
+       "selection.clear": {
+        "devOnly": "Sequence#setSelection crashed Premiere 27.1 b72 (9 Dec 2026)",
+        "doc": "OFF on every panel for now: UNSUPPORTED (selection.set crashed Premiere 27.1 b72 on 9 Dec) unless a dev build's api_smoke dev_flags turned riskySelection on for the session; select_items selects clips meanwhile. Empty the Timeline selection (Sequence#clearSelection). A direct call after the transaction, not an undo step. Read back: nothing selected (getSelection) and no clip reads getIsSelected() true.",
+        "properties": {},
+        "readBack": "Sequence#getSelection().getTrackItems() is empty and no clip's TrackItem#getIsSelected is true",
+        "evidence": "pending live: selection set / remove / clear",
+        "direct": true
+       },
+       "selection.remove": {
+        "devOnly": "Sequence#setSelection crashed Premiere 27.1 b72 (9 Dec 2026)",
+        "doc": "OFF on every panel for now: UNSUPPORTED (selection.set crashed Premiere 27.1 b72 on 9 Dec) unless a dev build's api_smoke dev_flags turned riskySelection on for the session; select_items selects clips meanwhile. Take these clips out of the Timeline selection, the rest staying selected (TrackItemSelection#removeItem on a selection of what is selected now, then Sequence#setSelection; where removeItem does not work, the selection is set to what stays, or cleared: readBack.method says which). Each clip must be selected (PRECONDITION_FAILED otherwise). A direct call after the transaction, not an undo step.",
+        "properties": {
+         "clips": {
+          "type": "array",
+          "required": true,
+          "minItems": 1,
+          "doc": "The clips, each {track, atSeconds} as clip ops take them",
+          "items": {
+           "type": "object",
+           "properties": {
+            "track": {
+             "type": "string",
+             "required": true,
+             "doc": "Track label: V1, V2, ... or A1, A2, ..."
+            },
+            "atSeconds": {
+             "type": "number",
+             "required": true,
+             "doc": "Any sequence time inside the clip (seconds)"
+            }
+           }
+          }
+         }
+        },
+        "readBack": "Sequence#getSelection().getTrackItems(): the clips are gone, the others still there",
+        "evidence": "pending live: selection set / remove / clear",
+        "direct": true
+       },
+       "mogrt.insert": {
+        "doc": "Insert a Motion Graphics template (.mogrt) as a new clip on a video track at atSeconds (snapped to the sequence's frame grid), with SequenceEditor#insertMogrtFromPath inside project.lockedAccess: a direct call after the request's transaction (Premiere has no Action for it; whether Edit > Undo takes it back is not measured). Until a live run shows whether the insert ripples later clips, atSeconds must lie at or after the end of the sequence (Sequence#getEndTime), else PRECONDITION_FAILED. audioTrack (default A1) is the audio track index the call takes (a template with sound puts it there). Read back: the clip that now starts at atSeconds on that track (its name, start, end), the number of track items the call returned, its MOGRT text layers (query mogrt.text lists them; mogrt.set_text changes them) and the project items that were not there before (the template's own item, to remove with remove_project_items when it is no longer wanted). Premiere may show a font dialog for a template with missing fonts.",
+        "properties": {
+         "path": {
+          "type": "string",
+          "required": true,
+          "localPath": true,
+          "extensions": [
+           ".mogrt"
+          ],
+          "doc": "The .mogrt file (query mogrt.installed_path names Premiere's templates folder)"
+         },
+         "track": {
+          "type": "string",
+          "required": true,
+          "doc": "Video track label: V1, V2, ..."
+         },
+         "atSeconds": {
+          "type": "number",
+          "required": true,
+          "minimum": 0,
+          "doc": "Where the clip starts (sequence seconds): at or after the end of the sequence"
+         },
+         "audioTrack": {
+          "type": "string",
+          "doc": "Audio track label for a template's sound (default A1)"
+         }
+        },
+        "readBack": "the clip on that video track at atSeconds (track items read again after the call), the MogrtText layers of its chain, the project items new since the plan",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): mogrt: insert and remove",
+        "direct": true
+       },
+       "preset.save": {
+        "doc": "Save an effect preset (.prfpset) from components of the video clip under atSeconds, with EffectPresets.createFile (a direct call after the request's transaction, not an undo step: it writes a file and changes nothing in the project). components: match names (the first of that name in chain order) or chain indexes as query effect.components lists them, each once. path: a new .prfpset in a folder that exists (never overwritten). timingMode: how keyframes follow the clip's length (scale, the default; in: anchored to the in point; out: to the out point). The argument form is the one guess made from live b72's errors (createFile(the clip, [components], {name, path, timingMode, description})); api_smoke b72_preset_file measures it. Read back: the file exists. Audio clips: UNSUPPORTED until a live test.",
+        "properties": {
+         "track": {
+          "type": "string",
+          "required": true,
+          "doc": "Track label: V1, V2, ..."
+         },
+         "atSeconds": {
+          "type": "number",
+          "required": true,
+          "doc": "Any sequence time inside the clip (seconds)"
+         },
+         "components": {
+          "type": "array",
+          "required": true,
+          "doc": "The components to save: match names (e.g. AE.ADBE Motion) or chain indexes (0, 1, ...)"
+         },
+         "path": {
+          "type": "string",
+          "required": true,
+          "doc": "The new preset file (.prfpset), absolute; its folder must exist"
+         },
+         "name": {
+          "type": "string",
+          "required": true,
+          "doc": "The preset's name (as the Effects panel shows it)"
+         },
+         "timingMode": {
+          "type": "string",
+          "enum": [
+           "scale",
+           "in",
+           "out"
+          ],
+          "doc": "Keyframe timing: scale (default), in (anchor to in point), out (anchor to out point)"
+         },
+         "description": {
+          "type": "string",
+          "doc": "The preset's description (default empty)"
+         }
+        },
+        "readBack": "the file at path exists afterwards (uxp localFileSystem)",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): preset.save",
+        "direct": true
+       },
+       "effect.set_instance_name": {
+        "doc": "Give one component of the clip under atSeconds an instance name (the name the Effect Controls panel shows for it; its match name and display name stay), with Component#createSetInstanceNameAction in the request's one transaction. The component is the occurrence-th (default 1) with that match name in chain order, as param.set finds it (query effect.components lists them). Audio clips: UNSUPPORTED until a live test.",
+        "properties": {
+         "track": {
+          "type": "string",
+          "required": true,
+          "doc": "Track label: V1, V2, ..."
+         },
+         "atSeconds": {
+          "type": "number",
+          "required": true,
+          "doc": "Any sequence time inside the clip (seconds)"
+         },
+         "matchName": {
+          "type": "string",
+          "required": true,
+          "doc": "The component's match name, e.g. AE.ADBE Motion"
+         },
+         "occurrence": {
+          "type": "integer",
+          "minimum": 1,
+          "doc": "The n-th instance of matchName in chain order (default 1)"
+         },
+         "name": {
+          "type": "string",
+          "required": true,
+          "doc": "The new instance name (not empty)"
+         }
+        },
+        "readBack": "Component#getInstanceName (awaited) of the component found again on the clip fetched again after the commit",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): effect.set_instance_name"
+       },
+       "mogrt.set_text": {
+        "doc": "Change one text layer of a MOGRT / graphics clip under atSeconds (video tracks): its text, font name, font size, all caps, small caps, faux bold or faux italic; give at least one. layer is the layer number query mogrt.text lists (0, 1, ...) or the layer's current text (exact; two layers with that text are AMBIGUOUS). The layer's value is read fresh (ComponentParam#getStartValue: a MogrtText), each MogrtText setter is called and awaited before the Action is built, and the value is written back with ComponentParam#createSetValueAction(createKeyframe(the MogrtText)) in the request's one transaction, the set_params path for static values. A font name, font size or faux style the template does not let change (isFontNameEditable / isFontSizeEditable / isFauxStylesEditable false) is PRECONDITION_FAILED before anything is built; a keyframed Source Text is KEYFRAMED. Read back: every key given, from the layer read again; a key Premiere ignored makes verified false and readBack.ignored names it. Audio clips: UNSUPPORTED.",
+        "properties": {
+         "track": {
+          "type": "string",
+          "required": true,
+          "doc": "Track label: V1, V2, ..."
+         },
+         "atSeconds": {
+          "type": "number",
+          "required": true,
+          "doc": "Any sequence time inside the clip (seconds)"
+         },
+         "layer": {
+          "type": "any",
+          "required": true,
+          "doc": "The text layer: its number in query mogrt.text (an integer from 0) or its current text (a string)"
+         },
+         "text": {
+          "type": "string",
+          "doc": "The new text"
+         },
+         "fontName": {
+          "type": "string",
+          "doc": "The font's name as Premiere reports it (mogrt.text fontName)"
+         },
+         "fontSize": {
+          "type": "number",
+          "doc": "The font size (more than 0)"
+         },
+         "allCaps": {
+          "type": "boolean"
+         },
+         "smallCaps": {
+          "type": "boolean"
+         },
+         "fauxBold": {
+          "type": "boolean"
+         },
+         "fauxItalic": {
+          "type": "boolean"
+         }
+        },
+        "requireOneOf": [
+         [
+          "text",
+          "fontName",
+          "fontSize",
+          "allCaps",
+          "smallCaps",
+          "fauxBold",
+          "fauxItalic"
+         ]
+        ],
+        "readBack": "MogrtText#getText / getFontName / getFontSize / getAllCaps / getSmallCaps / getFauxBold / getFauxItalic (awaited) of the layer's ComponentParam#getStartValue, read again on the clip fetched again after the commit",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): mogrt: text"
+       },
+       "effect.insert": {
+        "doc": "Insert an effect into the clip under atSeconds at a chain index (VideoComponentChain / AudioComponentChain#createInsertComponentAction(component, index)), in the request's one transaction: video clips by matchName (VideoFilterFactory.createComponent), audio clips by displayName in Premiere's UI language (AudioFilterFactory.createComponentByDisplayName), as list_effects lists them. index 0..the chain's length (the length appends): where the new effect ends up (it goes before the component at index; live b72 measured at the chain's end only). Live b72 (10 Dec): a fresh component gives no match name until it is in a chain, and an audio effect's match name is a GUID (\u964d\u566a = c6762838-...), so the read-back finds the new component by comparing the chain with the one before (one more entry, every other one in its order) and reports landedAt, its matchName and displayName there. Verified when it landed at index and, on video, its match name is matchName (an audio effect's display name is reported, not compared); else readBack.problem says what differs.",
+        "properties": {
+         "track": {
+          "type": "string",
+          "required": true,
+          "doc": "Track label: V1, V2, ... or A1, A2, ..."
+         },
+         "atSeconds": {
+          "type": "number",
+          "required": true,
+          "doc": "Any sequence time inside the clip (seconds)"
+         },
+         "index": {
+          "type": "integer",
+          "required": true,
+          "minimum": 0,
+          "doc": "Where the effect ends up in the chain (0 = first; the chain's length appends)"
+         },
+         "matchName": {
+          "type": "string",
+          "doc": "Video: the effect's match name, e.g. AE.ADBE Gaussian Blur 2"
+         },
+         "displayName": {
+          "type": "string",
+          "doc": "Audio: the effect's display name in Premiere's UI language"
+         }
+        },
+        "readBack": "the clip's component chain (match names, in order) fetched again after the commit: the new component found by comparing it with the chain before (landedAt, matchName, displayName)",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): effect.insert (video and audio)"
+       },
+       "keyframes.set_interpolation": {
+        "doc": "Set the temporal interpolation of every keyframe of one param of the clip under atSeconds (video or audio), in the request's one transaction: one ComponentParam#createSetInterpolationAtKeyframeAction(key time, mode, false) per key (set_params' interpolation route, live b72 HOLD and LINEAR). Live b72 (10 Dec): Keyframe#setTemporalInterpolationMode on the Keyframe findNearestKeyframe gives returned true and left every key's mode as it was, so it is not used. mode: linear, hold, bezier, time, ... (Constants.InterpolationMode) or Premiere's number 0-8. The component and param are named as param.set names them; a param without keyframes is refused. Read back: every key's mode again, as keyframes.interpolation reads it.",
+        "properties": {
+         "track": {
+          "type": "string",
+          "required": true,
+          "doc": "Track label: V1, V2, ... or A1, A2, ..."
+         },
+         "atSeconds": {
+          "type": "number",
+          "required": true,
+          "doc": "Any sequence time inside the clip (seconds)"
+         },
+         "matchName": {
+          "type": "string",
+          "required": true,
+          "doc": "The component's match name, e.g. AE.ADBE Opacity"
+         },
+         "occurrence": {
+          "type": "integer",
+          "minimum": 1,
+          "doc": "The n-th instance of matchName in chain order (default 1)"
+         },
+         "index": {
+          "type": "integer",
+          "required": true,
+          "minimum": 0,
+          "doc": "The param's index in the component"
+         },
+         "mode": {
+          "type": "any",
+          "required": true,
+          "doc": "linear, hold, bezier, time, time_transition_start, time_transition_end, or Premiere's number 0-8"
+         }
+        },
+        "readBack": "each key's mode through Keyframe#getTemporalInterpolationMode (findNearestKeyframe) or ComponentParam#getInterpolationAtKeyframe, on the param fetched again after the commit",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): keyframes.set_interpolation"
+       },
+       "events.watch": {
+        "doc": "Listen to Premiere's events for `seconds` (1-30) and return what arrived: the bridge answers requests, so events are pulled. The listeners go on (EventManager.addEventListener on the project, the active sequence, every video and audio track and the encoder; addGlobalEventListener for workspace and snap events) before the request's transaction, so the other ops of the same request (marker.add, track.set_locked, ...) commit while it listens; then it waits until `seconds` have passed and takes every listener off again, whatever happens (a timer takes them off as well should the request fail before). A direct op: not an undo step, nothing in the project changes, other requests wait for it. Event names come from Constants (ProjectEvent, SequenceEvent, Video/AudioTrackEvent, EncoderEvent, WorkspaceEvent, SnapEvent, OperationCompleteEvent); ProjectEvent.PROJECT_ITEM_SELECTION_CHANGED is never listened to (it crashed Premiere on a Shift+click, forum thread 11510). subscribe: also call the target's undocumented subscribeToEvent(eventName) first (tracks, encoder; its arguments are a guess, each call's result or error is reported, and nothing is known to undo it). triggerTest: flip the mute of the top video track and back during the watch (Track#setMute, a direct call). Read back: seconds watched, listeners added / removed, events [{t (seconds from the start), target (project, sequence, V1, A2, encoder, workspace, snap), event, key, fields (the event's primitive values)}] (at most 200; the rest counted in dropped), eventNames {name: count}, and the trigger's own read-back. Verified: at least one listener went on and every one came off (and the trigger put the mute back); a quiet watch is still verified.",
+        "properties": {
+         "seconds": {
+          "type": "number",
+          "required": true,
+          "minimum": 1,
+          "maximum": 30,
+          "doc": "How long to listen (1-30 s; the request waits that long)"
+         },
+         "targets": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+           "type": "string",
+           "enum": [
+            "project",
+            "sequence",
+            "tracks",
+            "encoder",
+            "workspace",
+            "snap"
+           ]
+          },
+          "doc": "What to listen to (default project, sequence, tracks, encoder, workspace; snap events only come from the user's mouse)"
+         },
+         "subscribe": {
+          "type": "boolean",
+          "default": false,
+          "doc": "Also call subscribeToEvent(eventName) on tracks and the encoder before listening (undocumented; arguments guessed; nothing is known to undo a subscription)"
+         },
+         "triggerTest": {
+          "type": "boolean",
+          "default": false,
+          "doc": "Flip the top video track's mute and back during the watch, so a track event should arrive"
+         }
+        },
+        "readBack": "what the listeners collected while the watch ran, the count of listeners EventManager took and gave back, the trigger's mute read again (Track#isMuted) after it was put back",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): events.watch (marker + lock)",
+        "direct": true
+       },
+       "export.encode_file": {
+        "doc": "Queue a media file in Adobe Media Encoder (EncoderManager#encodeFile) to encode with a preset into outputPath, optionally only inSeconds..outSeconds of it. Media Encoder renders the file afterwards: the reply never waits for it (readBack.state returned / pending; watch outputPath). Refused: no Media Encoder (isAMEInstalled false), a missing input or preset, outputPath a folder, its folder missing, an existing file unless overwrite, the input itself as output, a panel that cannot check files. A direct call, not an undo step (Premiere has no Action for it): it runs after the request's transaction and the reply lists it under notUndoable.",
+        "properties": {
+         "path": {
+          "type": "string",
+          "required": true,
+          "localPath": true,
+          "doc": "The media file to encode"
+         },
+         "presetPath": {
+          "type": "string",
+          "required": true,
+          "localPath": true,
+          "extensions": [
+           ".epr"
+          ],
+          "doc": "An .epr encoder preset (list_presets finds them)"
+         },
+         "outputPath": {
+          "type": "string",
+          "required": true,
+          "localPath": true,
+          "extensions": [
+           ".mp4",
+           ".m4v",
+           ".mov",
+           ".avi",
+           ".wmv",
+           ".3gp",
+           ".gif",
+           ".flv",
+           ".mxf",
+           ".wav",
+           ".aif",
+           ".aiff",
+           ".mp3",
+           ".aac",
+           ".m4a",
+           ".png",
+           ".jpg",
+           ".jpeg",
+           ".tif",
+           ".tiff",
+           ".tga",
+           ".bmp",
+           ".dpx",
+           ".exr",
+           ".mpg",
+           ".mpeg",
+           ".m2v",
+           ".m2t",
+           ".m2ts",
+           ".ts"
+          ],
+          "doc": "The file to write (its folder must exist); an existing file only with overwrite"
+         },
+         "inSeconds": {
+          "type": "number",
+          "minimum": 0,
+          "pairedWith": "outSeconds",
+          "doc": "Start of the range in the file (seconds)"
+         },
+         "outSeconds": {
+          "type": "number",
+          "minimum": 0,
+          "pairedWith": "inSeconds",
+          "doc": "End of the range (seconds)"
+         },
+         "workArea": {
+          "type": "string",
+          "enum": [
+           "full",
+           "in_out",
+           "work_area"
+          ],
+          "doc": "The part to encode, default in_out with a range, else full; sent as ExtendScript's encoder numbers (full 0, in_out 1, work_area 2), not Constants.ExportArea (live 27.1 b72: IN_TO_OUT 0 encoded the whole file)"
+         },
+         "workAreaValue": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2,
+          "doc": "Experiments only: the raw workArea number sent, instead of workArea's (full 0, in_out 1, work_area 2)"
+         },
+         "startNow": {
+          "type": "boolean",
+          "default": true,
+          "doc": "startQueueImmediately: Media Encoder starts its queue at once (false: export.batch_start starts it)"
+         },
+         "removeWhenDone": {
+          "type": "boolean",
+          "default": true,
+          "doc": "removeUponCompletion: the job leaves Media Encoder's queue when it is done"
+         },
+         "overwrite": {
+          "type": "boolean",
+          "default": false,
+          "doc": "Replace an existing file at outputPath"
+         }
+        },
+        "direct": true,
+        "readBack": "the call's answer within 3 s (true: queued; pending: no answer yet) and whether outputPath exists",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): export: encode a 2-second range of a test file (AME)"
+       },
+       "export.encode_item": {
+        "doc": "Queue a project item (a clip or a sequence item) in Adobe Media Encoder (EncoderManager#encodeProjectItem) to encode with a preset into outputPath. encodeProjectItem takes no times: workArea in_out encodes between the item's own in / out marks. Media Encoder renders the file afterwards: the reply never waits for it. Refused as export.encode_file, and a bin or an item that is not in the project. A direct call, not an undo step (Premiere has no Action for it): it runs after the request's transaction and the reply lists it under notUndoable.",
+        "properties": {
+         "item": {
+          "type": "string",
+          "required": true,
+          "doc": "Project item path (\"bin/sub/name\"), or a name that only one item has"
+         },
+         "presetPath": {
+          "type": "string",
+          "required": true,
+          "localPath": true,
+          "extensions": [
+           ".epr"
+          ],
+          "doc": "An .epr encoder preset (list_presets finds them)"
+         },
+         "outputPath": {
+          "type": "string",
+          "required": true,
+          "localPath": true,
+          "extensions": [
+           ".mp4",
+           ".m4v",
+           ".mov",
+           ".avi",
+           ".wmv",
+           ".3gp",
+           ".gif",
+           ".flv",
+           ".mxf",
+           ".wav",
+           ".aif",
+           ".aiff",
+           ".mp3",
+           ".aac",
+           ".m4a",
+           ".png",
+           ".jpg",
+           ".jpeg",
+           ".tif",
+           ".tiff",
+           ".tga",
+           ".bmp",
+           ".dpx",
+           ".exr",
+           ".mpg",
+           ".mpeg",
+           ".m2v",
+           ".m2t",
+           ".m2ts",
+           ".ts"
+          ],
+          "doc": "The file to write (its folder must exist); an existing file only with overwrite"
+         },
+         "workArea": {
+          "type": "string",
+          "enum": [
+           "full",
+           "in_out",
+           "work_area"
+          ],
+          "doc": "The part to encode, default full; sent as ExtendScript's encoder numbers (full 0, in_out 1, work_area 2), not Constants.ExportArea (live 27.1 b72: IN_TO_OUT 0 encoded the whole file)"
+         },
+         "workAreaValue": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2,
+          "doc": "Experiments only: the raw workArea number sent, instead of workArea's (full 0, in_out 1, work_area 2)"
+         },
+         "startNow": {
+          "type": "boolean",
+          "default": true,
+          "doc": "startQueueImmediately: Media Encoder starts its queue at once (false: export.batch_start starts it)"
+         },
+         "removeWhenDone": {
+          "type": "boolean",
+          "default": true,
+          "doc": "removeUponCompletion: the job leaves Media Encoder's queue when it is done"
+         },
+         "overwrite": {
+          "type": "boolean",
+          "default": false,
+          "doc": "Replace an existing file at outputPath"
+         }
+        },
+        "direct": true,
+        "readBack": "the call's answer within 3 s (true: queued; pending: no answer yet) and whether outputPath exists",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): export: encode a project item (AME)"
+       },
+       "export.batch_start": {
+        "caution": "starts every job in Adobe Media Encoder's queue, the user's own included",
+        "doc": "CAUTION: start Adobe Media Encoder's queue (EncoderManager#startBatchEncode): EVERY job waiting there starts, the user's own included. Refused when Media Encoder is not installed. A direct call, not an undo step (Premiere has no Action for it): it runs after the request's transaction and the reply lists it under notUndoable.",
+        "properties": {},
+        "direct": true,
+        "readBack": "the call's own answer within 3 s (no getter reads the queue)",
+        "evidence": "seen live on Premiere 27.1 b72 (Dec 2026): export: queue, launch the encoder, start the batch (AME)"
+       },
+       "export.launch_encoder": {
+        "doc": "Start Adobe Media Encoder if it is not running (EncoderManager#launchEncoder). Refused when it is not installed. A direct call, not an undo step (Premiere has no Action for it): it runs after the request's transaction and the reply lists it under notUndoable.",
+        "properties": {},
+        "direct": true,
+        "readBack": "the call's own answer within 3 s",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): export: launch the encoder"
+       },
+       "export.set_xmp": {
+        "doc": "Switch the XMP metadata Premiere writes when it exports a sequence: embedded in the file (EncoderManager#setEmbeddedXMPEnabled) and / or a sidecar .xmp beside it (setSidecarXMPEnabled). No getter reads either switch back: verified is the calls' own answer, and the old values cannot be read first. A direct call, not an undo step (Premiere has no Action for it): it runs after the request's transaction and the reply lists it under notUndoable.",
+        "properties": {
+         "embedded": {
+          "type": "boolean",
+          "doc": "Embed XMP in exported files"
+         },
+         "sidecar": {
+          "type": "boolean",
+          "doc": "Write a sidecar .xmp beside exported files"
+         }
+        },
+        "requireOneOf": [
+         [
+          "embedded",
+          "sidecar"
+         ]
+        ],
+        "direct": true,
+        "readBack": "the setters' own answers (no getter exists)",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): export: XMP switches (set back to the assumed defaults)"
+       },
+       "export.sequence_area": {
+        "devOnly": "EncoderManager#exportSequenceWithArea is undocumented and left Premiere stuck preparing an export (b72, 9 Dec 2026)",
+        "doc": "Render part of the active sequence inside Premiere (EncoderManager#exportSequenceWithArea, export immediately): area full, in_out (the sequence's in / out, which must be set) or work_area. Runs as an export job like export_sequence {wait: false}: the reply comes once it ended or after 3 s with state running (export_status / export_video --job). EXPERIMENTAL: the argument list is not documented (27.1 b72 refused two guesses); one render at a time. Refused as export.encode_file's output rules, a missing preset, a running export job. A direct call, not an undo step (Premiere has no Action for it): it runs after the request's transaction and the reply lists it under notUndoable.",
+        "properties": {
+         "presetPath": {
+          "type": "string",
+          "required": true,
+          "localPath": true,
+          "extensions": [
+           ".epr"
+          ],
+          "doc": "An .epr encoder preset (list_presets finds them)"
+         },
+         "outputPath": {
+          "type": "string",
+          "required": true,
+          "localPath": true,
+          "extensions": [
+           ".mp4",
+           ".m4v",
+           ".mov",
+           ".avi",
+           ".wmv",
+           ".3gp",
+           ".gif",
+           ".flv",
+           ".mxf",
+           ".wav",
+           ".aif",
+           ".aiff",
+           ".mp3",
+           ".aac",
+           ".m4a",
+           ".png",
+           ".jpg",
+           ".jpeg",
+           ".tif",
+           ".tiff",
+           ".tga",
+           ".bmp",
+           ".dpx",
+           ".exr",
+           ".mpg",
+           ".mpeg",
+           ".m2v",
+           ".m2t",
+           ".m2ts",
+           ".ts"
+          ],
+          "doc": "The file to write (its folder must exist); an existing file only with overwrite"
+         },
+         "area": {
+          "type": "string",
+          "enum": [
+           "full",
+           "in_out",
+           "work_area"
+          ],
+          "required": true,
+          "doc": "full, in_out (sequence in / out) or work_area"
+         },
+         "overwrite": {
+          "type": "boolean",
+          "default": false,
+          "doc": "Replace an existing file at outputPath"
+         }
+        },
+        "direct": true,
+        "readBack": "the export job's state (done / running) and whether outputPath exists",
+        "evidence": "pending live: export: render a 2-second work area of the sequence"
+       },
+       "workspace.load": {
+        "caution": "switches the workspace; the user's unsaved panel layout is lost",
+        "doc": "Switch Premiere's workspace (WorkspacesManager#loadWorkspace(id)); id is a name app.info lists, in the UI language. The UI layout changes; no getter reads the current workspace, so verified is the call's own answer and the previous one cannot be read first. A direct call, not an undo step (Premiere has no Action for it): it runs after the request's transaction and the reply lists it under notUndoable.",
+        "properties": {
+         "id": {
+          "type": "string",
+          "required": true,
+          "doc": "A workspace name from app.info (workspaces)"
+         }
+        },
+        "direct": true,
+        "readBack": "the call's own answer (no getter for the current workspace on 27.1 b72)",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): workspace: load another and back"
+       },
+       "app.set_preference": {
+        "caution": "changes one of Premiere's own preferences (persistent: for every later session too)",
+        "doc": "Set one of Premiere's boolean preferences (AppPreference.setValue with a real boolean): SHOW_QUICKSTART_DIALOG (the start screen) or AUTO_PEAK_GENERATION (audio peak files made on import). Other keys are refused. persistent false (default): for this session only (PROPERTY_NON_PERSISTENT). A direct call, not an undo step (Premiere has no Action for it): it runs after the request's transaction and the reply lists it under notUndoable.",
+        "properties": {
+         "key": {
+          "type": "string",
+          "required": true,
+          "enum": [
+           "SHOW_QUICKSTART_DIALOG",
+           "AUTO_PEAK_GENERATION"
+          ]
+         },
+         "value": {
+          "type": "boolean",
+          "required": true
+         },
+         "persistent": {
+          "type": "boolean",
+          "default": false,
+          "doc": "Keep it after Premiere restarts (PROPERTY_PERSISTENT)"
+         }
+        },
+        "direct": true,
+        "readBack": "AppPreference.getValue after the call (\"true\" / \"false\" read as booleans)",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): app: set a preference and put it back"
+       },
+       "mediacache.purge": {
+        "devOnly": "not run live yet: it deletes the user's own media cache",
+        "caution": "deletes Premiere's media cache files for every project",
+        "doc": "CAUTION, a removal: delete Premiere's media cache files (MediaManager.purgeMediaCache): conformed audio, peak files and indexes of every project's media. Premiere builds them again when the media is next used (slow for long footage). Nothing in a project changes. A direct call, not an undo step (Premiere has no Action for it): it runs after the request's transaction and the reply lists it under notUndoable.",
+        "properties": {},
+        "removes": true,
+        "direct": true,
+        "readBack": "the call's own answer within 3 s",
+        "evidence": "pending live: media cache: purge (explicit --case only)"
+       },
+       "source.open": {
+        "doc": "Open a project item (item) or a media file (path) in the Source Monitor (SourceMonitor.openProjectItem / openFilePath). Refused: both or neither, a bin, a missing file. A direct call, not an undo step (Premiere has no Action for it): it runs after the request's transaction and the reply lists it under notUndoable.",
+        "properties": {
+         "item": {
+          "type": "string",
+          "doc": "Project item path or unique name"
+         },
+         "path": {
+          "type": "string",
+          "localPath": true,
+          "doc": "A media file"
+         }
+        },
+        "requireOneOf": [
+         [
+          "item",
+          "path"
+         ]
+        ],
+        "direct": true,
+        "readBack": "SourceMonitor.getProjectItem shows that item (polled for up to 2 s)",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): source monitor: open, position, play, close"
+       },
+       "source.play": {
+        "doc": "Play the Source Monitor's clip (SourceMonitor.play(speed)); it keeps playing until source.play with speed 0 (which stops it, when the position then stays put), source.close or the user. Refused when no clip is open. A direct call, not an undo step (Premiere has no Action for it): it runs after the request's transaction and the reply lists it under notUndoable.",
+        "properties": {
+         "speed": {
+          "type": "number",
+          "default": 1,
+          "doc": "Playback speed (1 = normal; 0 stops)"
+         }
+        },
+        "direct": true,
+        "readBack": "SourceMonitor.getPosition 0.8 s after the call moved (speed 0: two reads 0.3 s apart agree)",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): source monitor: open, position, play, close"
+       },
+       "source.set_position": {
+        "doc": "Move the Source Monitor's playhead (SourceMonitor.setPosition). Refused when no clip is open. A direct call, not an undo step (Premiere has no Action for it): it runs after the request's transaction and the reply lists it under notUndoable.",
+        "properties": {
+         "seconds": {
+          "type": "number",
+          "required": true,
+          "minimum": 0
+         }
+        },
+        "direct": true,
+        "readBack": "SourceMonitor.getPosition (within 0.05 s)",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): source monitor: open, position, play, close"
+       },
+       "source.close": {
+        "doc": "Close the Source Monitor's clip (SourceMonitor.closeClip), or every clip it holds with all true (closeAllClips). Nothing in the project changes. A direct call, not an undo step (Premiere has no Action for it): it runs after the request's transaction and the reply lists it under notUndoable.",
+        "properties": {
+         "all": {
+          "type": "boolean",
+          "default": false
+         }
+        },
+        "direct": true,
+        "readBack": "SourceMonitor.getProjectItem no longer shows that clip (read again after 0.5 s); where Premiere keeps reporting it (live b72), the call's own answer",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): source monitor: open, position, play, close"
+       },
+       "app.event_message": {
+        "doc": "Post a message to Premiere's Events panel (PluginSupport.setSDKEventMessage(message, eventType), level information (default), warning or error: PluginSupport.EVENT_TYPE_*). A direct call, not an undo step: it runs after the request's transaction and the reply lists it under notUndoable. Nothing reads the Events panel back over UXP: verified is the call's own answer (its Promise resolved true).",
+        "properties": {
+         "message": {
+          "type": "string",
+          "required": true,
+          "doc": "The text to show"
+         },
+         "level": {
+          "type": "string",
+          "enum": [
+           "information",
+           "warning",
+           "error"
+          ],
+          "default": "information"
+         }
+        },
+        "readBack": "the boolean PluginSupport.setSDKEventMessage resolved to (the Events panel has no reader)",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): app: an Events panel message",
+        "direct": true
+       },
+       "item.set_color_label": {
+        "doc": "Set the colour label of a project item or a bin (ClipProjectItem / FolderItem / ProjectItem#createSetColorLabelAction, in the request's one transaction). `item` is its path as query bins lists it (\"bin/sub/name\"; a bare name is looked for anywhere and must be unique). Read back from the item found again after the commit (getColorLabelIndex). via \"projectItem\" builds the Action on the raw ProjectItem (ProjectItem#createSetColorLabelAction) instead of its ClipProjectItem / FolderItem cast; after.method / readBack.method name the class that built it.",
+        "properties": {
+         "item": {
+          "type": "string",
+          "required": true,
+          "doc": "Project item or bin path (\"bin/sub/name\"), or a name that only one item has"
+         },
+         "index": {
+          "type": "integer",
+          "required": true,
+          "minimum": 0,
+          "maximum": 15,
+          "doc": "Label index 0-15 (Constants.ProjectItemColorLabel, in Premiere's own order)"
+         },
+         "via": {
+          "type": "string",
+          "enum": [
+           "own",
+           "projectItem"
+          ],
+          "default": "own",
+          "doc": "own: the ClipProjectItem / FolderItem cast (default); projectItem: the raw ProjectItem"
+         }
+        },
+        "readBack": "ClipProjectItem / FolderItem#getColorLabelIndex (the item found again after the commit)",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): item.set_color_label"
+       },
+       "item.set_interpretation": {
+        "doc": "Interpret footage (Modify > Interpret Footage): read the item's FootageInterpretation, call the setter of every key given, apply it with ClipProjectItem#createSetFootageInterpretationAction in the request's one transaction. At least one key (none is BAD_PARAMS). Each key is read back from the item found again; a key Premiere ignores makes verified false and is named in readBack.ignored. Frame rate and input LUT: set_fps / set_input_lut are the live-verified commands; the keys here go through the interpretation object instead. A sequence item is UNSUPPORTED.",
+        "properties": {
+         "item": {
+          "type": "string",
+          "required": true,
+          "doc": "Project item path (\"bin/sub/name\"), or a name that only one item has"
+         },
+         "alphaUsage": {
+          "type": "string",
+          "enum": [
+           "none",
+           "straight",
+           "premultiplied",
+           "ignore"
+          ],
+          "doc": "FootageInterpretation#setAlphaUsage (ALPHACHANNEL_*)"
+         },
+         "fieldType": {
+          "type": "string",
+          "enum": [
+           "default",
+           "progressive",
+           "upperFirst",
+           "lowerFirst"
+          ],
+          "doc": "FootageInterpretation#setFieldType (FIELD_TYPE_*)"
+         },
+         "ignoreAlpha": {
+          "type": "boolean",
+          "doc": "FootageInterpretation#setIgnoreAlpha"
+         },
+         "invertAlpha": {
+          "type": "boolean",
+          "doc": "FootageInterpretation#setInvertAlpha"
+         },
+         "pixelAspectRatio": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 10,
+          "doc": "FootageInterpretation#setPixelAspectRatio (1 = square pixels)"
+         },
+         "removePullDown": {
+          "type": "boolean",
+          "doc": "FootageInterpretation#setRemovePullDown"
+         },
+         "frameRate": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 1000,
+          "doc": "FootageInterpretation#setFrameRate (frames per second)"
+         },
+         "inputLutId": {
+          "type": "string",
+          "doc": "FootageInterpretation#setInputLUTID (a LUT id; \"\" takes the input LUT off)"
+         },
+         "vrConform": {
+          "type": "any",
+          "doc": "FootageInterpretation#setVrConform: a non-negative integer (the value getVrConform reads; 0 on non-VR footage, live b72), or a boolean sent as 1 / 0 (setVrConform takes a number: a boolean was Illegal Parameter type live)"
+         },
+         "vrLayout": {
+          "type": "integer",
+          "minimum": 0,
+          "doc": "FootageInterpretation#setVrLayout (the value getVrLayout reads)"
+         },
+         "vrHorzView": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 360,
+          "doc": "FootageInterpretation#setVrHorzView (degrees)"
+         },
+         "vrVertView": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 360,
+          "doc": "FootageInterpretation#setVrVertView (degrees)"
+         }
+        },
+        "readBack": "every FootageInterpretation getter of a key given, on the item found again after the commit",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): item.set_interpretation"
+       },
+       "item.set_pixel_aspect_override": {
+        "doc": "Override a project item's pixel aspect ratio with numerator:denominator (ClipProjectItem#createSetOverridePixelAspectRatioAction(numerator, denominator), in the request's one transaction), e.g. 1:1 square, 2:1 anamorphic. Read back as the interpretation's pixel aspect ratio of the item found again. A sequence item is UNSUPPORTED.",
+        "properties": {
+         "item": {
+          "type": "string",
+          "required": true,
+          "doc": "Project item path (\"bin/sub/name\"), or a name that only one item has"
+         },
+         "numerator": {
+          "type": "integer",
+          "required": true,
+          "minimum": 1,
+          "maximum": 10000
+         },
+         "denominator": {
+          "type": "integer",
+          "required": true,
+          "minimum": 1,
+          "maximum": 10000
+         }
+        },
+        "readBack": "FootageInterpretation#getPixelAspectRatio = numerator / denominator (the item found again after the commit)",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): item.set_pixel_aspect_override"
+       },
+       "item.set_offline": {
+        "doc": "CAUTION, like a removal: take a project item's media offline (ClipProjectItem#createSetOfflineAction(), in the request's one transaction). Every clip of it in every sequence shows Media Offline until the item is relinked (relink) or the step is undone (Edit > Undo). The media file itself is not touched. An item that is already offline, or a sequence, is refused.",
+        "properties": {
+         "item": {
+          "type": "string",
+          "required": true,
+          "doc": "Project item path (\"bin/sub/name\"), or a name that only one item has"
+         }
+        },
+        "readBack": "ClipProjectItem#isOffline (the item found again after the commit)",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): item.set_offline"
+       },
+       "item.attach_proxy": {
+        "doc": "Attach a proxy file to a project item (ClipProjectItem#attachProxy(path, false): a proxy, never the full-resolution media). A direct call, not an undo step and not in Edit > Undo: it runs after the request's transaction, on the item found again, and the reply lists it under notUndoable (item.detach_proxy takes it off). Refused before anything changes: a proxyPath that does not exist (NOT_FOUND), a panel that cannot check that it exists (UNSUPPORTED), an item that cannot take a proxy (canProxy false) or already has one, a sequence.",
+        "properties": {
+         "item": {
+          "type": "string",
+          "required": true,
+          "doc": "Project item path (\"bin/sub/name\"), or a name that only one item has"
+         },
+         "proxyPath": {
+          "type": "string",
+          "required": true,
+          "localPath": true,
+          "doc": "The proxy file (an existing local file, same frame aspect and length as the media)"
+         }
+        },
+        "direct": true,
+        "readBack": "ClipProjectItem#hasProxy and #getProxyPath (the item found again after the call)",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): item proxy (attach / detach)"
+       },
+       "item.detach_proxy": {
+        "doc": "Take a project item's proxy off (ClipProjectItem#createDetachProxyAction(), in the request's one transaction); the proxy file stays on disk. An item without a proxy is PRECONDITION_FAILED.",
+        "properties": {
+         "item": {
+          "type": "string",
+          "required": true,
+          "doc": "Project item path (\"bin/sub/name\"), or a name that only one item has"
+         }
+        },
+        "readBack": "ClipProjectItem#hasProxy (the item found again after the commit)",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): item proxy (attach / detach)"
+       },
+       "bin.create_smart": {
+        "doc": "Create a smart bin (a saved search) in `parent` (a bin path; default the root) with FolderItem#createSmartBinAction(name, query), in the request's one transaction. A parent that already holds an item of that name is refused. Read back: exactly one item of that name in the parent, listed again after the commit.",
+        "properties": {
+         "name": {
+          "type": "string",
+          "required": true,
+          "doc": "The smart bin's name (no \"/\")"
+         },
+         "query": {
+          "type": "string",
+          "required": true,
+          "doc": "The search text, as typed in the Project panel's search box"
+         },
+         "parent": {
+          "type": "string",
+          "doc": "Bin path the smart bin goes into; default the root"
+         }
+        },
+        "readBack": "FolderItem#getItems of the parent: exactly one item with that name (listed again after the commit)",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): bin.create_smart"
+       },
+       "item.rename": {
+        "doc": "Rename a project item (ClipProjectItem#createSetNameAction) or a bin (FolderItem#createSetNameAction), in the request's one transaction. `item` is its path as query bins lists it (a bare name must be unique); a name its bin already holds is refused. Read back: the new path is there (one item of that kind), the old one gone; after.method / readBack.method name the call.",
+        "properties": {
+         "item": {
+          "type": "string",
+          "required": true,
+          "doc": "Project item or bin path (\"bin/sub/name\"), or a name that only one item has"
+         },
+         "name": {
+          "type": "string",
+          "required": true,
+          "doc": "The new name (no \"/\")"
+         }
+        },
+        "readBack": "projectLib.walkTree: the item at its new path (same kind), nothing left at the old path",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): items: rename, move (own bin)"
+       },
+       "item.move": {
+        "doc": "Move a project item or a bin into another bin (FolderItem#createMoveItemAction(item, newParent) on the bin that holds it), in the request's one transaction. `bin` is the destination's path (\"\" = the root bin). Refused: the bin it is in already, a bin into itself or a bin inside it, a destination that holds an item of that name. Read back: the item at its new path, nothing at the old one.",
+        "properties": {
+         "item": {
+          "type": "string",
+          "required": true,
+          "doc": "Project item or bin path, or a name that only one item has"
+         },
+         "bin": {
+          "type": "string",
+          "required": true,
+          "doc": "The destination bin's path; \"\" is the root bin"
+         }
+        },
+        "readBack": "projectLib.walkTree: the item at destination/name (same kind), nothing left at the old path",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): items: rename, move (own bin)"
+       },
+       "item.set_in_out": {
+        "doc": "Set a footage item's own in and / or out point (ClipProjectItem#createSetInPointAction / createSetOutPointAction, source seconds), in the request's one transaction; what a whole-clip insert then places. Read back with ClipProjectItem#getInPoint / getOutPoint(Constants.MediaType: video, or audio with mediaType audio) on the item found again, within one frame of its interpreted frame rate. Sequences and bins are refused.",
+        "requireOneOf": [
+         [
+          "inSeconds",
+          "outSeconds"
+         ]
+        ],
+        "properties": {
+         "item": {
+          "type": "string",
+          "required": true,
+          "doc": "Footage item path, or a name that only one item has"
+         },
+         "inSeconds": {
+          "type": "number",
+          "minimum": 0,
+          "doc": "The new in point, source seconds"
+         },
+         "outSeconds": {
+          "type": "number",
+          "minimum": 0,
+          "doc": "The new out point, source seconds"
+         },
+         "mediaType": {
+          "type": "string",
+          "enum": [
+           "video",
+           "audio"
+          ],
+          "default": "video",
+          "doc": "The media type the read-back asks for"
+         }
+        },
+        "readBack": "ClipProjectItem#getInPoint / #getOutPoint(MediaType) on the item found again after the commit",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): items: in/out, refresh (own)"
+       },
+       "item.refresh_media": {
+        "doc": "Refresh a footage item's media (ClipProjectItem#refreshMedia: Premiere reads the file again). A direct call, not an undo step: it runs after the request's transaction and the reply lists it under notUndoable. Read back: what the call returned, the item's media path (it must not change) and whether it is offline.",
+        "properties": {
+         "item": {
+          "type": "string",
+          "required": true,
+          "doc": "Footage item path, or a name that only one item has"
+         }
+        },
+        "readBack": "the call's returned boolean; ClipProjectItem#getMediaFilePath (unchanged) and #isOffline on the item found again",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): items: in/out, refresh (own)",
+        "direct": true
+       },
+       "item.set_scale_to_frame": {
+        "doc": "Turn on scale to frame size for a footage item (ClipProjectItem#createSetScaleToFrameSizeAction), in the request's one transaction: instances placed afterwards are scaled to the sequence frame. One-way (the typings have no Action that turns it off). Premiere has no getter for it, so verified says only that the item is still there; the Motion scale of an instance placed afterwards (query clip) shows it.",
+        "properties": {
+         "item": {
+          "type": "string",
+          "required": true,
+          "doc": "Footage item path, or a name that only one item has"
+         }
+        },
+        "readBack": "none for the setting itself (no getter): the item found again after the commit",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): items: scale to frame (own)"
+       },
+       "item.set_metadata_field": {
+        "doc": "Write, add or take out ONE field of a project item's project metadata (schema project: Metadata.createSetProjectMetadataAction with the item's XML changed in that field and the field's local name as the changed field) or XMP (schema xmp: Metadata.createSetXMPMetadataAction with the XMP packet changed in that field), in the request's one transaction. field is prefix:name as the XML writes it (item.metadata lists them; for project a bare name means premierePrivateProjectMetaData:<name>). Text fields, attributes of rdf:Description and single-item rdf:Alt / Seq / Bag fields are written; a structured field is UNSUPPORTED. A field the item's XML lacks is NOT_FOUND unless insert: true (its prefix must be declared in the XML; a project field of your own must be in the project's schema first: metadata.add_field, in an earlier request). remove: true takes the field out of the XML. One op per item and schema in a request. The item is fetched again for the read-back.",
+        "properties": {
+         "item": {
+          "type": "string",
+          "required": true,
+          "doc": "The project item: bin/sub/name, or a name found anywhere (as insert_clip names items)"
+         },
+         "schema": {
+          "type": "string",
+          "required": true,
+          "enum": [
+           "project",
+           "xmp"
+          ]
+         },
+         "field": {
+          "type": "string",
+          "required": true,
+          "doc": "prefix:name as the XML writes it, e.g. premierePrivateProjectMetaData:Column.PropertyText.Comment or dc:description"
+         },
+         "value": {
+          "type": "string",
+          "doc": "The new value (plain text: the op escapes it)"
+         },
+         "insert": {
+          "type": "boolean",
+          "doc": "Add the field when the item's XML lacks it (default false: NOT_FOUND)"
+         },
+         "remove": {
+          "type": "boolean",
+          "doc": "Take the field out of the XML instead of writing a value"
+         }
+        },
+        "requireOneOf": [
+         [
+          "value",
+          "remove"
+         ]
+        ],
+        "readBack": "The field in Metadata.getProjectMetadata / getXMPMetadata of the item fetched again after the commit: present and value",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): metadata field (project)"
+       },
+       "metadata.add_field": {
+        "doc": "Add a field of your own to the project's metadata schema (Metadata.addPropertyToProjectMetadataSchema(name, label, Metadata.METADATA_TYPE_*)): it becomes premierePrivateProjectMetaData:<name>, which item.set_metadata_field with insert: true can then write in a later request. A direct call, not an undo step and not in Edit > Undo: it runs after the transaction, the reply lists it under notUndoable, and the bridge has no way to take the field out of the schema again. Already in the schema (getProjectColumnsMetadata names it, as a whole word anywhere in its string: a name equal to an existing column's label or id counts as present): nothing is called.",
+        "properties": {
+         "name": {
+          "type": "string",
+          "required": true,
+          "doc": "Field name: a letter or _, then letters, digits, _ . -"
+         },
+         "label": {
+          "type": "string",
+          "doc": "Column label in the Project panel (default the name)"
+         },
+         "type": {
+          "type": "string",
+          "enum": [
+           "text",
+           "integer",
+           "real",
+           "boolean"
+          ],
+          "doc": "Default text"
+         }
+        },
+        "direct": true,
+        "readBack": "Metadata.getProjectColumnsMetadata names the field after the call (or, when it cannot be read, the call returned true)",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): metadata.add_field"
+       },
+       "properties.set_value": {
+        "doc": "Set a custom property of the active sequence (Properties.getProperties(sequence)#createSetValueAction(key, value, Constants.PropertyType.PERSISTENT or NON_PERSISTENT), in the request's one transaction). Keys starting with AgentBridge. belong to the bridge and are refused.",
+        "properties": {
+         "key": {
+          "type": "string",
+          "required": true,
+          "doc": "1-128 characters of A-Z a-z 0-9 _ . : -"
+         },
+         "value": {
+          "type": "string",
+          "required": true
+         },
+         "persistent": {
+          "type": "boolean",
+          "doc": "Saved with the project (default true)"
+         }
+        },
+        "readBack": "Properties#hasValue / getValue of the sequence's Properties fetched again after the commit",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): properties set / clear"
+       },
+       "properties.clear_value": {
+        "doc": "Clear a custom property of the active sequence (Properties#createClearValueAction(key), in the request's one transaction). A key the sequence has no value for is NOT_FOUND; keys starting with AgentBridge. are refused.",
+        "properties": {
+         "key": {
+          "type": "string",
+          "required": true,
+          "doc": "1-128 characters of A-Z a-z 0-9 _ . : -"
+         }
+        },
+        "removes": true,
+        "readBack": "Properties#hasValue is false on the sequence's Properties fetched again after the commit",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): properties set / clear"
+       },
+       "item.new_adjustment_layer": {
+        "doc": "Make a new adjustment layer project item (ProjectActions.createAdjustmentLayerProjectItemAction(project), the argument list measured on 27.1 b72), in the request's one transaction (Edit > Undo takes it back). Premiere puts it in the root bin under its own localised name (\"Adjustment Layer\", \"\u8c03\u6574\u56fe\u5c42\"): readBack.created names it. name and bin are UNSUPPORTED for now (the item exists only after the commit, and naming or moving it needs a second step apply_ops does not offer). One op that adds project items per request (the project tree before and after is its read-back).",
+        "properties": {
+         "name": {
+          "type": "string",
+          "doc": "UNSUPPORTED for now (refused, nothing changed): Premiere names the item"
+         },
+         "bin": {
+          "type": "string",
+          "doc": "UNSUPPORTED for now (refused, nothing changed): the item lands in the root bin"
+         }
+        },
+        "readBack": "the project tree (walkTree, item ids) after the commit: exactly one new clip item, its path and name",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): project: new items (adjustment layer, transparent video, colour matte)"
+       },
+       "item.new_transparent_video": {
+        "doc": "Make a new transparent video project item (ProjectActions.createTransparentVideoProjectItemAction(project), measured on 27.1 b72), in the request's one transaction. Root bin, Premiere's own name (readBack.created); name and bin are UNSUPPORTED for now, as for item.new_adjustment_layer. One op that adds project items per request.",
+        "properties": {
+         "name": {
+          "type": "string",
+          "doc": "UNSUPPORTED for now (refused, nothing changed)"
+         },
+         "bin": {
+          "type": "string",
+          "doc": "UNSUPPORTED for now (refused, nothing changed)"
+         }
+        },
+        "readBack": "the project tree after the commit: exactly one new clip item",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): project: new items (adjustment layer, transparent video, colour matte)"
+       },
+       "item.new_color_matte": {
+        "doc": "Make a new colour matte project item (ProjectActions.createColorMatteProjectItemAction(project, ppro.Color), measured on 27.1 b72), in the request's one transaction. color: [r, g, b] or [r, g, b, a] each 0-1, or \"#RRGGBB\" / \"#RRGGBBAA\"; the channel scale ppro.Color takes is NOT measured (0-1 assumed) and no getter reads a matte's colour back, so only the new item is verified. Root bin, Premiere's own name; name and bin are UNSUPPORTED for now. One op that adds project items per request.",
+        "properties": {
+         "color": {
+          "type": "any",
+          "required": true,
+          "doc": "[r, g, b] / [r, g, b, a] each 0-1, or \"#RRGGBB\" / \"#RRGGBBAA\""
+         },
+         "name": {
+          "type": "string",
+          "doc": "UNSUPPORTED for now (refused, nothing changed)"
+         },
+         "bin": {
+          "type": "string",
+          "doc": "UNSUPPORTED for now (refused, nothing changed)"
+         }
+        },
+        "readBack": "the project tree after the commit: exactly one new clip item (the colour itself has no getter)",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): project: new items (adjustment layer, transparent video, colour matte)"
+       },
+       "project.import_sequences": {
+        "doc": "Import sequences from another .prproj into the active project (Project#importSequences(projectPath, sequenceGuids)). A direct call, not an undo step and not in Edit > Undo: it runs after the request's transaction and the reply lists it under notUndoable (sequence.delete removes what came in). The source file is only read. sequences are guids; a name is looked up only when the source project is open in this Premiere (nothing is opened to look). Refused before anything changes: the active project's own file, a file that does not exist (NOT_FOUND), a file Premiere says is not a project, a panel that cannot check files. If Premiere switches the active sequence, it is switched back. Read back: the new sequences (by guid), the sequence count, guids that two sequences now share, new project items.",
+        "properties": {
+         "projectPath": {
+          "type": "string",
+          "required": true,
+          "localPath": true,
+          "extensions": [
+           ".prproj"
+          ],
+          "doc": "The .prproj to import from (an existing local file; never the active project's own)"
+         },
+         "sequences": {
+          "type": "array",
+          "required": true,
+          "minItems": 1,
+          "items": {
+           "type": "string"
+          },
+          "doc": "Sequence guids (or names, when that project is open in this Premiere)"
+         }
+        },
+        "direct": true,
+        "readBack": "Project#getSequences after the call: one new guid per sequence asked, the count up by as many, no guid shared",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): project: import sequences from a copy"
+       },
+       "project.import_ae_comps": {
+        "devOnly": "not run live yet: it needs an After Effects project",
+        "doc": "Import After Effects compositions through Dynamic Link (Project#importAEComps(aepPath, comps, bin), or #importAllAEComps(aepPath, bin) without comps) into `bin` (default the root). A direct call, not an undo step and not in Edit > Undo; the reply lists it under notUndoable. Refused before anything changes: a file that does not exist (NOT_FOUND), After Effects not installed (Utils.isAEInstalled false), a bin that does not exist, a panel that cannot check files. One op that adds project items per request.",
+        "properties": {
+         "aepPath": {
+          "type": "string",
+          "required": true,
+          "localPath": true,
+          "extensions": [
+           ".aep",
+           ".aepx"
+          ],
+          "doc": "The After Effects project (an existing local file)"
+         },
+         "comps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+           "type": "string"
+          },
+          "doc": "Composition names; default every composition"
+         },
+         "bin": {
+          "type": "string",
+          "doc": "Bin path to import into; default the root"
+         }
+        },
+        "direct": true,
+        "readBack": "the project tree after the call: at least one new clip item per composition asked (one for all) in that bin",
+        "evidence": "pending live: project: import AE comps"
+       },
+       "project.pause_growing": {
+        "doc": "Pause or resume growing-file monitoring of the active project (Project#pauseGrowing(pause)). A direct call, not an undo step; the reply lists it under notUndoable. No getter reads the state back: verified is the call's own answer (true).",
+        "properties": {
+         "pause": {
+          "type": "boolean",
+          "required": true,
+          "doc": "true pauses growing files, false resumes them"
+         }
+        },
+        "direct": true,
+        "readBack": "the value Project#pauseGrowing returned (no getter exists)",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): project: pause growing"
+       },
+       "project.set_ingest": {
+        "doc": "Turn the active project's ingest setting on or off (ProjectSettings.getIngestSettings, IngestSettings#setIngestEnabled, ProjectSettings.createSetIngestSettingsAction(project, settings)), in the request's one transaction. The ingest preset itself is not reachable over UXP. Read back through getIsIngestEnabled.",
+        "properties": {
+         "enabled": {
+          "type": "boolean",
+          "required": true
+         }
+        },
+        "readBack": "IngestSettings#getIsIngestEnabled of settings fetched again after the commit",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): project: ingest setting (restored)"
+       },
+       "project.set_scratch_disks": {
+        "doc": "Change the active project's scratch disks (ProjectSettings.getScratchDiskSettings, ScratchDiskSettings#setScratchDiskPath(FOLDERTYPE_*, value) for each key given, ProjectSettings.createSetScratchDiskSettingsAction(project, settings)), in the request's one transaction. A value is sameAsProject, myDocuments (the FOLDER_* constants) or an existing folder (whether Premiere takes a folder path is NOT measured: a key it ignores makes verified false and is named in readBack.ignored).",
+        "properties": {
+         "capture": {
+          "type": "string",
+          "doc": "sameAsProject, myDocuments or a folder"
+         },
+         "videoPreview": {
+          "type": "string",
+          "doc": "sameAsProject, myDocuments or a folder"
+         },
+         "audioPreview": {
+          "type": "string",
+          "doc": "sameAsProject, myDocuments or a folder"
+         },
+         "autoSave": {
+          "type": "string",
+          "doc": "sameAsProject, myDocuments or a folder"
+         },
+         "cclLibraries": {
+          "type": "string",
+          "doc": "sameAsProject, myDocuments or a folder"
+         },
+         "capsuleMedia": {
+          "type": "string",
+          "doc": "sameAsProject, myDocuments or a folder"
+         }
+        },
+        "requireOneOf": [
+         [
+          "capture",
+          "videoPreview",
+          "audioPreview",
+          "autoSave",
+          "cclLibraries",
+          "capsuleMedia"
+         ]
+        ],
+        "readBack": "ScratchDiskSettings#getScratchDiskPath of each key given, on settings fetched again after the commit",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): project: scratch disks (restored)"
+       },
+       "project.create": {
+        "doc": "Create a new, empty project file (Project.createProject(path)). A direct call, not an undo step; the reply lists it under notUndoable. path must not exist yet (any file or folder there is refused) and its folder must. open false (default): if Premiere makes the new project active, the previous one is brought back to the front (Project.open on the open project, every dialog off); the new project stays open in the background (project.close closes it). open true: the new project is made the active one. readBack.active says which project is active now. Refused when the panel cannot check files.",
+        "properties": {
+         "path": {
+          "type": "string",
+          "required": true,
+          "localPath": true,
+          "extensions": [
+           ".prproj"
+          ],
+          "doc": "The new .prproj (must not exist; its folder must)"
+         },
+         "open": {
+          "type": "boolean",
+          "default": false,
+          "doc": "Leave the new project as the active one (default false: the previous one stays active)"
+         }
+        },
+        "direct": true,
+        "readBack": "Project.getOpenProjects after the call: a project at that path is open, and the active one is the one asked for",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): project: create, save as, close (own files)"
+       },
+       "project.save_as": {
+        "caution": "Premiere then works on the new file: later saves go there, not to the old one",
+        "doc": "Save an open project under a new file (Project#saveAs(path)). CAUTION: Premiere then works on the NEW file: that open project's path changes to `path`, and later saves go there, not to the old file (which stays as it was last saved). A direct call, not an undo step; the reply lists it under notUndoable. project: its guid, path or name, always named (the active one too). Refused: an existing file unless overwrite is true, the file of any open project (never saved over, overwrite or not), a folder, a folder that does not exist, a panel that cannot check files.",
+        "properties": {
+         "path": {
+          "type": "string",
+          "required": true,
+          "localPath": true,
+          "extensions": [
+           ".prproj"
+          ],
+          "doc": "The new .prproj"
+         },
+         "project": {
+          "type": "string",
+          "required": true,
+          "doc": "The open project: guid, path or name (project.open_list); always named, the active one too"
+         },
+         "overwrite": {
+          "type": "boolean",
+          "default": false,
+          "doc": "Replace an existing file at path (never an open project's file)"
+         }
+        },
+        "direct": true,
+        "readBack": "the project (found again by guid among the open projects) now has that path",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): project: create, save as, close (own files)"
+       },
+       "project.close": {
+        "caution": "closes an open project; unsaved changes are lost unless save is true",
+        "doc": "CAUTION, like a removal: close an open project (Project#close(CloseProjectOptions)). Unsaved changes are LOST unless save is true (Project#save first) or promptIfDirty lets Premiere ask. Every CloseProjectOptions setter is set, false unless asked: promptIfDirty, saveWorkspace, showCancelButton, isAppBeingPreparedToQuit. Refused: the only open project, the active project unless allowActive is true. A direct call, not an undo step and not in Edit > Undo; the reply lists it under notUndoable. project: its guid, path or name (project.open_list).",
+        "properties": {
+         "project": {
+          "type": "string",
+          "required": true,
+          "doc": "The open project to close: guid, path or name"
+         },
+         "save": {
+          "type": "boolean",
+          "default": false,
+          "doc": "Project#save before closing"
+         },
+         "promptIfDirty": {
+          "type": "boolean",
+          "default": false,
+          "doc": "CloseProjectOptions#setPromptIfDirty (a dialog someone must answer)"
+         },
+         "saveWorkspace": {
+          "type": "boolean",
+          "default": false,
+          "doc": "CloseProjectOptions#setSaveWorkspace"
+         },
+         "showCancelButton": {
+          "type": "boolean",
+          "default": false,
+          "doc": "CloseProjectOptions#setShowCancelButton"
+         },
+         "isAppBeingPreparedToQuit": {
+          "type": "boolean",
+          "default": false,
+          "doc": "CloseProjectOptions#setIsAppBeingPreparedToQuit"
+         },
+         "allowActive": {
+          "type": "boolean",
+          "default": false,
+          "doc": "Allow closing the active project"
+         }
+        },
+        "removes": true,
+        "direct": true,
+        "readBack": "Project.getOpenProjects after the call no longer lists the project's guid",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): project: create, save as, close (own files)"
+       },
+       "project.open": {
+        "doc": "Open a Premiere project file that is not open yet (Project.open(path, OpenProjectOptions)) with every dialog off (convert, locate file, warning, resolve fonts) and no recent-list entry (setAddToMRUList false); readBack.options is what the options object read back. The project that was active is brought back to the front afterwards (keepActive, default true; activeChangedByPremiere / activeRestored say what happened). A direct call, not an undo step: it runs after the request's transaction and the reply lists it under notUndoable. Refused: a file that is not there or not a project, a project that is open already. Close it with project.close.",
+        "properties": {
+         "path": {
+          "type": "string",
+          "required": true,
+          "localPath": true,
+          "extensions": [
+           ".prproj"
+          ],
+          "doc": "The .prproj to open"
+         },
+         "keepActive": {
+          "type": "boolean",
+          "default": true,
+          "doc": "Bring the project that was active back to the front (default true)"
+         }
+        },
+        "readBack": "Project.getOpenProjects lists the file (its guid), and the active project is the one before (keepActive) or the opened one",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): project: open, save, close",
+        "direct": true
+       },
+       "sequence.set_frame_size": {
+        "doc": "Change a sequence's frame size (width x height, even pixels): one SequenceSettings from Sequence#getSettings, a new ppro.RectF set with setVideoFrameRect, Sequence#createSetSettingsAction (the recipe measured on 27.1 b72; editing the RectF getVideoFrameRect returns does not work). Works on any sequence of the project, active or not. Odd or zero sizes are BAD_PARAMS. Shares its conflict key with sequence.set_settings: one settings change per sequence per request.",
+        "properties": {
+         "width": {
+          "type": "integer",
+          "required": true,
+          "doc": "Frame width in pixels, even, > 0"
+         },
+         "height": {
+          "type": "integer",
+          "required": true,
+          "doc": "Frame height in pixels, even, > 0"
+         },
+         "sequence": {
+          "type": "string",
+          "doc": "The sequence: its guid or exact name (list_sequences); default the active sequence"
+         }
+        },
+        "readBack": "Sequence#getFrameSize of the sequence fetched again by guid after the commit",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): sequences: frame size and zero point on a clone"
+       },
+       "sequence.set_settings": {
+        "doc": "Change sequence settings in one SequenceSettings and one Sequence#createSetSettingsAction: each given key calls its setter (frameRate -> setVideoFrameRate(FrameRate.createWithValue(fps)), pixelAspect -> setVideoPixelAspectRatio(SequenceSettings.PAR_<name>), fieldType / videoDisplayFormat / audioDisplayFormat -> the Constants value of that name, audioSampleRate -> setAudioSampleRate(FrameRate.createWithValue(Hz)), previewFrameSize -> a new RectF, the rest as given; previewFileFormat is set before previewCodec, as a codec belongs to a preview file format: give both to change format and codec). The setters are untested live (signatures from Adobe's docs): each key is read back on its own, and a key Premiere ignored or that cannot be read makes verified false with the key named (readBack.ignored / readBack.unreadable). Frame size: sequence.set_frame_size. Audio channel type / count have no setter. Shares its conflict key with sequence.set_frame_size.",
+        "properties": {
+         "frameRate": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 1000,
+          "doc": "Video frame rate in frames per second (59.94 is 60000/1001: give 59.94005994005994)"
+         },
+         "pixelAspect": {
+          "type": "string",
+          "enum": [
+           "SQUARE",
+           "DVNTSC",
+           "DVNTSCWide",
+           "DVPAL",
+           "DVPALWide",
+           "Anamorphic",
+           "DVCProHD",
+           "HDAnamorphic1080"
+          ],
+          "doc": "Pixel aspect ratio by its Premiere name (SQUARE = 1:1)"
+         },
+         "fieldType": {
+          "type": "string",
+          "enum": [
+           "PROGRESSIVE",
+           "UPPER_FIRST",
+           "LOWER_FIRST"
+          ]
+         },
+         "videoDisplayFormat": {
+          "type": "string",
+          "enum": [
+           "FPS_23_976",
+           "FPS_25",
+           "FPS_29_97",
+           "FPS_29_97_NON_DROP",
+           "FRAMES",
+           "FEET_FRAME_16mm",
+           "FEET_FRAME_35mm"
+          ],
+          "doc": "Video time display format"
+         },
+         "audioSampleRate": {
+          "type": "number",
+          "minimum": 8000,
+          "maximum": 384000,
+          "doc": "Audio sample rate in Hz"
+         },
+         "audioDisplayFormat": {
+          "type": "string",
+          "enum": [
+           "SAMPLE_RATE",
+           "MILLISECONDS"
+          ]
+         },
+         "editingMode": {
+          "type": "string",
+          "doc": "Editing mode id, as sequence.settings reads it"
+         },
+         "maxRenderQuality": {
+          "type": "boolean"
+         },
+         "maximumBitDepth": {
+          "type": "boolean"
+         },
+         "compositeInLinearColor": {
+          "type": "boolean"
+         },
+         "previewCodec": {
+          "type": "any",
+          "doc": "Preview codec, as sequence.settings reads it (a number or a string)"
+         },
+         "previewFileFormat": {
+          "type": "any",
+          "doc": "Preview file format, as sequence.settings reads it (a number or a string)"
+         },
+         "previewFrameSize": {
+          "type": "object",
+          "doc": "Preview frame size",
+          "properties": {
+           "width": {
+            "type": "integer",
+            "required": true,
+            "minimum": 2
+           },
+           "height": {
+            "type": "integer",
+            "required": true,
+            "minimum": 2
+           }
+          }
+         },
+         "sequence": {
+          "type": "string",
+          "doc": "The sequence: its guid or exact name (list_sequences); default the active sequence"
+         }
+        },
+        "requireOneOf": [
+         [
+          "frameRate",
+          "pixelAspect",
+          "fieldType",
+          "videoDisplayFormat",
+          "audioSampleRate",
+          "audioDisplayFormat",
+          "editingMode",
+          "maxRenderQuality",
+          "maximumBitDepth",
+          "compositeInLinearColor",
+          "previewCodec",
+          "previewFileFormat",
+          "previewFrameSize"
+         ]
+        ],
+        "readBack": "each given key through its SequenceSettings getter, on settings fetched again (sequence by guid) after the commit",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): sequences: settings setters on a clone"
+       },
+       "sequence.set_zero_point": {
+        "doc": "Set a sequence's zero point (its starting timecode) with Sequence#createSetZeroPointAction, on that sequence's frame grid. Any sequence of the project, active or not.",
+        "properties": {
+         "seconds": {
+          "type": "number",
+          "required": true,
+          "minimum": 0,
+          "maximum": 86400,
+          "doc": "The zero point in seconds (3600 = 01:00:00:00)"
+         },
+         "sequence": {
+          "type": "string",
+          "doc": "The sequence: its guid or exact name (list_sequences); default the active sequence"
+         }
+        },
+        "readBack": "Sequence#getZeroPoint of the sequence fetched again by guid after the commit",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): sequences: frame size and zero point on a clone"
+       },
+       "workarea.set": {
+        "doc": "Set a sequence's work area on that sequence's frame grid: both ends (WorkAreaUtils.setWorkAreaInOutPoints), or one end only, the other kept (inSeconds alone: setWorkAreaInPoint; outSeconds alone: setWorkAreaOutPoint; after.method and readBack.method name the call). An end that would fall before the other is refused. A direct call, not an undo step (Premiere has no Action for it): it runs after the request's transaction and the reply lists it under notUndoable.",
+        "requireOneOf": [
+         [
+          "inSeconds",
+          "outSeconds"
+         ]
+        ],
+        "properties": {
+         "inSeconds": {
+          "type": "number",
+          "minimum": 0
+         },
+         "outSeconds": {
+          "type": "number",
+          "minimum": 0
+         },
+         "sequence": {
+          "type": "string",
+          "doc": "The sequence: its guid or exact name (list_sequences); default the active sequence"
+         }
+        },
+        "readBack": "WorkAreaUtils.getWorkAreaInPoint / getWorkAreaOutPoint on the sequence fetched again by guid",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): sequences: work area on a clone",
+        "direct": true
+       },
+       "sequence.create": {
+        "doc": "Create an empty sequence (Project#createSequence, or Project#createSequenceWithPresetPath with presetPath). A direct Project call, not an undo step; it runs after the request's transaction, so ops of the same request cannot configure it. A sequence name already in the project is refused. Should Premiere make the new sequence active, the previous active sequence is made active again and the readBack says so (activeChangedByPremiere, activeRestored).",
+        "properties": {
+         "name": {
+          "type": "string",
+          "required": true
+         },
+         "presetPath": {
+          "type": "string",
+          "localPath": true,
+          "extensions": [
+           ".sqpreset"
+          ],
+          "doc": "A .sqpreset file; default Premiere's default preset"
+         }
+        },
+        "readBack": "Project#getSequences before and after (exactly one new guid, with that name) and Project#getActiveSequence",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): sequences: create, open, close, delete",
+        "direct": true
+       },
+       "sequence.create_from_media": {
+        "doc": "Create a sequence from project items, like New Sequence From Clip (Project#createSequenceFromMedia(name, items, bin)). items: item refs as query bins names them (\"bin/sub/name\", or a name found anywhere). A direct Project call, not an undo step (runs after the request's transaction). A sequence name already in the project is refused; a new active sequence is switched back as for sequence.create.",
+        "properties": {
+         "name": {
+          "type": "string",
+          "required": true
+         },
+         "items": {
+          "type": "array",
+          "required": true,
+          "minItems": 1,
+          "items": {
+           "type": "string"
+          },
+          "doc": "Project item refs: \"bin/name\" or a name"
+         },
+         "bin": {
+          "type": "string",
+          "doc": "Bin path for the new sequence; default Premiere's choice"
+         }
+        },
+        "readBack": "Project#getSequences before and after, Project#getActiveSequence, and the project tree (the new sequence's bin when bin is given)",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): sequences: create from media",
+        "direct": true
+       },
+       "sequence.open": {
+        "doc": "Open a sequence in the Timeline (Project#openSequence): it becomes the active sequence. A direct Project call, not an undo step. A request pinned to the previous sequence (guard) is refused until that one is active again (set_active_sequence).",
+        "properties": {
+         "sequence": {
+          "type": "string",
+          "required": true,
+          "doc": "The sequence: its guid or exact name (list_sequences)"
+         }
+        },
+        "readBack": "the call's result and Project#getActiveSequence (the opened sequence)",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): sequences: create, open, close, delete",
+        "direct": true
+       },
+       "sequence.close": {
+        "doc": "Close a sequence's Timeline tab (Project#closeSequence). It stays in the project. Closing the active sequence makes Premiere activate another open one (or none): the readBack names it. A direct Project call, not an undo step.",
+        "properties": {
+         "sequence": {
+          "type": "string",
+          "required": true,
+          "doc": "The sequence: its guid or exact name (list_sequences)"
+         }
+        },
+        "readBack": "the call's result, Project#getSequences (still there) and Project#getActiveSequence (no longer this one)",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): sequences: create, open, close, delete",
+        "direct": true
+       },
+       "sequence.delete": {
+        "caution": "deletes a sequence; Edit > Undo does not bring it back",
+        "doc": "Delete a sequence from the project (Project#deleteSequence: no dialog). A direct Project call, NOT an undo step: Edit > Undo does not bring it back. The active sequence is refused (PRECONDITION_FAILED): make another one active first. The MCP server asks for confirmation.",
+        "properties": {
+         "sequence": {
+          "type": "string",
+          "required": true,
+          "doc": "The sequence: its guid or exact name (list_sequences)"
+         }
+        },
+        "readBack": "Project#getSequences afterwards (the guid is gone)",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): sequences: create, open, close, delete",
+        "removes": true,
+        "direct": true
+       },
+       "sequence.subsequence": {
+        "doc": "A new sequence from a sequence's in / out range (Sequence#createSubsequence(ignoreTrackTargeting)), as Premiere's Make Subsequence. createSubsequence is not an Action, so this is a direct call, not an undo step, run after the request's transaction: a sequence.set_in_out earlier in the same request sets the range first (active sequence). fromSeconds / toSeconds, when given, must be the in / out points at that moment (within half a frame), else PRECONDITION_FAILED; unset in / out points are refused too. A new active sequence is switched back as for sequence.create.",
+        "properties": {
+         "fromSeconds": {
+          "type": "number",
+          "minimum": 0,
+          "pairedWith": "toSeconds",
+          "doc": "Expected in point (s)"
+         },
+         "toSeconds": {
+          "type": "number",
+          "minimum": 0,
+          "pairedWith": "fromSeconds",
+          "doc": "Expected out point (s)"
+         },
+         "ignoreTrackTargeting": {
+          "type": "boolean",
+          "doc": "Take every track, not only the targeted ones (default false)"
+         },
+         "sequence": {
+          "type": "string",
+          "doc": "The sequence: its guid or exact name (list_sequences); default the active sequence"
+         }
+        },
+        "readBack": "Sequence#getInPoint / getOutPoint before the call, Project#getSequences before and after (one new guid), Project#getActiveSequence",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): sequences: subsequence on a clone",
+        "direct": true
+       },
+       "scene.detect_edits": {
+        "devOnly": "SequenceUtils#performSceneEditDetectionOnSelection returned true but changed nothing on b72",
+        "doc": "Scene Edit Detection on the clips selected in the active sequence's Timeline (SequenceUtils.performSceneEditDetectionOnSelection(operation, selection), signature from Adobe's docs): markers adds clip markers at the detected cuts, cuts razors the clips there, subclips makes subclips. A direct call, not an undo step (runs after the request's transaction). Nothing selected is PRECONDITION_FAILED (select_items first). The call starts the detection and returns: Premiere may add the markers / cuts / subclips later, in the background (27.1 b72: true, no marker yet when it returned), or find no cut; verified means the call returned true. The readBack counts sequence markers, timeline clips and project items before and right after the call; read them again later (list_markers) for the result.",
+        "properties": {
+         "operation": {
+          "type": "string",
+          "enum": [
+           "markers",
+           "cuts",
+           "subclips"
+          ],
+          "doc": "What to do at each detected cut (default markers)"
+         }
+        },
+        "readBack": "the call's result; sequence markers, timeline clips and project items counted before and after",
+        "evidence": "pending live: sequences: scene edit detection on a clone",
+        "direct": true
+       },
+       "track.set_locked": {
+        "doc": "Lock or unlock a video, audio or caption track (VideoTrack / AudioTrack / CaptionTrack#createSetLockedAction, in the request's one transaction). The track is read again after the commit: a track object from before a transaction is no longer valid after it.",
+        "properties": {
+         "track": {
+          "type": "string",
+          "required": true,
+          "doc": "Track label: V1, V2, ..., A1, A2, ... or C1, C2, ... (caption tracks)"
+         },
+         "locked": {
+          "type": "boolean",
+          "required": true
+         }
+        },
+        "readBack": "VideoTrack / AudioTrack / CaptionTrack#locked (the track fetched again after the commit)",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): track.set_locked"
+       },
+       "track.set_targeted": {
+        "doc": "Target or untarget a video, audio or caption track (VideoTrack / AudioTrack / CaptionTrack#createSetTargetedAction, in the request's one transaction). The track is read again after the commit.",
+        "properties": {
+         "track": {
+          "type": "string",
+          "required": true,
+          "doc": "Track label: V1, V2, ..., A1, A2, ... or C1, C2, ... (caption tracks)"
+         },
+         "targeted": {
+          "type": "boolean",
+          "required": true
+         }
+        },
+        "readBack": "VideoTrack / AudioTrack / CaptionTrack#isTargeted (the track fetched again after the commit)",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): track.set_targeted"
+       },
+       "track.set_muted": {
+        "doc": "Mute or unmute a video, audio or caption track (Track#setMute). A direct call, not an undo step and not in Edit > Undo: Premiere offers no Action for it, so it runs after the transaction (on the track fetched again) and the reply lists it under notUndoable.",
+        "properties": {
+         "track": {
+          "type": "string",
+          "required": true,
+          "doc": "Track label: V1, V2, ..., A1, A2, ... or C1, C2, ... (caption tracks)"
+         },
+         "muted": {
+          "type": "boolean",
+          "required": true
+         }
+        },
+        "direct": true,
+        "readBack": "VideoTrack / AudioTrack / CaptionTrack#isMuted (the track fetched again after the call)",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): track.set_muted"
+       },
+       "track.set_name": {
+        "doc": "Rename an audio or caption track (AudioTrack / CaptionTrack#createSetNameAction, in the request's one transaction). Video tracks: track.rename (a video label here is BAD_PARAMS).",
+        "properties": {
+         "track": {
+          "type": "string",
+          "required": true,
+          "doc": "Track label: A1, A2, ... or C1, C2, ... (caption tracks)"
+         },
+         "name": {
+          "type": "string",
+          "required": true
+         }
+        },
+        "readBack": "AudioTrack / CaptionTrack#name (the track fetched again after the commit)",
+        "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): track.set_name (audio)"
        }
       }
      }
@@ -6702,16 +8769,15 @@
      "params": {
       "ops": [
        {
-        "op": "clip.set_disabled",
+        "op": "track.rename",
         "track": "A1",
-        "atSeconds": 5.0,
-        "disabled": true
+        "name": "Dialogue"
        }
       ]
      },
      "code": "UNSUPPORTED",
      "outcome": "not_committed",
-     "doc": "audio clips are pending a live test"
+     "doc": "track.rename: audio tracks are pending a live test (track.set_name renames them)"
     },
     {
      "params": {
@@ -6749,7 +8815,37 @@
       "clip",
       "markers",
       "bins",
-      "sequence"
+      "sequence",
+      "clip.speed",
+      "clip.info",
+      "selection",
+      "effect.components",
+      "keyframes.interpolation",
+      "mogrt.text",
+      "mogrt.installed_path",
+      "transcript.languages",
+      "transcript.status",
+      "export.extension",
+      "app.info",
+      "app.preference",
+      "time.convert",
+      "item.info",
+      "items.matching_path",
+      "project.storage",
+      "item.metadata",
+      "item.c2pa",
+      "markers.details",
+      "project.unique_id",
+      "properties.value",
+      "project.open_list",
+      "project.color_settings",
+      "project.views",
+      "project.settings",
+      "sequence.settings",
+      "workarea",
+      "tracks.state",
+      "captions.items",
+      "clips.flags"
      ]
     }
    },
@@ -6814,6 +8910,373 @@
     "sequence": {
      "doc": "The active sequence: name, guid, frame size, timebase, fps, duration, player position, in / out point (null when unset: Premiere reports -400000 s), and every track's name and clip count.",
      "properties": {}
+    },
+    "clip.speed": {
+     "doc": "The speed of the clip under atSeconds: clip {track, name, start, end, duration, inPoint, outPoint, speed (a multiplier), reversed, linked: the same for its linked clips (same project item, start and end on the other kind's tracks)}. What inPoint / outPoint read on a clip that is not at 1x is not measured yet.",
+     "properties": {
+      "track": {
+       "type": "string",
+       "required": true,
+       "doc": "Track label: V1, V2, ... or A1, A2, ..."
+      },
+      "atSeconds": {
+       "type": "number",
+       "required": true,
+       "doc": "Any sequence time inside the clip (seconds)"
+      }
+     }
+    },
+    "clip.info": {
+     "doc": "The track item's own getters for the clip under atSeconds (video or audio), one row each {name, api, status ok / absent / threw, value}: name, duration (getDuration, seconds), matchName, type (getType), disabled, mediaType. selectionTest true adds selectionTest: a detached TrackItemSelection made with createEmptySelection and used only inside its callback (addItem the clip, read, removeItem it, read; each read by getTrackItems and by getItems, taken inside the callback: added, itemsAfterAdd, removed, itemsAfterRemove from the reader itemsVia names, reads {afterAdd, afterRemove: {getTrackItems, getItems}} each a count or {error}; live b72 10 Dec: getItems after removeItem rejected \"The script object is no longer valid.\"), never passed to setSelection, so the Timeline selection is not touched. Changes nothing.",
+     "properties": {
+      "track": {
+       "type": "string",
+       "required": true,
+       "doc": "Track label: V1, V2, ... or A1, A2, ..."
+      },
+      "atSeconds": {
+       "type": "number",
+       "required": true,
+       "doc": "Any sequence time inside the clip (seconds)"
+      },
+      "selectionTest": {
+       "type": "boolean",
+       "doc": "Also run the detached selection test (default false)"
+      }
+     }
+    },
+    "selection": {
+     "doc": "The Timeline selection: count (Sequence#getSelection's items) and entries [{track, name, start, end, inSelection, isSelected}] in track order; isSelected is TrackItem#getIsSelected (null where the build lacks it), and a clip that reads it true without being in getSelection is listed with inSelection false. Changes nothing.",
+     "properties": {}
+    },
+    "effect.components": {
+     "doc": "Every component of the clip under atSeconds (video or audio), in chain order: entries [{index, matchName, displayName, instanceName (Component#getInstanceName, awaited; null where this build lacks it), occurrence (the n-th of its match name), paramCount, hasObjectMask (ObjectMaskUtils.hasObjectMask(component) on a video clip's components, its argument not measured yet; null when it cannot be read, and on audio)}]; clip {track, name, start, end, objectMaskError (the first error hasObjectMask gave, if any)}. Changes nothing.",
+     "properties": {
+      "track": {
+       "type": "string",
+       "required": true,
+       "doc": "Track label: V1, V2, ... or A1, A2, ..."
+      },
+      "atSeconds": {
+       "type": "number",
+       "required": true,
+       "doc": "Any sequence time inside the clip (seconds)"
+      }
+     }
+    },
+    "keyframes.interpolation": {
+     "doc": "The keyframes of one param of the clip under atSeconds, in time order: entries [{index, t (media seconds: the time base keyframes are kept in), sequenceSeconds (where it lies on the timeline, start + t - inPoint, at speed 1 only; else null), value, mode (Premiere's temporal interpolation number: Constants.InterpolationMode LINEAR 0, HOLD 4, BEZIER 5, TIME 6, ...), modeName, source (which call gave the mode: Keyframe#getTemporalInterpolationMode on the Keyframe ComponentParam#findNearestKeyframe gives for that time, else ComponentParam#getInterpolationAtKeyframe; null when neither could be read)}]; clip {track, name, start, end, inPoint, speed, matchName, occurrence, index, param (its display name), timeVarying, sourceErrors (the first error of each way of reading a mode)}. Neither way is measured live yet. A param without keyframes gives count 0. The component and param are named as param.set names them. Changes nothing.",
+     "properties": {
+      "track": {
+       "type": "string",
+       "required": true,
+       "doc": "Track label: V1, V2, ... or A1, A2, ..."
+      },
+      "atSeconds": {
+       "type": "number",
+       "required": true,
+       "doc": "Any sequence time inside the clip (seconds)"
+      },
+      "matchName": {
+       "type": "string",
+       "required": true,
+       "doc": "The component's match name, e.g. AE.ADBE Opacity"
+      },
+      "occurrence": {
+       "type": "integer",
+       "minimum": 1,
+       "doc": "The n-th instance of matchName in chain order (default 1)"
+      },
+      "index": {
+       "type": "integer",
+       "required": true,
+       "minimum": 0,
+       "doc": "The param's index in the component"
+      }
+     }
+    },
+    "mogrt.text": {
+     "doc": "The text of a MOGRT / graphics clip under atSeconds: every param of every component whose value (ComponentParam#getStartValue) is a MogrtText or a MogrtComment, in chain order. entries [{kind (text | comment), layer (text layers: 0, 1, ..., the number mogrt.set_text takes; comments: null), component {index, matchName, displayName}, param {index, name}, text, keyframed, and for text layers fontName, fontSize, allCaps, smallCaps, fauxBold, fauxItalic (each null when it cannot be read: the getters throw on mixed styling), uniformStyling, editable {fontName, fontSize, fauxStyles}}]; clip {track, name, start, end}. A clip without any gives count 0. UNSUPPORTED on a build without MogrtText. Changes nothing.",
+     "properties": {
+      "track": {
+       "type": "string",
+       "required": true,
+       "doc": "Track label: V1, V2, ..."
+      },
+      "atSeconds": {
+       "type": "number",
+       "required": true,
+       "doc": "Any sequence time inside the clip (seconds)"
+      }
+     }
+    },
+    "mogrt.installed_path": {
+     "doc": "The folder Premiere installs Motion Graphics templates into (SequenceEditor.getInstalledMogrtPath): entries [{path (null when Premiere gives none), folder (true when it is a folder this panel can see, false when not, null when the panel cannot check files)}]. Live b72 (api_smoke, 9 Dec 2026) it named the user's own templates folder in the roaming profile (Adobe/Common/Motion Graphics Templates), not the templates bundled with Premiere (Essential Graphics in Premiere's program folder). Changes nothing.",
+     "properties": {}
+    },
+    "transcript.languages": {
+     "doc": "The languages Premiere's Speech-to-Text offers (Transcript.querySupportedLanguages): entries [{languageCode, locale, displayString (null where the build gives a plain code), packAvailable (Transcript.isLanguagePackAvailable: whether its language pack is installed; null when it cannot be read)}]. transcribe_clip needs the pack installed; nothing is ever downloaded. Changes nothing.",
+     "properties": {}
+    },
+    "transcript.status": {
+     "doc": "One project item's transcript: entries [{item (its path), hasTranscript (Transcript.hasTranscript), words, segments, language (from Transcript.exportToJSON's JSON; null without a transcript), jsonBytes, speechToTextRunning (a transcribe_clip job of this panel still runs on it), exportError (when the export failed)}]. parse: also hand the exported JSON to Transcript.importFromJSON and say whether it gave a TextSegments object (parsed), and try the TextSegments class's own forms (textSegments: callback = TextSegments.importFromJSON(json, callback) {status, returned, isObject}; export = TextSegments.exportToJSON(textSegments), an argument form not in Adobe's typings {status, form, words, jsonBytes, from}; a dev build only: the callback form crashed Premiere 27.1 b72, so a release panel says textSegments {status: off ...}); nothing is attached to any item. Changes nothing.",
+     "properties": {
+      "item": {
+       "type": "string",
+       "required": true,
+       "doc": "The clip: \"Bin/Sub bin/name\" or a name unique in the project"
+      },
+      "parse": {
+       "type": "boolean",
+       "default": false,
+       "doc": "Also parse the exported transcript with Transcript.importFromJSON (no Action)"
+      }
+     }
+    },
+    "export.extension": {
+     "doc": "The file extension a preset writes for the active sequence (EncoderManager.getExportFileExtension): entries [{name: extension, api, status, value}]. Reads only.",
+     "properties": {
+      "presetPath": {
+       "type": "string",
+       "required": true,
+       "localPath": true,
+       "extensions": [
+        ".epr"
+       ],
+       "doc": "An .epr encoder preset (list_presets finds them)"
+      }
+     }
+    },
+    "app.info": {
+     "doc": "Premiere application facts, getter by getter: entries [{name, api, status, value}]: isAEInstalled (Utils), isAMEInstalled (EncoderManager), workspaces (WorkspacesManager#getWorkspaceIDs: names in the UI language), currentWorkspace (status absent: no getter on 27.1 b72). Reads only.",
+     "properties": {}
+    },
+    "app.preference": {
+     "doc": "One Premiere preference (AppPreference.getValue, Constants.PreferenceKey): entries [{name: key, api, status, value}]; \"true\" / \"false\" read as booleans. Reads only.",
+     "properties": {
+      "key": {
+       "type": "string",
+       "required": true,
+       "enum": [
+        "ALLOW_DUPLICATE_MEDIA_DURING_PROJECT_IMPORT",
+        "AUTO_PEAK_GENERATION",
+        "DEFAULT_AUDIO_TRANSITION",
+        "DEFAULT_AUDIO_TRANSITION_DURATION_IN_FRAMES",
+        "DEFAULT_AUDIO_TRANSITION_DURATION_IN_SECONDS",
+        "DEFAULT_AUDIO_TRANSITION_DURATION_UNIT",
+        "DEFAULT_VIDEO_TRANSITION",
+        "DEFAULT_VIDEO_TRANSITION_DURATION_IN_FRAMES",
+        "DEFAULT_VIDEO_TRANSITION_DURATION_IN_SECONDS",
+        "DEFAULT_VIDEO_TRANSITION_DURATION_UNIT",
+        "EXPORT_FRAME_PATH",
+        "EXPORT_MEDIA_PATH",
+        "IMPORT_EXPORTED_FRAMES_INTO_PROJECT",
+        "IMPORT_WORKSPACE",
+        "MULTITHREADED_PEAKFILE_GENERATION",
+        "SELECTION_FOLLOWS_PLAYHEAD",
+        "SHOW_LOAD_ERROR_DIALOG",
+        "SHOW_QUICKSTART_DIALOG",
+        "STILL_IMAGES_DEFAULT_FRAMERATE",
+        "STILL_IMAGES_DEFAULT_IS_DROP_FRAME",
+        "UNDO_MAX_LEVELS",
+        "WRITE_CLIP_MARKERS_TO_XMP"
+       ]
+      }
+     }
+    },
+    "time.convert": {
+     "doc": "Convert a time with Premiere's own helpers, one row each (status ok / absent / threw): frameRate (FrameRate.createWithValue), time (TickTime.timecodeToTime for a timecode, createWithSeconds for seconds), timecode (timeToTimecode), alignToFrame, alignToNearestFrame, frame (the frame index), createWithFrameAndFrameRate (that frame's start), multiply / divide (by 2), subtract (the offset into the frame), createWithTicks (TickTime.createWithTicks of the time's own ticks: the same time), add (the time plus its frame's start), guid (Guid.fromString, then Guid#toString: the same text). Times as {seconds, ticks}. display: Constants.VideoDisplayFormatType (FRAMES counts frames; FPS_25 etc. give timecode). Reads only.",
+     "properties": {
+      "timecode": {
+       "type": "string",
+       "doc": "A timecode in the display's format, e.g. 00:00:01:12"
+      },
+      "seconds": {
+       "type": "number",
+       "minimum": 0
+      },
+      "frameRate": {
+       "type": "number",
+       "required": true,
+       "minimum": 1,
+       "doc": "Frames per second, e.g. 25 or 29.97"
+      },
+      "display": {
+       "type": "string",
+       "enum": [
+        "FPS_23_976",
+        "FPS_25",
+        "FPS_29_97",
+        "FPS_29_97_NON_DROP",
+        "FRAMES",
+        "FEET_FRAME_16mm",
+        "FEET_FRAME_35mm"
+       ],
+       "default": "FRAMES"
+      }
+     },
+     "requireOneOf": [
+      [
+       "timecode",
+       "seconds"
+      ]
+     ]
+    },
+    "item.info": {
+     "doc": "Everything readable about one project item or bin, getter by getter: entries [{name, api, status (ok / absent: no such getter on this build / unreadable / threw), value, label? (a constant's name), error?}]: path, kind (clip / bin), id, parent and parent bin, project, colour label (the item's own class and ProjectItem), and for a clip: content type, isSequence / isStill / isMulticam / isMerged / offline, media path, video frame rect, audio channel count and type, canProxy / hasProxy / proxy path, embedded and input LUT ids, originating project path, the sequence (a sequence item), and every FootageInterpretation getter (interpretation.*: alpha usage, field type, ignore / invert alpha, pixel aspect ratio, remove pulldown, frame rate, input LUT, VR conform / layout / horizontal and vertical view). bin is the item's bin path. Reads only.",
+     "properties": {
+      "item": {
+       "type": "string",
+       "required": true,
+       "doc": "Project item or bin path (\"bin/sub/name\"), or a name that only one item has"
+      }
+     }
+    },
+    "items.matching_path": {
+     "doc": "The project items whose media path matches `path` (ClipProjectItem#findItemsMatchingMediaPath(path, ignoreSubclips), called on `item`, default the first clip of the project tree that is not a sequence): entries [{path, kind, name, bin, mediaPath}] (path null for an item the project tree does not list). Reads only.",
+     "properties": {
+      "path": {
+       "type": "string",
+       "required": true,
+       "doc": "The media path (or the part of it) to match"
+      },
+      "ignoreSubclips": {
+       "type": "boolean",
+       "doc": "Leave subclips out (default false)"
+      },
+      "item": {
+       "type": "string",
+       "doc": "The clip item to call it on (path or unique name); default the first clip in the project tree that is not a sequence"
+      }
+     }
+    },
+    "project.storage": {
+     "doc": "The project's scratch disks and ingest setting, read only (ProjectSettings.getScratchDiskSettings / getIngestSettings): entries [{name, api, status, value, label?}], one per scratch disk folder type (ScratchDiskSettings#getScratchDiskPath(FOLDERTYPE_*): capture, videoPreview, audioPreview, autoSave, cclLibraries, capsuleMedia; label sameAsProject / myDocuments for those constants) and ingestEnabled (IngestSettings#getIsIngestEnabled). Changing them is not offered here (settings writes).",
+     "properties": {}
+    },
+    "item.metadata": {
+     "doc": "A project item's metadata in four entries (source project / xmp / columns / panel). project and xmp: Metadata.getProjectMetadata / getXMPMetadata of the item, the XML string (xml, at most 200000 characters: length, truncated), parsed (the tags balance), fieldCount and fields [{name, kind: text / attribute / alt / seq / bag / struct, value}] (the children and attributes of each top-level rdf:Description, at most 500), error. columns and panel: Metadata.getProjectColumnsMetadata (tried with the item, then the project, then no argument) / getProjectPanelMetadata (the project, then no argument), raw string (capped the same), format (json / xml / text), columns (the JSON list, else null), form (the argument form that answered). A getter this build lacks or that throws gives available false or error, never a failed read. clip: ref, name, bin.",
+     "properties": {
+      "item": {
+       "type": "string",
+       "required": true,
+       "doc": "The project item: bin/sub/name, or a name found anywhere"
+      }
+     }
+    },
+    "item.c2pa": {
+     "doc": "A project item's C2PA manifest (C2PAService.getManifest(its media file path, withValidation)): clip {ref, name, bin, available (false when this build has no C2PAService), withValidation, present, manifestLocation (0 none, 1 embedded, 2 side car, 4 cloud) and locationName, manifest (the JSON text, at most 200000 characters: length, truncated), format (json / xml / text), parsed (the manifest parsed, when it is JSON and not truncated), parseError, error}. An item without a media path is not looked up (error says so).",
+     "properties": {
+      "item": {
+       "type": "string",
+       "required": true,
+       "doc": "The project item: bin/sub/name, or a name found anywhere"
+      },
+      "withValidation": {
+       "type": "boolean",
+       "doc": "getManifest's second argument: validate the manifest too (default false)"
+      }
+     }
+    },
+    "markers.details": {
+     "doc": "Every marker of a sequence (or, with item, of a project item: its clip markers, Markers.getMarkers(ClipProjectItem); the reply then has clip {ref, name, bin} instead of sequence) in start order, the markers read's fields (guid, name, comments, start, duration, end, type, colorIndex) plus color (Marker#getColor: {red, green, blue, alpha}, 0..1), target (getTarget) and url (getUrl); a value that cannot be read is null.",
+     "properties": {
+      "sequence": {
+       "type": "string",
+       "doc": "The sequence: its guid or exact name; default the active sequence"
+      },
+      "item": {
+       "type": "string",
+       "doc": "A project item instead of a sequence: bin/sub/name, or a name found anywhere"
+      }
+     }
+    },
+    "project.unique_id": {
+     "doc": "UniqueSerializeable#getUniqueID (through UniqueSerializeable.queryCast, else cast) of the project, the active sequence (when there is one) and the item given: entries [{object: project / sequence / item, name, available, uniqueId, form, error}]. Read-only.",
+     "properties": {
+      "item": {
+       "type": "string",
+       "doc": "A project item too: bin/sub/name, or a name found anywhere"
+      }
+     }
+    },
+    "properties.value": {
+     "doc": "One custom property of the active sequence (Properties.getProperties(sequence)): entries [{key, present (hasValue), value (getValue), asBool / asFloat / asInt (getValueAsBool / getValueAsFloat / getValueAsInt; null when absent or unreadable)}].",
+     "properties": {
+      "key": {
+       "type": "string",
+       "required": true,
+       "doc": "1-128 characters of A-Z a-z 0-9 _ . : -"
+      }
+     }
+    },
+    "project.open_list": {
+     "doc": "The projects open in this Premiere (Project.getOpenProjects): entries [{name, path, guid, isActive}]. Paths only, never the files' contents. Reads only.",
+     "properties": {}
+    },
+    "project.color_settings": {
+     "doc": "The active project's colour settings (Project#getColorSettings), getter by getter: entries [{name, api, status (ok / absent / unreadable / threw), value, error?}]: graphicsWhiteLuminance, supportedGraphicsWhiteLuminances (documented), then any other get / is / has method the object has (api says \"found on the object\"). Reads only.",
+     "properties": {}
+    },
+    "project.views": {
+     "doc": "The Project panel views (ProjectUtils.getProjectViewIds): entries [{viewId, status, project {name, path, guid}, isActive, selection [{name, kind (clip / sequence / bin / other), path (the item's path in the active project, else null)}], selectionCount, error?}] (getProjectFromViewId, getSelectionFromViewId), and selection {status, api, items, count}: the active project's selection through ProjectUtils.getSelection(project) (ProjectItemSelection#getItems). Reads only; the selection cannot be set over UXP.",
+     "properties": {}
+    },
+    "project.settings": {
+     "doc": "Project-level settings, getter by getter: entries [{name, api, status, value, label?, error?}]: isProject (Project.isProject on the active project's path), getProject (Project.getProject on its guid), insertionBin (Project#getInsertionBin: {name}), getSequence (Project#getSequence on the active sequence's guid: {name, guid, sameAsActive}), production (PRProduction.getActiveProduction: null when the project is not in a production) and, in a production, production.scratch.* (its scratch disks), project.scratch.* (ProjectSettings.getScratchDiskSettings: capture, videoPreview, audioPreview, autoSave, cclLibraries, capsuleMedia; label sameAsProject / myDocuments) and project.ingestEnabled. Reads only.",
+     "properties": {}
+    },
+    "sequence.settings": {
+     "doc": "A sequence's settings, every SequenceSettings getter read field by field (they are host objects that JSON shows as {}): entries [{name, api, status (ok / absent: no such getter on this build / unreadable: no readable field / threw), value, label (the constant's name, for enums)}], plus the sequence's zero point, video / audio time display formats and isDoneAnalyzingForVideoEffects; frameSize (Sequence#getFrameSize), timebase (ticks per frame) and fps.",
+     "properties": {
+      "sequence": {
+       "type": "string",
+       "doc": "The sequence: its guid or exact name (list_sequences); default the active sequence"
+      }
+     }
+    },
+    "workarea": {
+     "doc": "A sequence's work area: inPoint / outPoint in seconds (WorkAreaUtils.getWorkAreaInPoint / getWorkAreaOutPoint).",
+     "properties": {
+      "sequence": {
+       "type": "string",
+       "doc": "The sequence: its guid or exact name (list_sequences); default the active sequence"
+      }
+     }
+    },
+    "tracks.state": {
+     "doc": "Every video, audio and caption track of the active sequence, in that order: label (V1 / A1 / C1 ...), kind, index, trackIndex (Track#getIndex), name, locked, targeted, muted, id, mediaType (the Guid Track#getMediaType gives, as a string), mediaTypeName (VIDEO / AUDIO / DATA when it is one of Constants.MediaType, else null), clipCount (clips, or caption items). A flag that cannot be read is null.",
+     "properties": {}
+    },
+    "captions.items": {
+     "doc": "The items on one caption track, in start order: index, start, end, duration (sequence seconds; CaptionDataClipTrackItem#getStartTime / getEndTime / getDuration). A caption track the sequence does not have is NOT_FOUND.",
+     "properties": {
+      "track": {
+       "type": "string",
+       "required": true,
+       "doc": "Caption track label: C1, C2, ..."
+      }
+     }
+    },
+    "clips.flags": {
+     "doc": "Per clip on a video or audio track (default every one), in start order: name, start, end, selected (getIsSelected), trackIndex (getTrackIndex), mediaType / mediaTypeName (getMediaType, as tracks.state gives them), adjustmentLayer (isAdjustmentLayer), speedReversed (isSpeedReversed); optionally only those under atSeconds or touching [fromSeconds, toSeconds]. A flag that cannot be read is null.",
+     "properties": {
+      "track": {
+       "type": "string",
+       "doc": "One track label: V1, V2, ... or A1, A2, ... (default every video and audio track)"
+      },
+      "atSeconds": {
+       "type": "number"
+      },
+      "fromSeconds": {
+       "type": "number",
+       "pairedWith": "toSeconds"
+      },
+      "toSeconds": {
+       "type": "number",
+       "pairedWith": "fromSeconds"
+      }
+     }
     }
    },
    "reply": [
@@ -7021,18 +9484,29 @@
       "mogrt",
       "source_monitor",
       "implicit_track",
+      "b72_signatures",
+      "b72_subclip_time",
+      "b72_track_state",
+      "b72_clip_speed",
+      "b72_selection",
+      "b72_settings_types",
+      "b72_new_items",
+      "b72_export_area",
+      "b72_preset_file",
+      "b72_mogrt_dump",
+      "dev_flags",
       "cleanup_bin"
      ]
     },
     "videoTrack": {
      "type": "integer",
      "minimum": 0,
-     "doc": "Track of the scratch clip (0 = V1)"
+     "doc": "Track of the scratch clip (0 = V1); b72_*: the scratch video track"
     },
     "audioTrack": {
      "type": "integer",
      "minimum": 0,
-     "doc": "Track of the scratch clip's audio (0 = A1)"
+     "doc": "Track of the scratch clip's audio (0 = A1); b72_*: the scratch audio track"
     },
     "atSeconds": {
      "type": "number",
@@ -7041,7 +9515,7 @@
     },
     "itemName": {
      "type": "string",
-     "doc": "Project item for project_items / relink / input_lut / source_monitor / implicit_track"
+     "doc": "Project item for project_items / relink / input_lut / source_monitor / implicit_track / b72_subclip_time"
     },
     "binPath": {
      "type": "string",
@@ -7069,7 +9543,7 @@
     "outputDir": {
      "type": "string",
      "localPath": true,
-     "doc": "converter_exports: folder for the XML and AAF files"
+     "doc": "converter_exports: folder for the XML and AAF files; b72_preset_file: folder for the preset files it tries to write"
     },
     "displayName": {
      "type": "string",
@@ -7087,7 +9561,7 @@
     "mogrtPath": {
      "type": "string",
      "localPath": true,
-     "doc": "mogrt: a .mogrt file to insert"
+     "doc": "mogrt / b72_mogrt_dump: a .mogrt file to insert"
     },
     "keepMogrt": {
      "type": "boolean",
@@ -7101,7 +9575,7 @@
     },
     "binName": {
      "type": "string",
-     "doc": "cleanup_bin: the runner's bin (must start with PAB_API_)"
+     "doc": "cleanup_bin / b72_new_items: the runner's bin (must start with PAB_API_)"
     },
     "allowProject": {
      "type": "string",
@@ -7111,6 +9585,81 @@
      "type": "boolean",
      "default": false,
      "doc": "converter_exports: also export an AAF (Premiere may block on a modal export log)"
+    },
+    "allowB72Writes": {
+     "type": "boolean",
+     "default": false,
+     "doc": "b72_track_state / b72_clip_speed / b72_new_items / b72_settings_types / b72_preset_file / b72_mogrt_dump: run the undocumented Premiere 27.1 build 72 actions (scratch tracks, scratch clip, the runner's bin, a sequence clone it deletes, preset files in outputDir, a MOGRT inserted at atSeconds and removed); without it they skip"
+    },
+    "allowB72Risky": {
+     "type": "boolean",
+     "default": false,
+     "doc": "b72_selection: call Sequence#setSelection (round 3's form, one video clip), a call that crashed Premiere 27.1 build 72 in another form; without it the case skips"
+    },
+    "selectionStep": {
+     "type": "string",
+     "enum": [
+      "before",
+      "set",
+      "reads",
+      "restore"
+     ],
+     "doc": "b72_selection: run this one step only (the runner sends one per request, so a crash leaves every earlier reply); default all, in order"
+    },
+    "riskySelection": {
+     "type": "boolean",
+     "default": false,
+     "doc": "dev_flags: turn apply_ops' selection.set / selection.remove / selection.clear on for this panel session (off: UNSUPPORTED; gone when the panel reloads)"
+    },
+    "allowExport": {
+     "type": "boolean",
+     "default": false,
+     "doc": "b72_export_area: render a short in/out range with EncoderManager#exportSequenceWithArea"
+    },
+    "outputPath": {
+     "type": "string",
+     "localPath": true,
+     "extensions": [
+      ".mp4",
+      ".m4v",
+      ".mov",
+      ".avi",
+      ".wmv",
+      ".3gp",
+      ".gif",
+      ".flv",
+      ".mxf",
+      ".wav",
+      ".aif",
+      ".aiff",
+      ".mp3",
+      ".aac",
+      ".m4a",
+      ".png",
+      ".jpg",
+      ".jpeg",
+      ".tif",
+      ".tiff",
+      ".tga",
+      ".bmp",
+      ".dpx",
+      ".exr",
+      ".mpg",
+      ".mpeg",
+      ".m2v",
+      ".m2t",
+      ".m2ts",
+      ".ts"
+     ],
+     "doc": "b72_export_area: the file to render; each argument form writes its own file, <stem>_form<n><ext>"
+    },
+    "presetPath": {
+     "type": "string",
+     "localPath": true,
+     "extensions": [
+      ".epr"
+     ],
+     "doc": "b72_export_area: an .epr encoder preset (the runner passes the video export check's H.264 one)"
     }
    },
    "reply": [
@@ -7663,6 +10212,18 @@
    "doc": "Remove keyframes of one effect param on the clip under a time: a time range (media, clip or sequence seconds) or all of them (animation off, optionally keeping the clip's middle value); read back"
   },
   {
+   "name": "razor",
+   "kind": "write",
+   "calls": [
+    "get_sequence",
+    "razor"
+   ],
+   "requirePanel": true,
+   "minProtocol": 2,
+   "dryRun": true,
+   "doc": "Native razor (27.1 build 72+, pending a live test): cut the clip under a time on one track (--linked: its linked items too; --all-tracks: every track of that kind) in one undo step, read back and verified"
+  },
+  {
    "name": "split_clip",
    "kind": "write",
    "calls": [
@@ -7670,6 +10231,7 @@
     "list_items",
     "clone_clip",
     "trim_clip",
+    "razor",
     "remove_items",
     "export_sequence",
     "export_frame",
@@ -7679,7 +10241,7 @@
    "requirePanel": true,
    "minProtocol": 2,
    "dryRun": true,
-   "doc": "Split the clip under a time without a razor (clone + trim + clone back, no move across clips); both halves keep every clip attribute; --render-check renders afterwards and checks both pieces play"
+   "doc": "Split the clip under a time keeping every clip attribute: with Premiere's native razor (one undo step) when the panel reports the razor capability, else clone + trim + clone back (5 steps, no move across clips); --no-razor forces the second way; `method` says which ran; --render-check renders afterwards and checks both pieces play"
   },
   {
    "name": "cut_range",
@@ -7832,7 +10394,7 @@
    "requirePanel": true,
    "minProtocol": 2,
    "dryRun": true,
-   "doc": "Export the active sequence as an AAF (options: embedded audio, WAV / AIFF, sample rate, bits, handles, trimmed sources ...) as a job polled without a time limit (--detach / --job); the file must exist and not be empty afterwards. A job that waits with no new bytes is most likely held by Premiere's modal AAF export log: the reply says to click OK there"
+   "doc": "Export the active sequence as an AAF (options: embedded audio, WAV / AIFF, sample rate, bits, handles, trimmed sources, mono files, video mixdown preset ...) as a job polled without a time limit (--detach / --job); the file must exist and not be empty afterwards. A job that waits with no new bytes is most likely held by Premiere's modal AAF export log: the reply says to click OK there"
   },
   {
    "name": "export_xml",

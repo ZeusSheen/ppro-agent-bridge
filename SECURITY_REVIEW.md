@@ -6,7 +6,7 @@ are merged into the 0.7 tree (v0.7-dev); this file describes that tree. 43 findi
 fixed (DOC-9 / BB-10: the panel does not refuse an existing file by itself), 1 open (QA-9, an installer shortcut),
 and BA-4 is a record of what held. Still to do outside the code: the GitHub `release` environment and SignPath policy
 (DOC-2), and the first real installer build, which runs the suite under the bundled Python (QA-2) and confirms BB-8
-and QA-8. Section 5 lists the risks accepted, with reasons.
+and QA-8. Section 5 lists the risks accepted, with reasons. Section 6 covers what 0.8 (10 Dec 2026) added.
 
 ## 1. Threat model
 
@@ -282,3 +282,23 @@ prints VULNERABLE before the fix and SAFE after it unless noted.
   user cannot bind beside the broker (asyncio sets no SO_REUSEADDR on Windows); a same-user process could, but can
   read the token anyway and learns nothing from a connection it takes; a remote URL gets no token and a request only
   after proving the token.
+
+## 6. 0.8 additions (10 Dec 2026)
+
+0.8 adds no new entry point: the 68 new ops and 30 new reads go through the panel's `apply_ops` / `query` whitelist
+of 0.7 (an op is a key of the merged `OPS`, its params are checked against its variant in `actions.json` by the CLI
+and again by the panel, and every param naming a file or folder is a `localPath`, refused by `pathProblem`:
+`scripts/merge_spec.py` refuses a path-like param that is not marked). The manifest, the broker, pairing and the
+network permissions are unchanged. What changed in what a paired controller can do:
+
+| Risk | Control |
+|---|---|
+| Calls outside Edit > Undo (`direct` ops: 39 of the 68) | Each runs after the request's transaction and is listed under `notUndoable`; its doc says so (`tests/test_apply_ops.py` checks every direct op's doc). |
+| Ops that remove or redirect the user's work or change Premiere itself: `project.close`, `project.save_as`, `sequence.delete`, `mediacache.purge`, `export.batch_start` (starts every job in Media Encoder's queue, the user's own included), `workspace.load` (the unsaved panel layout is lost; it happened in testing), `app.set_preference` | `caution` in their variant: the CLI refuses them (`CONFIRM_REQUIRED`, nothing sent) unless `apply_ops --confirm-caution`; a dry run needs no confirmation; the MCP server confirm-gates them like removals, and a caller cannot pass `confirm_caution` itself (`tests/test_caution_ops.py`). `project.close` refuses the only open project and the active one unless `allowActive`; `project.save_as` and `project.create` refuse an existing file and the file of any open project. |
+| Calls that crashed or hung Premiere 27.1 b72: `Sequence#setSelection` (selection ops), `EncoderManager#exportSequenceWithArea`, `TextSegments.importFromJSON(json, callback)` | The ops carry `devOnly`: a release panel (build.js `dev: false`) answers `UNSUPPORTED` before planning anything (`handlers_ops.js`; tests/test_caution_ops.py runs it in the panel harness). `import_transcript` and `query transcript.status --parse` call the callback form only in a dev build (tests/test_panel.py, tests/test_caution_ops.py; the read crashed Premiere once more on a release panel during the 0.8 release run before it was gated). The same `devOnly` holds ops not proved live (`scene.detect_edits`, `project.import_ae_comps`, `mediacache.purge`). |
+| New files written | `preset.save` (`.prfpset`), `project.create` / `project.save_as` (`.prproj`), `export.encode_file` / `encode_item` (Media Encoder output, export_video's output rules), `item.attach_proxy` (reads a proxy file that must exist): all through Premiere's own calls; every path is a `localPath`. |
+| `item.set_metadata_field` with schema `xmp` | An undo step in the project, but Premiere may also write the XMP into the media file itself (the live case used a copy of the test media). Accepted: the same as editing the field in Premiere's Metadata panel; the SKILL's rule (write to a user's project only when asked) covers it. |
+| Events (`events.watch`) | Pulled for 1-30 s per request; listeners never call back into Premiere or the broker by themselves. |
+
+Not re-done for 0.8: a red-team pass. The live evidence (`tests/live/uxp_live.py`, run on dev builds in the
+PAB_TEST project) is the 0.8 verification; the release-panel refusals above are unit-tested.

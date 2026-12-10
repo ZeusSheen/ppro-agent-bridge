@@ -1,0 +1,29 @@
+{
+ "apply_ops": {
+  "events.watch": {
+   "doc": "Listen to Premiere's events for `seconds` (1-30) and return what arrived: the bridge answers requests, so events are pulled. The listeners go on (EventManager.addEventListener on the project, the active sequence, every video and audio track and the encoder; addGlobalEventListener for workspace and snap events) before the request's transaction, so the other ops of the same request (marker.add, track.set_locked, ...) commit while it listens; then it waits until `seconds` have passed and takes every listener off again, whatever happens (a timer takes them off as well should the request fail before). A direct op: not an undo step, nothing in the project changes, other requests wait for it. Event names come from Constants (ProjectEvent, SequenceEvent, Video/AudioTrackEvent, EncoderEvent, WorkspaceEvent, SnapEvent, OperationCompleteEvent); ProjectEvent.PROJECT_ITEM_SELECTION_CHANGED is never listened to (it crashed Premiere on a Shift+click, forum thread 11510). subscribe: also call the target's undocumented subscribeToEvent(eventName) first (tracks, encoder; its arguments are a guess, each call's result or error is reported, and nothing is known to undo it). triggerTest: flip the mute of the top video track and back during the watch (Track#setMute, a direct call). Read back: seconds watched, listeners added / removed, events [{t (seconds from the start), target (project, sequence, V1, A2, encoder, workspace, snap), event, key, fields (the event's primitive values)}] (at most 200; the rest counted in dropped), eventNames {name: count}, and the trigger's own read-back. Verified: at least one listener went on and every one came off (and the trigger put the mute back); a quiet watch is still verified.",
+   "properties": {
+    "seconds": {"type": "number", "required": true, "minimum": 1, "maximum": 30, "doc": "How long to listen (1-30 s; the request waits that long)"},
+    "targets": {"type": "array", "minItems": 1, "items": {"type": "string", "enum": ["project", "sequence", "tracks", "encoder", "workspace", "snap"]}, "doc": "What to listen to (default project, sequence, tracks, encoder, workspace; snap events only come from the user's mouse)"},
+    "subscribe": {"type": "boolean", "default": false, "doc": "Also call subscribeToEvent(eventName) on tracks and the encoder before listening (undocumented; arguments guessed; nothing is known to undo a subscription)"},
+    "triggerTest": {"type": "boolean", "default": false, "doc": "Flip the top video track's mute and back during the watch, so a track event should arrive"}
+   },
+   "readBack": "what the listeners collected while the watch ran, the count of listeners EventManager took and gave back, the trigger's mute read again (Track#isMuted) after it was put back",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): events.watch (marker + lock)",
+   "direct": true
+  }
+ },
+ "query": {
+  "transcript.languages": {
+   "doc": "The languages Premiere's Speech-to-Text offers (Transcript.querySupportedLanguages): entries [{languageCode, locale, displayString (null where the build gives a plain code), packAvailable (Transcript.isLanguagePackAvailable: whether its language pack is installed; null when it cannot be read)}]. transcribe_clip needs the pack installed; nothing is ever downloaded. Changes nothing.",
+   "properties": {}
+  },
+  "transcript.status": {
+   "doc": "One project item's transcript: entries [{item (its path), hasTranscript (Transcript.hasTranscript), words, segments, language (from Transcript.exportToJSON's JSON; null without a transcript), jsonBytes, speechToTextRunning (a transcribe_clip job of this panel still runs on it), exportError (when the export failed)}]. parse: also hand the exported JSON to Transcript.importFromJSON and say whether it gave a TextSegments object (parsed), and try the TextSegments class's own forms (textSegments: callback = TextSegments.importFromJSON(json, callback) {status, returned, isObject}; export = TextSegments.exportToJSON(textSegments), an argument form not in Adobe's typings {status, form, words, jsonBytes, from}; a dev build only: the callback form crashed Premiere 27.1 b72, so a release panel says textSegments {status: off ...}); nothing is attached to any item. Changes nothing.",
+   "properties": {
+    "item": {"type": "string", "required": true, "doc": "The clip: \"Bin/Sub bin/name\" or a name unique in the project"},
+    "parse": {"type": "boolean", "default": false, "doc": "Also parse the exported transcript with Transcript.importFromJSON (no Action)"}
+   }
+  }
+ }
+}

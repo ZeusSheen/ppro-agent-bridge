@@ -139,13 +139,15 @@ def require_panel(rpc, actions, *, min_protocol: int = 1) -> dict:
     return info
 
 
-def require_command(rpc, name: str) -> dict | None:
+def require_command(rpc, name: str, optional=()) -> dict | None:
     """The handshake a CLI command needs (actions.json `commands`): with requirePanel or minProtocol >= 2, every
-    action it calls must exist and the panel's protocol must be high enough. Returns the ping data, or None when
-    the command needs no handshake."""
+    action it calls must exist and the panel's protocol must be high enough. `optional`: actions the command can do
+    without (split_clip falls back from the razor to clone + trim on an older panel). Returns the ping data, or None
+    when the command needs no handshake."""
     cmd = spec.command(name)
     if cmd is None:
         raise ValueError(f"unknown command {name!r}")
     if not cmd.get("requirePanel") and (cmd.get("minProtocol") or 1) < 2:
         return None
-    return require_panel(rpc, cmd.get("calls") or [], min_protocol=cmd.get("minProtocol") or 1)
+    return require_panel(rpc, [c for c in cmd.get("calls") or [] if c not in optional],
+                         min_protocol=cmd.get("minProtocol") or 1)

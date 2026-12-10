@@ -33,6 +33,8 @@ Usage (from the repo root: python -m ppro_bridge <command> …; from cli/: pytho
   list_markers | remove_marker --name "Fact check" [--at 9.0] [--dry-run]
   list_sequences | clone_sequence [--name "Seq"] [--keep 5] [--dry-run] | save_project
   remove_items  --track V3 --from 35 --to 53 [--dry-run]
+  razor         --track V1 --at 20 [--linked | --all-tracks] [--dry-run]   native razor (27.1 b72)
+  split_clip    --track V1 --at 20 [--no-razor] [--dry-run]   razor, else clone + trim
   list_presets  [--format h264]              encoder presets on disk (no panel needed)
   export_video  --preset "00 - Match Source - High bitrate" --output out.mp4 [--dry-run | --detach] | --job ID
   export_aaf    --output cut.aaf [--embed-audio] [--audio-format wav] [--detach] | --job ID   (click OK on the log)
@@ -42,6 +44,7 @@ Usage (from the repo root: python -m ppro_bridge <command> …; from cli/: pytho
   apply_preset  --track V2 --at 4.0 --preset "PiP 25% LL" [--dry-run]
   apply_ops     --json ops.json --label "tidy" [--dry-run]   whitelisted small writes, one transaction
   query         --what clips|clip|markers|bins|sequence [--track V1] [--at s] [--from s --to s] [--bin path]
+                [--params '{"name": value}']   a read's own params as JSON, for reads without options of their own
 
 Requires: Python 3.10+, `pip install websockets`, broker running, Premiere open with the Agent Bridge panel
 loaded. Optional: ffprobe on PATH (fit/fill scaling, audio detection), Pillow (contact sheets).
@@ -93,7 +96,7 @@ class _Skipped:
 
 
 def build_parser(only: str | None = None) -> argparse.ArgumentParser:
-    """The CLI's parser; only: build just that subcommand (main does, when argv names one: the other 55 cost ~10 ms
+    """The CLI's parser; only: build just that subcommand (main does, when argv names one: the other 56 cost ~10 ms
     per call), with the same usage, help and errors for it."""
     parser = argparse.ArgumentParser(prog="ppro", description="Agent Bridge CLI for Premiere Pro",
                                      formatter_class=_Formatter)
@@ -431,9 +434,23 @@ def build_parser(only: str | None = None) -> argparse.ArgumentParser:
                                                           "a temp folder)")
         p.add_argument("--preset", default=None, help="WAV preset for --render-check (default: Premiere's own)")
 
-    psp = add("split_clip", help="Split the clip under a time without a razor (clone + trim; keeps clip attributes)")
+    prz = add("razor", help="Premiere's native razor (27.1 build 72+, pending a live test): cut the clip under a time "
+                            "in one undo step, read back")
+    prz.add_argument("--track", required=True, help="V1, A2, …")
+    prz.add_argument("--at", type=float, required=True, help="Sequence time of the cut (snapped to the frame grid)")
+    prz.add_argument("--linked", action="store_true", help="Also cut the clip's linked items (e.g. its audio)")
+    prz.add_argument("--all-tracks", action="store_true",
+                     help="Cut every track of the track's kind (all video or all audio tracks)")
+    prz.add_argument("--dry-run", action="store_true", help="Name the clip(s) that would be cut; change nothing")
+    prz.add_argument("--label", default=None)
+    prz.add_argument("--expect-seq", **expect_seq)
+
+    psp = add("split_clip", help="Split the clip under a time keeping its attributes: native razor when the panel has "
+                                 "it, else clone + trim")
     psp.add_argument("--track", required=True, help="V1, A2, …")
     psp.add_argument("--at", type=float, required=True, help="Sequence time of the split (snapped to the frame grid)")
+    psp.add_argument("--no-razor", action="store_true",
+                     help="Split by clone + trim (5 undo steps) even where the panel has the native razor")
     psp.add_argument("--dry-run", action="store_true")
     psp.add_argument("--label", default=None)
     psp.add_argument("--expect-seq", **expect_seq)
@@ -546,6 +563,13 @@ def build_parser(only: str | None = None) -> argparse.ArgumentParser:
     paa.add_argument("--mixdown-video", action=argparse.BooleanOptionalAction, default=None)
     paa.add_argument("--render-audio-effects", action=argparse.BooleanOptionalAction, default=None)
     paa.add_argument("--trim-sources", action=argparse.BooleanOptionalAction, default=None)
+    paa.add_argument("--explode-to-mono", action=argparse.BooleanOptionalAction, default=None,
+                     help="Multichannel audio as one mono file per channel")
+    paa.add_argument("--interleave-without-effects", action=argparse.BooleanOptionalAction, default=None)
+    paa.add_argument("--preserve-parent-folder", action=argparse.BooleanOptionalAction, default=None,
+                     help="Mono files under a folder named after each clip's source folder")
+    paa.add_argument("--video-mixdown-preset", default=None, metavar="EPR",
+                     help="Encoder preset (.epr) for --mixdown-video")
     paa.add_argument("--overwrite", action="store_true", help="Replace an existing output file")
     paa.add_argument("--dry-run", action="store_true", help="Check the path and the panel; export nothing")
     paa.add_argument("--job", default=None, metavar="ID",
@@ -609,6 +633,9 @@ def build_parser(only: str | None = None) -> argparse.ArgumentParser:
                      help='A JSON file holding a list of ops ([{"op": "marker.add", "atSeconds": 2, "name": "x"}, ...] '
                           'or {"ops": [...]}), or that JSON inline. Ops: ' + ", ".join(ops.OP_NAMES))
     pao.add_argument("--dry-run", action="store_true", help="Resolve and check every op; change nothing")
+    pao.add_argument("--confirm-caution", action="store_true",
+                     help="Run caution ops (" + ", ".join(sorted(ops.CAUTION_OPS)) + "): they remove or redirect "
+                          "the user's work or change Premiere itself, outside Edit > Undo. Ask the user first")
     pao.add_argument("--label", default=None)
     pao.add_argument("--expect-seq", **expect_seq)
 
@@ -621,6 +648,9 @@ def build_parser(only: str | None = None) -> argparse.ArgumentParser:
     pq.add_argument("--to", dest="to_s", type=float, default=None)
     pq.add_argument("--bin", default=None, help='bins: a bin path, e.g. "Selects/Day 1" (default: the root)')
     pq.add_argument("--max-keyframes", type=int, default=None, help="clip: keyframes listed per param (default 50)")
+    pq.add_argument("--params", default=None,
+                    help='That read\'s own params as a JSON object ({"name": value, ...}), inline or in a JSON file: '
+                         "for the reads without options of their own (checked against the spec)")
 
     for name, sp in sub.choices.items():
         if (spec.command(name) or {}).get("kind") == "write":

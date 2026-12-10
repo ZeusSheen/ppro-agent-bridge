@@ -1,0 +1,164 @@
+{
+ "apply_ops": {
+  "item.new_adjustment_layer": {
+   "doc": "Make a new adjustment layer project item (ProjectActions.createAdjustmentLayerProjectItemAction(project), the argument list measured on 27.1 b72), in the request's one transaction (Edit > Undo takes it back). Premiere puts it in the root bin under its own localised name (\"Adjustment Layer\", \"调整图层\"): readBack.created names it. name and bin are UNSUPPORTED for now (the item exists only after the commit, and naming or moving it needs a second step apply_ops does not offer). One op that adds project items per request (the project tree before and after is its read-back).",
+   "properties": {
+    "name": {"type": "string", "doc": "UNSUPPORTED for now (refused, nothing changed): Premiere names the item"},
+    "bin": {"type": "string", "doc": "UNSUPPORTED for now (refused, nothing changed): the item lands in the root bin"}
+   },
+   "readBack": "the project tree (walkTree, item ids) after the commit: exactly one new clip item, its path and name",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): project: new items (adjustment layer, transparent video, colour matte)"
+  },
+  "item.new_transparent_video": {
+   "doc": "Make a new transparent video project item (ProjectActions.createTransparentVideoProjectItemAction(project), measured on 27.1 b72), in the request's one transaction. Root bin, Premiere's own name (readBack.created); name and bin are UNSUPPORTED for now, as for item.new_adjustment_layer. One op that adds project items per request.",
+   "properties": {
+    "name": {"type": "string", "doc": "UNSUPPORTED for now (refused, nothing changed)"},
+    "bin": {"type": "string", "doc": "UNSUPPORTED for now (refused, nothing changed)"}
+   },
+   "readBack": "the project tree after the commit: exactly one new clip item",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): project: new items (adjustment layer, transparent video, colour matte)"
+  },
+  "item.new_color_matte": {
+   "doc": "Make a new colour matte project item (ProjectActions.createColorMatteProjectItemAction(project, ppro.Color), measured on 27.1 b72), in the request's one transaction. color: [r, g, b] or [r, g, b, a] each 0-1, or \"#RRGGBB\" / \"#RRGGBBAA\"; the channel scale ppro.Color takes is NOT measured (0-1 assumed) and no getter reads a matte's colour back, so only the new item is verified. Root bin, Premiere's own name; name and bin are UNSUPPORTED for now. One op that adds project items per request.",
+   "properties": {
+    "color": {"type": "any", "required": true, "doc": "[r, g, b] / [r, g, b, a] each 0-1, or \"#RRGGBB\" / \"#RRGGBBAA\""},
+    "name": {"type": "string", "doc": "UNSUPPORTED for now (refused, nothing changed)"},
+    "bin": {"type": "string", "doc": "UNSUPPORTED for now (refused, nothing changed)"}
+   },
+   "readBack": "the project tree after the commit: exactly one new clip item (the colour itself has no getter)",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): project: new items (adjustment layer, transparent video, colour matte)"
+  },
+  "project.import_sequences": {
+   "doc": "Import sequences from another .prproj into the active project (Project#importSequences(projectPath, sequenceGuids)). A direct call, not an undo step and not in Edit > Undo: it runs after the request's transaction and the reply lists it under notUndoable (sequence.delete removes what came in). The source file is only read. sequences are guids; a name is looked up only when the source project is open in this Premiere (nothing is opened to look). Refused before anything changes: the active project's own file, a file that does not exist (NOT_FOUND), a file Premiere says is not a project, a panel that cannot check files. If Premiere switches the active sequence, it is switched back. Read back: the new sequences (by guid), the sequence count, guids that two sequences now share, new project items.",
+   "properties": {
+    "projectPath": {"type": "string", "required": true, "localPath": true, "extensions": [".prproj"], "doc": "The .prproj to import from (an existing local file; never the active project's own)"},
+    "sequences": {"type": "array", "required": true, "minItems": 1, "items": {"type": "string"}, "doc": "Sequence guids (or names, when that project is open in this Premiere)"}
+   },
+   "direct": true,
+   "readBack": "Project#getSequences after the call: one new guid per sequence asked, the count up by as many, no guid shared",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): project: import sequences from a copy"
+  },
+  "project.import_ae_comps": {
+   "devOnly": "not run live yet: it needs an After Effects project",
+   "doc": "Import After Effects compositions through Dynamic Link (Project#importAEComps(aepPath, comps, bin), or #importAllAEComps(aepPath, bin) without comps) into `bin` (default the root). A direct call, not an undo step and not in Edit > Undo; the reply lists it under notUndoable. Refused before anything changes: a file that does not exist (NOT_FOUND), After Effects not installed (Utils.isAEInstalled false), a bin that does not exist, a panel that cannot check files. One op that adds project items per request.",
+   "properties": {
+    "aepPath": {"type": "string", "required": true, "localPath": true, "extensions": [".aep", ".aepx"], "doc": "The After Effects project (an existing local file)"},
+    "comps": {"type": "array", "minItems": 1, "items": {"type": "string"}, "doc": "Composition names; default every composition"},
+    "bin": {"type": "string", "doc": "Bin path to import into; default the root"}
+   },
+   "direct": true,
+   "readBack": "the project tree after the call: at least one new clip item per composition asked (one for all) in that bin",
+   "evidence": "pending live: project: import AE comps"
+  },
+  "project.pause_growing": {
+   "doc": "Pause or resume growing-file monitoring of the active project (Project#pauseGrowing(pause)). A direct call, not an undo step; the reply lists it under notUndoable. No getter reads the state back: verified is the call's own answer (true).",
+   "properties": {
+    "pause": {"type": "boolean", "required": true, "doc": "true pauses growing files, false resumes them"}
+   },
+   "direct": true,
+   "readBack": "the value Project#pauseGrowing returned (no getter exists)",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): project: pause growing"
+  },
+  "project.set_ingest": {
+   "doc": "Turn the active project's ingest setting on or off (ProjectSettings.getIngestSettings, IngestSettings#setIngestEnabled, ProjectSettings.createSetIngestSettingsAction(project, settings)), in the request's one transaction. The ingest preset itself is not reachable over UXP. Read back through getIsIngestEnabled.",
+   "properties": {
+    "enabled": {"type": "boolean", "required": true}
+   },
+   "readBack": "IngestSettings#getIsIngestEnabled of settings fetched again after the commit",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): project: ingest setting (restored)"
+  },
+  "project.set_scratch_disks": {
+   "doc": "Change the active project's scratch disks (ProjectSettings.getScratchDiskSettings, ScratchDiskSettings#setScratchDiskPath(FOLDERTYPE_*, value) for each key given, ProjectSettings.createSetScratchDiskSettingsAction(project, settings)), in the request's one transaction. A value is sameAsProject, myDocuments (the FOLDER_* constants) or an existing folder (whether Premiere takes a folder path is NOT measured: a key it ignores makes verified false and is named in readBack.ignored).",
+   "properties": {
+    "capture": {"type": "string", "doc": "sameAsProject, myDocuments or a folder"},
+    "videoPreview": {"type": "string", "doc": "sameAsProject, myDocuments or a folder"},
+    "audioPreview": {"type": "string", "doc": "sameAsProject, myDocuments or a folder"},
+    "autoSave": {"type": "string", "doc": "sameAsProject, myDocuments or a folder"},
+    "cclLibraries": {"type": "string", "doc": "sameAsProject, myDocuments or a folder"},
+    "capsuleMedia": {"type": "string", "doc": "sameAsProject, myDocuments or a folder"}
+   },
+   "requireOneOf": [["capture", "videoPreview", "audioPreview", "autoSave", "cclLibraries", "capsuleMedia"]],
+   "readBack": "ScratchDiskSettings#getScratchDiskPath of each key given, on settings fetched again after the commit",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): project: scratch disks (restored)"
+  },
+  "project.create": {
+   "doc": "Create a new, empty project file (Project.createProject(path)). A direct call, not an undo step; the reply lists it under notUndoable. path must not exist yet (any file or folder there is refused) and its folder must. open false (default): if Premiere makes the new project active, the previous one is brought back to the front (Project.open on the open project, every dialog off); the new project stays open in the background (project.close closes it). open true: the new project is made the active one. readBack.active says which project is active now. Refused when the panel cannot check files.",
+   "properties": {
+    "path": {"type": "string", "required": true, "localPath": true, "extensions": [".prproj"], "doc": "The new .prproj (must not exist; its folder must)"},
+    "open": {"type": "boolean", "default": false, "doc": "Leave the new project as the active one (default false: the previous one stays active)"}
+   },
+   "direct": true,
+   "readBack": "Project.getOpenProjects after the call: a project at that path is open, and the active one is the one asked for",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): project: create, save as, close (own files)"
+  },
+  "project.save_as": {
+   "caution": "Premiere then works on the new file: later saves go there, not to the old one",
+   "doc": "Save an open project under a new file (Project#saveAs(path)). CAUTION: Premiere then works on the NEW file: that open project's path changes to `path`, and later saves go there, not to the old file (which stays as it was last saved). A direct call, not an undo step; the reply lists it under notUndoable. project: its guid, path or name, always named (the active one too). Refused: an existing file unless overwrite is true, the file of any open project (never saved over, overwrite or not), a folder, a folder that does not exist, a panel that cannot check files.",
+   "properties": {
+    "path": {"type": "string", "required": true, "localPath": true, "extensions": [".prproj"], "doc": "The new .prproj"},
+    "project": {"type": "string", "required": true, "doc": "The open project: guid, path or name (project.open_list); always named, the active one too"},
+    "overwrite": {"type": "boolean", "default": false, "doc": "Replace an existing file at path (never an open project's file)"}
+   },
+   "direct": true,
+   "readBack": "the project (found again by guid among the open projects) now has that path",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): project: create, save as, close (own files)"
+  },
+  "project.close": {
+   "caution": "closes an open project; unsaved changes are lost unless save is true",
+   "doc": "CAUTION, like a removal: close an open project (Project#close(CloseProjectOptions)). Unsaved changes are LOST unless save is true (Project#save first) or promptIfDirty lets Premiere ask. Every CloseProjectOptions setter is set, false unless asked: promptIfDirty, saveWorkspace, showCancelButton, isAppBeingPreparedToQuit. Refused: the only open project, the active project unless allowActive is true. A direct call, not an undo step and not in Edit > Undo; the reply lists it under notUndoable. project: its guid, path or name (project.open_list).",
+   "properties": {
+    "project": {"type": "string", "required": true, "doc": "The open project to close: guid, path or name"},
+    "save": {"type": "boolean", "default": false, "doc": "Project#save before closing"},
+    "promptIfDirty": {"type": "boolean", "default": false, "doc": "CloseProjectOptions#setPromptIfDirty (a dialog someone must answer)"},
+    "saveWorkspace": {"type": "boolean", "default": false, "doc": "CloseProjectOptions#setSaveWorkspace"},
+    "showCancelButton": {"type": "boolean", "default": false, "doc": "CloseProjectOptions#setShowCancelButton"},
+    "isAppBeingPreparedToQuit": {"type": "boolean", "default": false, "doc": "CloseProjectOptions#setIsAppBeingPreparedToQuit"},
+    "allowActive": {"type": "boolean", "default": false, "doc": "Allow closing the active project"}
+   },
+   "removes": true,
+   "direct": true,
+   "readBack": "Project.getOpenProjects after the call no longer lists the project's guid",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): project: create, save as, close (own files)"
+  },
+  "project.open": {
+   "doc": "Open a Premiere project file that is not open yet (Project.open(path, OpenProjectOptions)) with every dialog off (convert, locate file, warning, resolve fonts) and no recent-list entry (setAddToMRUList false); readBack.options is what the options object read back. The project that was active is brought back to the front afterwards (keepActive, default true; activeChangedByPremiere / activeRestored say what happened). A direct call, not an undo step: it runs after the request's transaction and the reply lists it under notUndoable. Refused: a file that is not there or not a project, a project that is open already. Close it with project.close.",
+   "properties": {
+    "path": {
+     "type": "string",
+     "required": true,
+     "localPath": true,
+     "extensions": [
+      ".prproj"
+     ],
+     "doc": "The .prproj to open"
+    },
+    "keepActive": {
+     "type": "boolean",
+     "default": true,
+     "doc": "Bring the project that was active back to the front (default true)"
+    }
+   },
+   "readBack": "Project.getOpenProjects lists the file (its guid), and the active project is the one before (keepActive) or the opened one",
+   "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): project: open, save, close",
+   "direct": true
+  }
+ },
+ "query": {
+  "project.open_list": {
+   "doc": "The projects open in this Premiere (Project.getOpenProjects): entries [{name, path, guid, isActive}]. Paths only, never the files' contents. Reads only.",
+   "properties": {}
+  },
+  "project.color_settings": {
+   "doc": "The active project's colour settings (Project#getColorSettings), getter by getter: entries [{name, api, status (ok / absent / unreadable / threw), value, error?}]: graphicsWhiteLuminance, supportedGraphicsWhiteLuminances (documented), then any other get / is / has method the object has (api says \"found on the object\"). Reads only.",
+   "properties": {}
+  },
+  "project.views": {
+   "doc": "The Project panel views (ProjectUtils.getProjectViewIds): entries [{viewId, status, project {name, path, guid}, isActive, selection [{name, kind (clip / sequence / bin / other), path (the item's path in the active project, else null)}], selectionCount, error?}] (getProjectFromViewId, getSelectionFromViewId), and selection {status, api, items, count}: the active project's selection through ProjectUtils.getSelection(project) (ProjectItemSelection#getItems). Reads only; the selection cannot be set over UXP.",
+   "properties": {}
+  },
+  "project.settings": {
+   "doc": "Project-level settings, getter by getter: entries [{name, api, status, value, label?, error?}]: isProject (Project.isProject on the active project's path), getProject (Project.getProject on its guid), insertionBin (Project#getInsertionBin: {name}), getSequence (Project#getSequence on the active sequence's guid: {name, guid, sameAsActive}), production (PRProduction.getActiveProduction: null when the project is not in a production) and, in a production, production.scratch.* (its scratch disks), project.scratch.* (ProjectSettings.getScratchDiskSettings: capture, videoPreview, audioPreview, autoSave, cclLibraries, capsuleMedia; label sameAsProject / myDocuments) and project.ingestEnabled. Reads only.",
+   "properties": {}
+  }
+ }
+}

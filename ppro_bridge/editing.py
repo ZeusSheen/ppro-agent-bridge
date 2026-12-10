@@ -11,6 +11,8 @@ of a clip IS the clip, with all its attributes:
 split_clip        clone the clip into free timeline after the sequence end, trim the original's tail to the cut,
                   trim the copy's head to its own equivalent of the cut, clone that copy to the cut and remove it
                   (5 steps). No clip is ever MOVED past another: on 27.1 that renders it silent / blank (B1).
+                  method "razor" (ops.split_clip, when the panel reports the razor capability, 27.1 build 72):
+                  one call to the panel's native razor instead (one step), read back the same way.
 cut_range         remove [start, end) from the chosen tracks (default all) and keep them in sync: a clip crossing
                   both edges is split at `end` (its left part trimmed to `start`), a clip crossing one edge is
                   trimmed, clips inside are removed (remove_items, mode inside, no ripple); then every clip at/after
@@ -69,6 +71,9 @@ FIELDS = ("start", "end", "inPoint", "outPoint")
 #   A5 trim_clip inPoint/outPoint: NOT used here (inPoint turned out to be a head trim too, not "keep start").
 #   A6 the clip under atSeconds: start <= at < end. This module always addresses a clip by its midpoint.
 #   A7 speed 1 only: source and sequence deltas are equal. Speed-changed clips are refused before any write.
+#   A8 razor {track, atSeconds} (split_clip method "razor"; Premiere 27.1 build 72, PENDING A LIVE TEST): the clip
+#      strictly across the time ends there (a tail trim) and a piece of the same clip starts there, its in point
+#      continuing the source, effects on both; nothing on other tracks changes (linked false).   (assumed)
 
 HEAD, TAIL, MOVE = "head", "tail", "move"
 
@@ -451,6 +456,30 @@ def _split(run: _Run, key, clip: dict, at: float, left_end: float | None = None)
     return clip, right
 
 
+def _razor_split(run: _Run, key, clip: dict, at: float) -> tuple[dict, dict]:
+    """Split the model's `clip` at `at` (a frame on the grid, strictly inside it) with the panel's native razor (one
+    undo step; Premiere 27.1 build 72, pending a live test) -> (left, right). The model follows what the razor is
+    assumed to do (A8): the clip ends at `at` (a tail trim) and a piece of the same clip starts there with its source
+    continuing; the panel's own read-back must say verified, then the whole timeline is compared with the model (so a
+    razor that also cut a linked item on another track is caught)."""
+    tag = f"split {_label(*key)} {clip['name']} at {_t(at)}s"
+    reply = run.write("razor", {"track": _label(*key), "atSeconds": at, "linked": False}, f"{tag} [razor]")
+    if not run.dry and reply.get("verified") is not True:
+        raise BridgeError(f"[verify] the razor on {_label(*key)} at {_t(at)}s did not report a verified split.",
+                          code=VERIFY_CODE, data={"razor": reply})
+    right = dict(clip, start=at, inPoint=_add(clip["inPoint"], at - clip["start"]))
+    clip.update(predict_trim(clip, TAIL, at))
+    run.model.tracks[key].append(right)
+    run.model.resort(key)
+    run.touch(key, clip)
+    run.touch(key, right)
+    for t in run.transitions or []:
+        if t["left"] is clip:  # the clip's end edge (and a transition on it) now belongs to the right piece
+            t["left"] = right
+    run.check_all(tag)
+    return clip, right
+
+
 def _clip_at(clips: list[dict], at: float, grid: _Grid):
     """(clip strictly containing `at`, clip with an edge at `at`) — at most one of them is set."""
     for c in clips:
@@ -480,17 +509,26 @@ def _notes(run: _Run) -> list[str]:
 
 # ================================================================ split_clip
 
-def split_clip(rpc, *, kind=None, track, at, label, dry_run=False, render_check=None, probe_media=None) -> dict:
+SPLIT_METHODS = ("clone_trim", "razor")
+
+
+def split_clip(rpc, *, kind=None, track, at, label, dry_run=False, render_check=None, probe_media=None,
+               method="clone_trim") -> dict:
     """Split the clip under `at` (sequence s, snapped to the frame grid) on one track, keeping every attribute.
     `track`: "V1" / "A2", or a 0-based index with `kind` ("video" / "audio"). At a clip edge it is a no-op.
-    `render_check(rpc, pieces) -> dict`: render-check both pieces afterwards (see _render_check). `probe_media(path)`:
-    media lengths for putting back a moved transition next to a neighbour (see _readd_plan)."""
+    `method`: "clone_trim" (the default: clone + trim + clone back, 5 undo steps) or "razor" (the panel's native razor,
+    one undo step: ops.split_clip picks it when the panel reports the razor capability); the report's `method` says
+    which. `render_check(rpc, pieces) -> dict`: render-check both pieces afterwards (see _render_check).
+    `probe_media(path)`: media lengths for putting back a moved transition next to a neighbour (see _readd_plan)."""
+    if method not in SPLIT_METHODS:
+        raise _bad(f"method must be one of {', '.join(SPLIT_METHODS)}, not {method!r}")
     key = _track_key(track, kind)
     run = _start(rpc, label, dry_run, probe_media)
     at_s = run.grid.snap(at)
     if key not in run.model.tracks:
         raise BridgeError(f"{_label(*key)} does not exist.", code="NOT_FOUND", outcome="not_committed")
-    report = {"kind": key[0], "track": _label(*key), "at": _r(at_s), "dryRun": run.dry, "notes": _notes(run)}
+    report = {"kind": key[0], "track": _label(*key), "at": _r(at_s), "dryRun": run.dry, "method": method,
+              "notes": _notes(run)}
     clip, edge = _clip_at(run.model.clips(key), at_s, run.grid)
     if edge is not None:
         report.update(split=False, noop=True, name=edge["name"],
@@ -502,7 +540,7 @@ def split_clip(rpc, *, kind=None, track, at, label, dry_run=False, render_check=
     report.update(name=clip["name"], clip=_view(clip))
     try:
         _note_transitions(run, [key])
-        left, right = _split(run, key, clip, at_s)
+        left, right = (_razor_split if method == "razor" else _split)(run, key, clip, at_s)
         _restore_transitions(run, report)
     except Exception as e:
         if run.dry or not run.completed:

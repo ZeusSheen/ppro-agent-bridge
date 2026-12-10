@@ -5,17 +5,18 @@ Adobe Premiere Pro session for **transcript-driven, closed-loop video editing** 
 built entirely on Premiere's official UXP APIs (GA since 25.6), with fully local
 Whisper transcription.
 
-> **Status: experimental (v0.7.3).** Tested on Premiere Pro 27.1 / Windows 11
+> **Status: experimental (v0.8.0).** Tested on Premiere Pro 27.1 / Windows 11
 > (earlier releases also ran on 26.x). macOS is not supported yet.
-> Forty-seven whitelisted panel operations, checked against one action spec, plus
-> a Python library and CLI on top (edit plans, contact sheets, effect-preserving
-> clip swaps, razor-free cuts, a listening report), reviewable in one sitting.
+> 50 panel actions plus 84 whitelisted ops and 35 reads in one generic layer, all checked
+> against one action spec, plus a Python library and CLI on top (edit plans, contact sheets,
+> effect-preserving clip swaps, razor-free cuts, a listening report). Every callable method of
+> Premiere 27.1's UXP API (build 72) is either used and passed live, or excluded with a reason.
 
 ## Get started in 3 steps
 
-1. **Download** `ppro-agent-bridge-v0.7.2.zip` from
+1. **Download** `ppro-agent-bridge-v0.8.0.zip` from
    [Releases](../../releases), right-click it and choose
-   **Extract All**. (New in 0.7: `PremiereAgentBridge-Setup-0.7.2.exe` on the same page installs
+   **Extract All**. (New in 0.7: `PremiereAgentBridge-Setup-0.8.0.exe` on the same page installs
    everything, Python included, without admin rights — see [Install & run](#install--run).)
 2. **Install:** in the extracted folder, double-click **`1 Install Premiere Agent Bridge.bat`**.
    A window checks your computer, fixes what is missing and puts a **Premiere Agent Bridge**
@@ -25,7 +26,7 @@ Whisper transcription.
    what to send your AI helper (Claude Code or Codex).
 
 **中文：** 1. 从 Releases 下载 zip，右键「全部解压缩」（0.7 起也可以直接运行同一页的安装程序
-`PremiereAgentBridge-Setup-0.7.2.exe`，自带 Python，不要管理员权限；还没有代码签名，Windows 提示时点「更多信息 → 仍要运行」）。2. 双击 `1 Install Premiere Agent Bridge.bat`：
+`PremiereAgentBridge-Setup-0.8.0.exe`，自带 Python，不要管理员权限；还没有代码签名，Windows 提示时点「更多信息 → 仍要运行」）。2. 双击 `1 Install Premiere Agent Bridge.bat`：
 它会检查电脑、补齐缺的东西，并在桌面和开始菜单放一个 **Premiere Agent Bridge** 快捷方式。
 3. 双击这个快捷方式（或 `2 Start Premiere Agent Bridge.bat`），打开 Premiere 和面板
 （窗口 → UXP 增效工具 → Agent Bridge），面板会告诉你该对 AI 助手说什么。
@@ -243,7 +244,8 @@ only, nothing touches Premiere): `python -m unittest discover -s tests`.
 | `clone_sequence [--name "Seq"] [--as "New name"] [--keep 5] [--dry-run]` | Restore point before a risky edit: a tagged clone `"<name> [restore YYYY-MM-DD HH:MM]"` (not made active); the oldest restore points of that sequence beyond `--keep` are deleted |
 | `save_project` | Save the project and check that the project file's time stamp changed |
 | `remove_items --track V3 --from s --to s [--only-name "clip"] [--ripple --confirm-ripple] [--dry-run]` | Remove clips in a range (default: only those entirely inside) |
-| `split_clip --track V1 --at s [--render-check] [--dry-run]` | Split a clip without a razor (clone, trim, clone back; no clip is moved); both halves keep volume, scaling and effects |
+| `razor --track V1 --at s [--linked \| --all-tracks] [--dry-run]` | Premiere's native razor (27.1 build 72+, passed live on build 72): one undo step, read back and verified |
+| `split_clip --track V1 --at s [--no-razor] [--render-check] [--dry-run]` | Split a clip keeping volume, scaling and effects on both halves: native razor when the panel reports it, else clone, trim, clone back (no clip is moved); `method` says which |
 | `cut_range --from s --to s [--track V1 …] [--captions V3 --srt f.srt] [--render-check] [--dry-run]` | Remove a time range from every track and close the gap on all of them in sync, in one undo step for the ripple; optionally conform a caption movie |
 | `extend_cut --at s [--out s] [--in s] [--extend V1 …] [--render-check] [--dry-run]` | Open up a cut (breathing room) with more of the clips' own source, everything after it moving right on all tracks in one step |
 | `remove_project_items --bin "Bin" [--item "bin/name" …] [--dry-run]` | Remove bins and project items from the project in one undo step (media files stay on disk); refused while any sequence still uses an item |
@@ -411,6 +413,20 @@ copies).
 
 ## Live smoke test (contributors)
 
+**0.8's live evidence runner** (`tests/live/uxp_live.py`, a dev build of the panel) runs one case per group of UXP
+calls in a `PAB_TEST*` project and writes a report; `scripts/uxp_coverage.py` turns the reports into the coverage
+table and `scripts/build_atlas.py --refresh-evidence` into the atlas marks.
+
+```
+python tests/live/uxp_live.py --list                                  # the cases and the calls each covers
+python tests/live/uxp_live.py --write --media <test media folder>     # every case except the risky ones
+python tests/live/uxp_live.py --case "<name>" --write --risky         # one risky case, on purpose
+```
+
+Cases that need Premiere's own files (sequence presets, bundled MOGRTs) look in `%ProgramFiles%\Adobe`; set
+`PAB_LIVE_ADOBE_ROOTS` (folders separated by `;`) when Premiere is installed elsewhere. `PAB_LIVE_PRESET` and
+`PAB_LIVE_MOGRT` name one file directly.
+
 `tests/live/live_smoke.py` exercises the real panel in a Premiere **test
 project**. It refuses to run unless the open project's name starts with `PAB_TEST`
 and pins every request to that project and its active sequence by guid, so if
@@ -444,7 +460,16 @@ relinking, custom properties, sequence settings, FCP XML export, AAF export with
 `--aaf` (Premiere waits on a modal log), MOGRT insertion with `--mogrt`, ...) on a
 scratch clip in a `PAB_TEST*` project. Each step reports
 pass, fail, absent, error or skipped; each case puts back what it changed and lists
-anything it could not under `leftovers`. It also times a video export and
+anything it could not under `leftovers`. The `b72_*` cases look at members Premiere
+27.1 build 72 added without docs or typings: `b72_signatures` (on by default) only
+builds candidate Actions (and runs a per-position type oracle) and reads, and
+prints its findings at the end; `b72_subclip_time` (also default) makes, places,
+reads and removes a subclip to find its start in the source; the cases
+that execute them are opt-in (`--b72-writes`: track lock / target, clip speed, new
+adjustment layer / colour matte / transparent video items, the value types of four
+sequence settings setters on a deleted clone; `--b72-export`:
+`exportSequenceWithArea`; `--b72-risky`: `Sequence#setSelection` in the one form
+that has not crashed Premiere, one request per step). It also times a video export and
 `export_frame`, checks a phone clip for black frames (`--phone-media`) and, with
 `--watch-tracks`, times how long `get_sequence` takes to see a track you add. Reports:
 `report.json`, `api_smoke.md` and `probe_api.json` in `--out`. Only a dev build of
@@ -557,7 +582,9 @@ and Reload the panel in UXP Developer Tool.
   when that happens.
 - Premiere 27.1.0 (builds 17 and 21) has no native razor (`capabilities.razor` is false);
   `split_clip` / `cut_range` split by clone + trim instead (more undo steps than a
-  razor cut). Markers do not move with `cut_range`.
+  razor cut). Build 72 added one: `razor` and `split_clip` use it when the panel reports
+  it (passed live on build 72); `cut_range` still clones. Markers do not move with
+  `cut_range`.
 - Timelines cut with `split_clip` / `cut_range` of bridge 0.4.0 to 0.5.1 can hold pieces that Premiere 27.1 renders silent or blank although every read looks right (B1, a clip moved past another on its track; fixed in 0.6.0). Find them with `review_cuts --render` and `export_frames`; SKILL.md "Cutting without a razor" says how to repair them.
 - The listening report's shadow mix ignores clip/track volume, effects and other
   tracks (`--render` hears Premiere's real mix). It hears sound, not meaning: a
@@ -582,6 +609,29 @@ and Reload the panel in UXP Developer Tool.
 
 ## Changelog
 
+- **0.8.0** — **The whole UXP API.** Every callable method of Premiere 27.1's `premierepro` module (build 72: 477)
+  is now either used by the bridge and passed a live test on Premiere (453), or excluded with its reason
+  (`tests/live/excluded.json`: crashers, calls that do nothing on build 72, internal parts of other calls). The new
+  calls arrive as 68 ops and 30 reads in the generic layer (`apply_ops`, `query`), one category file each
+  (`ppro_bridge/spec_parts/`, `plugin/lib/ops_*.js`): track lock / target / mute / name; sequence create, open,
+  close, delete, subsequence, settings, frame size, zero point, work area; clip speed (with the end trim a slower clip
+  needs); project items (new adjustment layer, transparent video, colour matte, rename, move, colour label, in / out,
+  interpretation, pixel aspect, scale to frame, offline, proxies, smart bins, metadata fields); effect insert and
+  instance names, keyframe interpolation, effect presets saved as .prfpset; MOGRT insert and text (font, size, caps,
+  faux styles); project open, create, save as, close, scratch disks, ingest, imported sequences; Media Encoder queue,
+  XMP options; Source Monitor; Premiere's events, pulled with `events.watch`. `manual/ops-reference.md` lists each
+  one with its params (generated); the new **ppro-atlas** skill (`ATLAS.md`) maps every action, op and read with its
+  live mark and ideas for combining them. **`razor`** (Premiere's native razor, build 72) passed live. **Caution
+  ops:** `project.close`, `project.save_as`, `sequence.delete`, `mediacache.purge`, `export.batch_start`,
+  `workspace.load` and `app.set_preference` change the user's work or Premiere itself outside Edit > Undo: the CLI
+  refuses them unless `apply_ops --confirm-caution`, and the MCP server asks first. **Off in a release panel:** seven
+  ops not proved live (the Timeline selection setters, which crashed build 72; area export, which hung it; scene
+  edit detection, which does nothing on build 72; importing After Effects comps; purging the media cache) answer
+  `UNSUPPORTED` unless the panel is a dev build. **`import_transcript`** no longer falls back to
+  `TextSegments.importFromJSON(json, callback)` in a release panel, and `transcript.status` with `parse` no longer
+  tries it either: that form crashed Premiere 27.1 build 72 (on the JSON Premiere itself exported); a clip the static
+  import leaves empty is `TRANSCRIPT_NOT_IMPORTED`, as before when both forms failed. The live evidence runner (`tests/live/uxp_live.py`) and the coverage
+  table (`scripts/uxp_coverage.py`) ship for contributors.
 - **0.7.3** — **The manual is split:** `SKILL.md` (and `AGENTS.md`, the skill copies) keeps the preconditions,
   the command table, failures, guards, coordinates and discipline (40 KB, was 103 KB); the rest moved word for
   word into `manual/` (12 files: transcripts, rough cuts, cutting, audio, edit plans, finishing, effects,
@@ -921,8 +971,7 @@ and Reload the panel in UXP Developer Tool.
 - **Hardening still to do:** `localFileSystem` lowered from `fullAccess` once a live test shows
   Premiere's import and export calls work without it; installing the `.ccx` on a
   Premiere that Creative Cloud's installer knows.
-- Later: native razor once Premiere exposes it (fewer undo steps than clone + trim),
-  range placement as one undo step via subclips, unique-ID clip addressing, sequence-level
+- Later: `cut_range` on the native razor; range placement as one undo step via subclips, unique-ID clip addressing, sequence-level
   transcripts and SRT/caption export, a speaker diarization option in the Whisper
   path, macOS validation.
 

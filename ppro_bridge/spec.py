@@ -22,12 +22,25 @@ properties (apply_ops' ops, query's what).
 
 import json
 import math
+import re
 from functools import lru_cache
 from pathlib import Path
 
 from . import paths
 
 SPEC_PATH = Path(__file__).resolve().with_name("actions.json")
+
+
+# An apply_ops op's evidence names the live case (tests/live/uxp_live.py) that ran it: "pending live: <case>" (not
+# passed yet: such an op is devOnly, a release panel refuses it), "passed live on Premiere 27.1 b72 (Dec 2026): <case>"
+# or "seen live on ...: <case>" (it did what it says on Premiere, but the case's own checks did not all pass).
+LIVE_EVIDENCE = re.compile(r"^(pending live|(?:passed|seen) live on Premiere [^:()]+ \([^)]*\)): (.+)$")
+
+
+def live_case(evidence: str):
+    """The live case an op's evidence names, or None."""
+    m = LIVE_EVIDENCE.match(evidence or "")
+    return m.group(2) if m else None
 
 
 @lru_cache(maxsize=1)

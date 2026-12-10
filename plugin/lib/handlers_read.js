@@ -26,6 +26,8 @@ module.exports = function (deps) {
     ["embedAudio", "setEmbedAudio"], ["audioFormat", "setAudioFileFormat"], ["sampleRate", "setSampleRate"],
     ["bitsPerSample", "setBitsPerSample"], ["handleFrames", "setHandleFrames"], ["mixdownVideo", "setMixdownVideo"],
     ["renderAudioEffects", "setRenderAudioEffects"], ["trimSources", "setTrimSources"],
+    ["explodeToMono", "setExplodeToMono"], ["interleaveWithoutEffects", "setInterleaveWithoutEffects"],
+    ["preserveParentFolder", "setPreserveParentFolder"], ["videoMixdownPresetPath", "setVideoMixdownPresetPath"],
   ];
   // AAFExportOptions getters (27.1 api dump), read back after the setters ran
   const AAF_GETTERS = ["audioFileFormat", "bitsPerSample", "embedAudio", "explodeToMono", "handleFrames",
@@ -518,7 +520,8 @@ module.exports = function (deps) {
      * Whether this panel keeps answering while that window is up is NOT measured (it did during long renders).
      * false or a throw within the early window is EXPORT_FAILED and no job; one export at a time (EXPORT_RUNNING).
      * params: { outputPath, embedAudio?, audioFormat? "wav" | "aiff", sampleRate?, bitsPerSample?, handleFrames?,
-     *           mixdownVideo?, renderAudioEffects?, trimSources? }
+     *           mixdownVideo?, renderAudioEffects?, trimSources?, explodeToMono?, interleaveWithoutEffects?,
+     *           preserveParentFolder?, videoMixdownPresetPath? (an .epr) }
      */
     async export_aaf(params, ctx) {
       core.requireText(params, ["outputPath"]);
