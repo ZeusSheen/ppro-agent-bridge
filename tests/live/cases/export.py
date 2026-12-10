@@ -14,6 +14,9 @@ Adobe Media Encoder (EncoderManager): those cases are skipped when app.info says
                                     tried and the one that gives 2 s recorded; every file deleted
   export: encode a project item     --media: the file imported into the run's own bin, export.encode_item of it whole,
                                     ffprobe ~ the file's length, file deleted, bin removed (remove_bins, dry run first)
+  export: encode a sequence item    the active sequence's own project item, export.encode_item of it whole with the
+                                    preset path written with FORWARD slashes (dry run first); Media Encoder's file
+                                    awaited, ffprobe ~ the sequence's length WITH a picture, deleted
   export: launch the encoder        export.launch_encoder alone (Media Encoder may already run): its answer true; no
                                     queue, no batch
   export: queue, launch, batch      RISKY (--case + --risky only): export.launch_encoder, an encode queued with startNow false, export.batch_start;
@@ -166,10 +169,16 @@ def register(case, u):
         return None
 
     def check_length(run, name, path, want):
+        """ffprobe: the length asked (within TOL_S) AND a video stream: an audio-only file is a FAIL (10 Dec 2026: a
+        preset path with forward slashes gave Premiere's encoder an .aac and nothing else)."""
         info = run.media.probe_media(str(path))
         got = info.get("duration")
-        return run.check(f"{name}: ffprobe length", isinstance(got, (int, float)) and abs(got - want) <= TOL_S,
-                         f"{got} s, asked {want:.3f} s; {info.get('width')}x{info.get('height')}", probe=info)
+        # the fake panel (ping modules "fake") renders a silent WAV whatever the preset: no picture to ask for there
+        picture = (isinstance(info.get("width"), int) and info["width"] > 0) or run.ping.get("modules") == "fake"
+        return run.check(f"{name}: ffprobe length and picture",
+                         isinstance(got, (int, float)) and abs(got - want) <= TOL_S and picture,
+                         f"{got} s, asked {want:.3f} s; {info.get('width')}x{info.get('height')}"
+                         f"{'' if picture else ' (no video stream)'}", probe=info)
 
     def delete(run, name, *paths):
         gone = []
@@ -289,6 +298,33 @@ def register(case, u):
             delete(run, name, out)
             if imported:
                 run.remove_bins([run.bin], name=f"{name}: remove the run's bin")
+
+    @case("export: encode a sequence item (AME)", covers=["EncoderManager#encodeProjectItem"], write=True,
+          doc="The active sequence's own project item (list_project_items, a unique name), export.encode_item of it "
+              "whole (workArea full; in_out does not take the sequence's in / out: 27.1 b72 rendered the whole "
+              "sequence) with the H.264 preset path written with forward slashes (the panel must send it with "
+              "backslashes: on 10 Dec 2026 such a path gave an .aac only), dry run first; the file awaited, ffprobe "
+              "~ the sequence's length WITH a video stream, deleted. The sequence is not changed.")
+    def case_encode_sequence(run):
+        name = "export.encode_item sequence"
+        preset = preset_or_skip(run, name)
+        if not preset or not ame_ready(run, name):
+            return
+        out = out_path(run, "encode_seq")
+        seq = run.ops.get_sequence(run.rpc)
+        hits = [e for e in run.rpc("list_project_items", {}).get("items") or [] if e.get("name") == seq.get("name")]
+        if len(hits) != 1:
+            run.record("SKIP", f"{name}: item", f"{len(hits)} project items named {seq.get('name')!r} (list_project_items)")
+            return
+        item = "/".join(x for x in (hits[0].get("bin"), hits[0]["name"]) if x)
+        try:
+            op = {"op": "export.encode_item", "item": item, "presetPath": preset.replace("\\", "/"), "outputPath": str(out)}
+            if dry(run, name, [op], lambda: out.exists()) and apply(run, name, [op], refused_ok=True)                     and wait_file(run, name, out):
+                check_length(run, name, out, seq.get("durationSeconds") or 0.0)
+        except Exception as e:  # noqa: BLE001
+            run.error(name, e, write=True)
+        finally:
+            delete(run, name, out)
 
     # fix-live-7: launchEncoder on its own (the batch case below is risky-only): nothing queued, no batch started
     @case(LAUNCH_CASE, covers=["EncoderManager#launchEncoder"], write=True,

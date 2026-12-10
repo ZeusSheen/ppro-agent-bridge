@@ -523,6 +523,23 @@ class PanelTest(unittest.TestCase):
                            ("apply_ops", {"ops": [f.encode_file(outputPath=f.out2, workAreaValue=2)]})])
         self.assertEqual([r["data"]["results"][0]["after"]["areaValue"] for r in out["replies"]], [1, 2])
 
+    @unittest.skipUnless(os.name == "nt", "drive-letter paths")
+    def test_paths_reach_the_encoder_with_backslashes(self):
+        """Live 27.1 b72 (10 Dec 2026): a preset path written with forward slashes was not read (encodeProjectItem returned true and
+        wrote only the audio); every path the encoder gets is sent with backslashes, whatever the caller wrote."""
+        f = self.files
+        fwd = lambda p: str(p).replace("\\", "/")  # noqa: E731
+        out = panel_batch([("apply_ops", {"ops": [f.encode_file(path=fwd(f.media), presetPath=fwd(f.preset), outputPath=fwd(f.out))]}),
+                           ("apply_ops", {"ops": [f.encode_item(presetPath=fwd(f.preset), outputPath=fwd(f.out2))]}),
+                           ("export_sequence", {"presetPath": fwd(f.preset), "outputPath": fwd(f.dir / "seq.mp4")})])
+        for reply in out["replies"]:
+            self.assertTrue(reply["ok"], reply)
+        self.assertEqual([(e["call"], e.get("path"), e["preset"], e["outputPath"]) for e in out["encodes"]],
+                         [("encodeFile", str(f.media), str(f.preset), f.out), ("encodeProjectItem", None, str(f.preset), f.out2)])
+        self.assertEqual([(e["preset"], e["outputPath"]) for e in out["exports"]], [(str(f.preset), str(f.dir / "seq.mp4"))])
+        # the reply still names the paths as given
+        self.assertEqual(out["replies"][1]["data"]["results"][0]["after"]["presetPath"], fwd(f.preset))
+
     def test_a_close_that_keeps_the_clip_and_a_stop(self):
         out = panel_batch([("apply_ops", {"ops": [{"op": "source.open", "item": "interview.mp4"}]}),
                            ("apply_ops", {"ops": [{"op": "source.play"}]}),

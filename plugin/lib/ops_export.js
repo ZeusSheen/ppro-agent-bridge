@@ -101,12 +101,15 @@ module.exports = function (deps, shared) {
 
   /* ---------- the argument lists (each written once: the live run checks them here) ---------- */
 
+  // Every path goes to the encoder with backslashes (core.nativePath): live 27.1 b72, a preset path written with forward slashes
+  // was not read and encodeProjectItem wrote only the audio (.aac + .xmp) while returning true.
+  const np = core.nativePath;
   // encodeFile(filePath, outputFile, presetFile, inPoint, outPoint, workArea, removeUponCompletion, startQueueImmediately)
-  const ENCODE_FILE_ARGS = (a) => [a.path, a.outputPath, a.presetPath, a.inPoint, a.outPoint, a.area, a.removeWhenDone, a.startNow];
+  const ENCODE_FILE_ARGS = (a) => [np(a.path), np(a.outputPath), np(a.presetPath), a.inPoint, a.outPoint, a.area, a.removeWhenDone, a.startNow];
   // encodeProjectItem(clipProjectItem, outputFile, presetFile, workArea, removeUponCompletion, startQueueImmediately)
-  const ENCODE_ITEM_ARGS = (a) => [a.clip, a.outputPath, a.presetPath, a.area, a.removeWhenDone, a.startNow];
+  const ENCODE_ITEM_ARGS = (a) => [a.clip, np(a.outputPath), np(a.presetPath), a.area, a.removeWhenDone, a.startNow];
   // exportSequenceWithArea: exportSequence's documented list with the area last (NOT measured; see the header)
-  const SEQUENCE_AREA_ARGS = (a) => [a.sequence, a.exportType, a.outputPath, a.presetPath, a.area];
+  const SEQUENCE_AREA_ARGS = (a) => [a.sequence, a.exportType, np(a.outputPath), np(a.presetPath), a.area];
 
   /* ---------- values ---------- */
 

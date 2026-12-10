@@ -15,6 +15,13 @@ change):
   QuickTime, DNx MXF, XDCAM MXF) is `AMBIGUOUS` — add `--format quicktime` or pass the
   `.epr` path. Without a running Premiere only the user presets are listed (or set
   `PPRO_PRESET_DIR` to a `systempresets` folder).
+- The panel hands Premiere's encoder every drive-letter path with backslashes (0.8.1). On
+  27.1 b72 a preset path written with forward slashes was not read: `export.encode_item` still
+  answered true and Media Encoder wrote only the audio (`<output>.aac` + `.aac.xmp`). The
+  same call with backslashes rendered the full H.264 file. Media Encoder (`export.encode_item`,
+  a clip or a sequence's own item) also writes `<name><uuid>.m4v` and `.aac` first and the
+  `.mp4` only at the end, after a minute or more: judge the result by the final file and
+  ffprobe (a video stream), not by what the folder holds midway.
 - Refused before anything is sent: an output whose extension the format does not write
   (`.mp4` for H.264 / HEVC, `.mov` for QuickTime, `.wav` …), an existing file without
   `--overwrite` (`CONFIRM_REQUIRED`), a read-only one even with it (Premiere fails with

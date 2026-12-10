@@ -598,6 +598,15 @@ module.exports = function (deps) {
     return true;
   }
 
+  /* ---------- paths ---------- */
+
+  /* A drive-letter path with backslashes only, as Premiere's encoder needs it; any other value as given. Live on
+     27.1 b72 (10 Dec 2026): a preset path written with forward slashes was not read; encodeProjectItem still returned true and
+     wrote only the audio (<output>.aac + .xmp), with backslashes the same call rendered the full MP4. */
+  function nativePath(p) {
+    return typeof p === "string" && /^[A-Za-z]:[\\/]/.test(p) ? p.replace(/\//g, "\\") : p;
+  }
+
   /* ---------- transcripts ---------- */
 
   /* Words in an Adobe transcript document: tokens with type "word" or no type. */
@@ -619,6 +628,6 @@ module.exports = function (deps) {
     checkParams, checkValue, checkObject, checkGuardShape, pyTypeName, requireText, pathProblem, nameProblem,
     hasGuard, readGuid, requireProject, requireSequence, checkGuard, checkFingerprintGuard, fixed6, sha256Hex,
     sha256Bytes, utf8Bytes,
-    runTransaction, countWords,
+    runTransaction, countWords, nativePath,
   };
 };

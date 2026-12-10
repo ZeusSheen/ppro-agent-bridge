@@ -840,7 +840,9 @@ class PanelHarnessTest(unittest.TestCase):
                 self.assertEqual(wait["layers"], layers)
                 chain = [c["matchName"] for c in inspect["tracks"][0]["clips"][0]["components"]]
                 if layers:
-                    self.assertTrue(0.3 <= wait["seconds"] <= 1.5, wait)
+                    # the mock's layers appear 500 ms after it was seeded, not after set_params began: on a slow runner
+                    # most of that time goes to loading the panel (CI on v0.8.0 read 0.2 s), so only the ceiling holds
+                    self.assertTrue(0 <= wait["seconds"] <= 1.5, wait)
                     self.assertNotIn("warning", added)
                     self.assertEqual(out["componentActions"], [{"kind": "insert", "matchName": self.BLUR, "index": 3}])
                     self.assertEqual(chain[2:], ["AE.ADBE Graphic Group", self.BLUR, "AE.ADBE Text"])

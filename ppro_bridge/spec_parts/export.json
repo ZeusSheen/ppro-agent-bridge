@@ -1,7 +1,7 @@
 {
  "apply_ops": {
   "export.encode_file": {
-   "doc": "Queue a media file in Adobe Media Encoder (EncoderManager#encodeFile) to encode with a preset into outputPath, optionally only inSeconds..outSeconds of it. Media Encoder renders the file afterwards: the reply never waits for it (readBack.state returned / pending; watch outputPath). Refused: no Media Encoder (isAMEInstalled false), a missing input or preset, outputPath a folder, its folder missing, an existing file unless overwrite, the input itself as output, a panel that cannot check files. A direct call, not an undo step (Premiere has no Action for it): it runs after the request's transaction and the reply lists it under notUndoable.",
+   "doc": "Queue a media file in Adobe Media Encoder (EncoderManager#encodeFile) to encode with a preset into outputPath, optionally only inSeconds..outSeconds of it. Media Encoder renders the file afterwards: the reply never waits for it (readBack.state returned / pending; watch outputPath). Refused: no Media Encoder (isAMEInstalled false), a missing input or preset, outputPath a folder, its folder missing, an existing file unless overwrite, the input itself as output, a panel that cannot check files. A direct call, not an undo step (Premiere has no Action for it): it runs after the request's transaction and the reply lists it under notUndoable. Drive-letter paths reach the encoder with backslashes, however they were written (on 27.1 b72 a preset path with forward slashes was not read: the call still returned true and only the audio was written, as .aac + .xmp).",
    "properties": {
     "path": {
      "type": "string",
@@ -104,7 +104,7 @@
    "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): export: encode a 2-second range of a test file (AME)"
   },
   "export.encode_item": {
-   "doc": "Queue a project item (a clip or a sequence item) in Adobe Media Encoder (EncoderManager#encodeProjectItem) to encode with a preset into outputPath. encodeProjectItem takes no times: workArea in_out encodes between the item's own in / out marks. Media Encoder renders the file afterwards: the reply never waits for it. Refused as export.encode_file, and a bin or an item that is not in the project. A direct call, not an undo step (Premiere has no Action for it): it runs after the request's transaction and the reply lists it under notUndoable.",
+   "doc": "Queue a project item (a clip, or a sequence's own item: its sequence is rendered) in Adobe Media Encoder (EncoderManager#encodeProjectItem) to encode with a preset into outputPath. encodeProjectItem takes no times: workArea in_out encodes between the item's own in / out marks. Media Encoder renders the file afterwards: the reply never waits for it. Refused as export.encode_file, and a bin or an item that is not in the project. A direct call, not an undo step (Premiere has no Action for it): it runs after the request's transaction and the reply lists it under notUndoable. Drive-letter paths reach the encoder with backslashes, however they were written (on 27.1 b72 a preset path with forward slashes was not read: the call still returned true and only the audio was written, as .aac + .xmp).",
    "properties": {
     "item": {
      "type": "string",
@@ -232,7 +232,7 @@
   },
   "export.sequence_area": {
    "devOnly": "EncoderManager#exportSequenceWithArea is undocumented and left Premiere stuck preparing an export (b72, 9 Dec 2026)",
-   "doc": "Render part of the active sequence inside Premiere (EncoderManager#exportSequenceWithArea, export immediately): area full, in_out (the sequence's in / out, which must be set) or work_area. Runs as an export job like export_sequence {wait: false}: the reply comes once it ended or after 3 s with state running (export_status / export_video --job). EXPERIMENTAL: the argument list is not documented (27.1 b72 refused two guesses); one render at a time. Refused as export.encode_file's output rules, a missing preset, a running export job. A direct call, not an undo step (Premiere has no Action for it): it runs after the request's transaction and the reply lists it under notUndoable.",
+   "doc": "Render part of the active sequence inside Premiere (EncoderManager#exportSequenceWithArea, export immediately): area full, in_out (the sequence's in / out, which must be set) or work_area. Runs as an export job like export_sequence {wait: false}: the reply comes once it ended or after 3 s with state running (export_status / export_video --job). EXPERIMENTAL: the argument list is not documented (27.1 b72 refused two guesses); one render at a time. Refused as export.encode_file's output rules, a missing preset, a running export job. A direct call, not an undo step (Premiere has no Action for it): it runs after the request's transaction and the reply lists it under notUndoable. Drive-letter paths reach the encoder with backslashes, however they were written (on 27.1 b72 a preset path with forward slashes was not read: the call still returned true and only the audio was written, as .aac + .xmp).",
    "properties": {
     "presetPath": {
      "type": "string",

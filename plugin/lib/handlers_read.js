@@ -465,7 +465,7 @@ module.exports = function (deps) {
         exportJobs.listen(job, em, project);
         let promise;
         try {
-          promise = Promise.resolve(em.exportSequence(sequence, type, params.outputPath, preset, !params.workAreaOnly));
+          promise = Promise.resolve(em.exportSequence(sequence, type, core.nativePath(params.outputPath), core.nativePath(preset), !params.workAreaOnly));
         } catch (e) {
           exportJobs.remove(job);
           throw new BridgeError("EXPORT_FAILED", `exportSequence failed (${core.errorMessage(e)}; preset ${preset})`);
@@ -483,7 +483,7 @@ module.exports = function (deps) {
       }
       let ok;
       try {
-        ok = await em.exportSequence(sequence, type, params.outputPath, preset, !params.workAreaOnly);
+        ok = await em.exportSequence(sequence, type, core.nativePath(params.outputPath), core.nativePath(preset), !params.workAreaOnly);
       } catch (e) {
         throw new BridgeError("EXPORT_FAILED", `exportSequence failed (${core.errorMessage(e)}; preset ${preset})`);
       }

@@ -19,7 +19,8 @@
  *                 -> {ok, reply: <panel reply envelope>, transactions: [labels], sideEffects: n}
  *   batch         stdin {steps: [{action, params?, guard?, timeoutSeconds?, waitMs?}], scenario?, ...as call}
  *                 (waitMs: real milliseconds to let pass before that step, for timers such as a mock render)
- *                 -> {ok, replies: [...], transactions: [labels], sideEffects: [n per step]}
+ *                 -> {ok, replies: [...], transactions: [labels], sideEffects: [n per step], encodes: [the encoder's
+ *                    encodeFile / encodeProjectItem calls], exports: [exportSequence calls]}
  *   capabilities  stdin {scenario?, hostVersion?, buildNumber?, hostTable?}   (runs ping {probe: true})
  *                 -> {ok, capabilities, denied, host, hostInfo}
  *   launcher      stdin {broker?, clicks?: n, waitMs?, refused?, unloading?, pluginFolder?, mock?}: Start bridge -
@@ -416,7 +417,8 @@ async function run(args, req) {
         replies.push(await callOnce(bridge, step));
         sideEffects.push(sideEffectsOf(bridge));
       }
-      return withViolations({ ok: true, replies, transactions: mocks.record.transactions.slice(), sideEffects }, mocks, loaded, req);
+      return withViolations({ ok: true, replies, transactions: mocks.record.transactions.slice(), sideEffects,
+        encodes: (mocks.record.encodes || []).slice(), exports: (mocks.record.exports || []).slice() }, mocks, loaded, req);
     }
     case "connection": {
       const page = loaded.page;
