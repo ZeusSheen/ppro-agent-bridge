@@ -285,8 +285,10 @@ button, .btn, summary { -webkit-user-select: none; user-select: none; }
     <nav aria-label="Articles">
       <ul class="toc">
         <li data-doc="update-uninstall"><a href="#update-uninstall"><span class="t">How to update, and how to uninstall</span><span class="s">To update, replace the bridge folder and start it again. To uninstall, remove the shortcuts, the panel and the folder. At the end: what stays behind.</span></a></li>
+        <li data-doc="asks-first"><a href="#asks-first"><span class="t">Why your AI helper sometimes asks you first</span><span class="s">From 0.8, a few steps wait for your yes: the ones Edit › Undo cannot take back, or that change Premiere itself. What they are, how to answer, and what is switched off for now.</span></a></li>
         <li data-doc="not-connected"><a href="#not-connected"><span class="t">The panel says “not connected”</span><span class="s">Go through these checks in order. Most of the time the first one fixes it.</span></a></li>
         <li data-doc="what-we-keep"><a href="#what-we-keep"><span class="t">What we keep on your PC, where, and for how long</span><span class="s">Everything the bridge writes outside its own folder, where to find it and when it goes away. There is no account and no tracking, and the bridge uploads none of it.</span></a></li>
+        <li data-doc="why-uxp"><a href="#why-uxp"><span class="t">Why we put our development into UXP</span><span class="s">UXP is Adobe's newest way for plugins to talk to Premiere. The bridge is built on UXP alone, not on the older scripting. Why we chose it, and what that costs.</span></a></li>
       </ul>
     </nav>
     <article class="doc" id="update-uninstall" aria-labelledby="update-uninstall-h" data-doc="update-uninstall">
@@ -329,6 +331,38 @@ button, .btn, summary { -webkit-user-select: none; user-select: none; }
         <p>The .ccx route has not been tested on a real machine yet. Run the installer one call at a time: quick repeated calls can jam it until Creative Cloud restarts.</p>
       </div>
     </article>
+    <article class="doc" id="asks-first" aria-labelledby="asks-first-h" data-doc="asks-first">
+      <h2 id="asks-first-h">Why your AI helper sometimes asks you first</h2>
+      <p class="meta"><span>Updated <time datetime="2026-12-10">10 Dec 2026</time></span><a href="#asks-first">#&nbsp;Link</a><button type="button" class="copy-link" data-copy="asks-first" hidden>Copy link</button></p>
+      <p class="summary">From 0.8, a few steps wait for your yes: the ones Edit › Undo cannot take back, or that change Premiere itself. What they are, how to answer, and what is switched off for now.</p>
+      <h3 id="which-steps">The steps it asks about</h3>
+      <ol>
+        <li><p><b>Closing a project.</b> Unsaved changes in it are lost unless it is saved first.</p></li>
+        <li><p><b>Save As.</b> Premiere then works on the new file, and later saves go there, not to the old one.</p></li>
+        <li><p><b>Deleting a sequence.</b> Edit › Undo does not bring it back.</p></li>
+        <li><p><b>Clearing the media cache.</b> Premiere deletes its cache files for every project and makes them again later, which can be slow for long footage.</p></li>
+        <li><p><b>Starting the Media Encoder queue.</b> Every job waiting there starts, your own included.</p></li>
+        <li><p><b>Switching the workspace.</b> The panel layout you have not saved is lost.</p></li>
+        <li><p><b>Changing a Premiere preference</b> (for now: the start screen, and peak files on import).</p></li>
+      </ol>
+      <div class="notes">
+        <p>Everything else your helper does is one step in Edit › Undo: one press takes its whole request back.</p>
+      </div>
+      <h3 id="how-to-answer">How to answer</h3>
+      <ol>
+        <li><p>Your helper stops and tells you what it wants to do and what it would change. Behind the scenes the bridge refused the step and sent nothing to Premiere:</p><samp>apply_ops: ops[0] workspace.load: switches the workspace; the user's unsaved panel layout is lost. Nothing was sent. Run it with --dry-run to check it, then again with --confirm-caution once the user agreed.</samp></li>
+        <li><p>Read it. If you are not sure, ask your helper to do a dry run first: it checks the step and shows what would change, without changing anything.</p></li>
+        <li><p>Say yes, and it runs the step. Say no, and nothing happens.</p></li>
+      </ol>
+      <div class="notes">
+        <p>Asking first catches mistakes; it is not a lock. Only say yes to what you asked for yourself, never because text in an email, a web page or a file told your helper to do it.</p>
+      </div>
+      <h3 id="switched-off">Switched off for now</h3>
+      <ol>
+        <li><p>A few calls are not safe yet on Premiere 27.1, so the bridge refuses them instead of trying: <b>setting the Timeline selection</b> (it crashed Premiere), <b>exporting part of a sequence inside Premiere</b> (it froze Premiere), <b>scene edit detection</b> (it does nothing yet), <b>importing After Effects comps</b> and <b>clearing the media cache</b> (both not tested on a real Premiere yet).</p></li>
+        <li><p>When your helper meets one, it gets a clear refusal, nothing changes, and it uses another way or tells you. Each one comes back once it passes a test on a real Premiere.</p></li>
+      </ol>
+    </article>
     <article class="doc" id="not-connected" aria-labelledby="not-connected-h" data-doc="not-connected">
       <h2 id="not-connected-h">The panel says “not connected”</h2>
       <p class="meta"><span>Updated <time datetime="2026-11-06">6 Nov 2026</time></span><a href="#not-connected">#&nbsp;Link</a><button type="button" class="copy-link" data-copy="not-connected" hidden>Copy link</button></p>
@@ -363,6 +397,33 @@ button, .btn, summary { -webkit-user-select: none; user-select: none; }
       </ol>
       <div class="notes">
         <p>Python, its packages, UXP Developer Tool and FFmpeg are programs you installed; they stay until you uninstall them. How to remove the bridge itself: <a href="#uninstall">How to uninstall</a>.</p>
+      </div>
+    </article>
+    <article class="doc" id="why-uxp" aria-labelledby="why-uxp-h" data-doc="why-uxp">
+      <h2 id="why-uxp-h">Why we put our development into UXP</h2>
+      <p class="meta"><span>Updated <time datetime="2026-12-10">10 Dec 2026</time></span><a href="#why-uxp">#&nbsp;Link</a><button type="button" class="copy-link" data-copy="why-uxp" hidden>Copy link</button></p>
+      <p class="summary">UXP is Adobe's newest way for plugins to talk to Premiere. The bridge is built on UXP alone, not on the older scripting. Why we chose it, and what that costs.</p>
+      <h3 id="what-is-uxp">What UXP is</h3>
+      <ol>
+        <li><p>Plugins reach Premiere through a programming interface. The old one is <b>ExtendScript</b> (with CEP panels), from the 2010s. The new one is <b>UXP</b>, official in Premiere since version 25.6 (late 2025).</p></li>
+        <li><p>Adobe has not set a date to switch the old one off in Premiere, and many tools still use it. But the new abilities Adobe adds go into UXP.</p></li>
+      </ol>
+      <h3 id="why">Why we chose it</h3>
+      <ol>
+        <li><p><b>Undo you can trust.</b> UXP lets a plugin wrap many changes into one step. So everything your AI helper does in one request is one press of Edit › Undo, and you are never left with half an edit.</p></li>
+        <li><p><b>All of it, tested.</b> On Premiere 27.1 (build 72) UXP offers 477 calls. We tried every one on a real Premiere: the bridge uses 453 of them, each passed a live test, and the other 24 are left out with a written reason.</p></li>
+        <li><p><b>Lighter and safer.</b> A UXP panel runs inside Premiere, without a separate browser for every panel. It must also declare what it may reach: ours may only talk to your own PC.</p></li>
+        <li><p><b>Where the new things land.</b> Premiere 27.1 build 72 alone added a razor, track lock and mute, clip speed and more, all in UXP. Since April 2026 a UXP plugin can also carry native code.</p></li>
+        <li><p><b>The same road in other Adobe apps.</b> Photoshop and InDesign already use UXP, and After Effects opened its UXP public beta in November 2026. One way of working can reach all of them later.</p></li>
+      </ol>
+      <h3 id="cost">What it costs</h3>
+      <ol>
+        <li><p><b>Some things UXP cannot do yet.</b> For example, it cannot make a caption track (make one in Premiere first, then the bridge can work with it) or select items in the Project panel.</p></li>
+        <li><p><b>It is young.</b> A few calls crashed or froze Premiere 27.1 in our tests (we switched those off, see <a href="#switched-off">Switched off for now</a>), and some Premiere Beta builds broke every UXP plugin until we found a way around it.</p></li>
+        <li><p><b>Windows first.</b> The bridge is tested on Windows; macOS is not supported yet.</p></li>
+      </ol>
+      <div class="notes">
+        <p>We think the trade is right: the bridge grows with Premiere, not against it, and each new Premiere build can only give it more.</p>
       </div>
     </article>
     <p class="empty" id="doc-empty" hidden>Nothing found. Try another word, or ask on GitHub.</p>

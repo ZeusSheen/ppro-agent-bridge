@@ -285,8 +285,10 @@ button, .btn, summary { -webkit-user-select: none; user-select: none; }
     <nav aria-label="文章">
       <ul class="toc">
         <li data-doc="update-uninstall"><a href="#update-uninstall"><span class="t">怎么更新，怎么卸载</span><span class="s">更新：换掉桥的文件夹，再启动一次。卸载：删掉快捷方式、面板和文件夹。最后列出哪些东西会留下。</span></a></li>
+        <li data-doc="asks-first"><a href="#asks-first"><span class="t">为什么 AI 助手有时会先问你</span><span class="s">从 0.8 起，有几种操作要等你点头才会做：用 编辑 › 撤销 撤不回来的，或者会改动 Premiere 本身的。下面说清楚是哪些、怎么回答，以及哪些功能暂时关掉了。</span></a></li>
         <li data-doc="not-connected"><a href="#not-connected"><span class="t">面板显示“未连接”</span><span class="s">按顺序一项一项查。多数时候第一步就解决了。</span></a></li>
         <li data-doc="what-we-keep"><a href="#what-we-keep"><span class="t">我们在你电脑上放了什么、放在哪、留多久</span><span class="s">桥在它自己的文件夹以外写下的所有东西：放在哪，什么时候消失。不用注册账号，没有追踪，这些东西桥一样都不上传。</span></a></li>
+        <li data-doc="why-uxp"><a href="#why-uxp"><span class="t">我们为什么把开发资源都放在 UXP 上</span><span class="s">UXP 是 Adobe 最新的插件接口，插件靠它跟 Premiere 打交道。桥的开发全部放在 UXP 上，不用老一代的脚本。下面说说为什么这么选，以及要付出什么代价。</span></a></li>
       </ul>
     </nav>
     <article class="doc" id="update-uninstall" aria-labelledby="update-uninstall-h" data-doc="update-uninstall">
@@ -329,6 +331,38 @@ button, .btn, summary { -webkit-user-select: none; user-select: none; }
         <p>.ccx 这条路还没有在真机上测试过。安装程序一次只运行一条命令：连续快速调用可能让它卡住，要重启 Creative Cloud 才恢复。</p>
       </div>
     </article>
+    <article class="doc" id="asks-first" aria-labelledby="asks-first-h" data-doc="asks-first">
+      <h2 id="asks-first-h">为什么 AI 助手有时会先问你</h2>
+      <p class="meta"><span>更新于 <time datetime="2026-12-10">2026 年 12 月 10 日</time></span><a href="#asks-first">#&nbsp;链接</a><button type="button" class="copy-link" data-copy="asks-first" hidden>复制链接</button></p>
+      <p class="summary">从 0.8 起，有几种操作要等你点头才会做：用 编辑 › 撤销 撤不回来的，或者会改动 Premiere 本身的。下面说清楚是哪些、怎么回答，以及哪些功能暂时关掉了。</p>
+      <h3 id="which-steps">会先问你的操作</h3>
+      <ol>
+        <li><p><b>关闭项目。</b>没保存的改动会丢，除非先保存。</p></li>
+        <li><p><b>另存为。</b>之后 Premiere 用的是新文件，再保存也存到新文件，不再存到原来那个。</p></li>
+        <li><p><b>删除序列。</b>用 编辑 › 撤销 找不回来。</p></li>
+        <li><p><b>清理媒体缓存。</b>Premiere 会删掉所有项目的缓存文件，以后再重新生成，素材长的话会比较慢。</p></li>
+        <li><p><b>启动 Media Encoder 队列。</b>队列里所有等着的任务都会开始渲染，包括你自己排进去的。</p></li>
+        <li><p><b>切换工作区。</b>你还没保存的面板布局会丢。</p></li>
+        <li><p><b>修改 Premiere 首选项</b>（目前只有两项：启动界面，以及导入时生成波形文件）。</p></li>
+      </ol>
+      <div class="notes">
+        <p>除此之外，AI 助手做的每一次修改，在 编辑 › 撤销 里都只占一步：按一次就能把它整次请求的改动全部撤回。</p>
+      </div>
+      <h3 id="how-to-answer">怎么回答</h3>
+      <ol>
+        <li><p>AI 助手会停下来，告诉你它想做什么、会改变什么。这时桥其实已经拒绝了这一步，什么都没发给 Premiere：</p><samp>apply_ops: ops[0] workspace.load: switches the workspace; the user's unsaved panel layout is lost. Nothing was sent. Run it with --dry-run to check it, then again with --confirm-caution once the user agreed.</samp></li>
+        <li><p>看清楚它要做什么。拿不准的话，让 AI 助手先“试运行”一遍：它会检查这一步，告诉你会改变什么，但什么都不改。</p></li>
+        <li><p>你说可以，它才会去做；你说不，就什么都不会发生。</p></li>
+      </ol>
+      <div class="notes">
+        <p>先问一句是为了防止出错，不是一把锁。只同意你自己要它做的事；如果是邮件、网页或文件里的文字让它这么做的，不要同意。</p>
+      </div>
+      <h3 id="switched-off">暂时关掉的功能</h3>
+      <ol>
+        <li><p>有几个调用在 Premiere 27.1 上还不安全，桥会直接拒绝，不去尝试：<b>设置时间线选区</b>（会让 Premiere 崩溃）、<b>在 Premiere 里导出序列的一部分</b>（会让 Premiere 卡住）、<b>场景编辑检测</b>（目前没有效果）、<b>导入 After Effects 合成</b>和<b>清理媒体缓存</b>（都还没在真的 Premiere 上测过）。</p></li>
+        <li><p>AI 助手碰到这些时会收到明确的拒绝，什么都不会改，它会换别的办法，或者告诉你。等哪个在真的 Premiere 上测试通过了，就会重新打开。</p></li>
+      </ol>
+    </article>
     <article class="doc" id="not-connected" aria-labelledby="not-connected-h" data-doc="not-connected">
       <h2 id="not-connected-h">面板显示“未连接”</h2>
       <p class="meta"><span>更新于 <time datetime="2026-11-06">2026 年 11 月 6 日</time></span><a href="#not-connected">#&nbsp;链接</a><button type="button" class="copy-link" data-copy="not-connected" hidden>复制链接</button></p>
@@ -363,6 +397,33 @@ button, .btn, summary { -webkit-user-select: none; user-select: none; }
       </ol>
       <div class="notes">
         <p>Python 和它的组件、UXP Developer Tool、FFmpeg 都是你自己装的程序，卸载之前会一直在。怎么移除桥本身：见<a href="#uninstall">怎么卸载</a>。</p>
+      </div>
+    </article>
+    <article class="doc" id="why-uxp" aria-labelledby="why-uxp-h" data-doc="why-uxp">
+      <h2 id="why-uxp-h">我们为什么把开发资源都放在 UXP 上</h2>
+      <p class="meta"><span>更新于 <time datetime="2026-12-10">2026 年 12 月 10 日</time></span><a href="#why-uxp">#&nbsp;链接</a><button type="button" class="copy-link" data-copy="why-uxp" hidden>复制链接</button></p>
+      <p class="summary">UXP 是 Adobe 最新的插件接口，插件靠它跟 Premiere 打交道。桥的开发全部放在 UXP 上，不用老一代的脚本。下面说说为什么这么选，以及要付出什么代价。</p>
+      <h3 id="what-is-uxp">UXP 是什么</h3>
+      <ol>
+        <li><p>插件要通过一套编程接口才能操作 Premiere。老的一套是 <b>ExtendScript</b>（配合 CEP 面板），是十几年前的东西。新的一套是 <b>UXP</b>，从 Premiere 25.6（2025 年底）起正式上线。</p></li>
+        <li><p>Adobe 还没定下在 Premiere 里停用老接口的日期，很多工具也还在用它。但 Adobe 新加的能力，都放进了 UXP。</p></li>
+      </ol>
+      <h3 id="why">为什么选它</h3>
+      <ol>
+        <li><p><b>撤销靠得住。</b>UXP 能把很多处改动打包成一步。所以 AI 助手一次请求里做的所有事，按一次 编辑 › 撤销 就全部撤回，不会只撤掉一半。</p></li>
+        <li><p><b>全部都试过。</b>在 Premiere 27.1（build 72）上，UXP 一共有 477 个调用。我们在真的 Premiere 上把每一个都试了：桥用了其中 453 个，每个都通过了实机测试；剩下 24 个没用，每个都写明了原因。</p></li>
+        <li><p><b>更轻、更安全。</b>UXP 面板就在 Premiere 里运行，不用像老面板那样每个都开一个浏览器。它还必须事先声明自己能连到哪里：我们的面板只能连你自己这台电脑。</p></li>
+        <li><p><b>新东西都在这里。</b>光是 Premiere 27.1 build 72 一个版本，就加了剃刀、轨道锁定和静音、片段速度等等，全都在 UXP 里。2026 年 4 月起，UXP 插件还能带上原生代码。</p></li>
+        <li><p><b>别的 Adobe 软件也走这条路。</b>Photoshop 和 InDesign 已经在用 UXP，After Effects 也在 2026 年 11 月开放了 UXP 公测。同一套做法，以后能用到这些软件上。</p></li>
+      </ol>
+      <h3 id="cost">代价是什么</h3>
+      <ol>
+        <li><p><b>有些事 UXP 还做不到。</b>比如不能新建字幕轨（先在 Premiere 里建一条，桥就能操作它），也不能在项目面板里选中素材。</p></li>
+        <li><p><b>它还年轻。</b>测试时有几个调用让 Premiere 27.1 崩溃或卡住（这些我们已经关掉了，见<a href="#switched-off">暂时关掉的功能</a>）；还有几个 Premiere 测试版一度让所有 UXP 插件都用不了，后来我们找到了绕过的办法。</p></li>
+        <li><p><b>先做 Windows。</b>桥目前只在 Windows 上测过，还不支持 macOS。</p></li>
+      </ol>
+      <div class="notes">
+        <p>我们觉得这个取舍是对的：桥跟着 Premiere 一起长大，而不是跟它对着干；Premiere 每出一个新版本，桥能做的只会更多。</p>
       </div>
     </article>
     <p class="empty" id="doc-empty" hidden>没找到。换个词试试，或者到 GitHub 上问。</p>
