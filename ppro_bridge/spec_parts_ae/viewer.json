@@ -1,0 +1,201 @@
+{
+ "apply_ops": {
+  "viewer.open": {
+   "doc": "Open a comp (compId / comp), a comp or footage item (itemId) or an AV layer (layerId, its Layer viewer) in a viewer (openInViewer).",
+   "properties": {
+    "compId": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "comp": {
+     "type": "string"
+    },
+    "itemId": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "layerId": {
+     "type": "integer",
+     "minimum": 1
+    }
+   },
+   "requireOneOf": [
+    [
+     "compId",
+     "comp",
+     "itemId",
+     "layerId"
+    ]
+   ],
+   "readBack": "the active viewer's type",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  },
+  "viewer.set": {
+   "doc": "Set the active viewer's active view (0-based) and whether it is maximised.",
+   "properties": {
+    "props": {
+     "type": "object",
+     "required": true,
+     "properties": {
+      "activeViewIndex": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "maximized": {
+       "type": "boolean"
+      }
+     }
+    }
+   },
+   "readBack": "every setting given",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  },
+  "view.set_options": {
+   "doc": "Set a view's options in the active viewer: zoom (1 = 100%), channels, fast previews, exposure, checkerboards, rulers, guides (visible, locked, snap).",
+   "properties": {
+    "view": {
+     "type": "integer",
+     "minimum": 0,
+     "doc": "0-based view of the active viewer; default: its active view"
+    },
+    "props": {
+     "type": "object",
+     "required": true,
+     "properties": {
+      "zoom": {
+       "type": "number",
+       "minimum": 0.01,
+       "maximum": 64
+      },
+      "channels": {
+       "type": "string",
+       "enum": [
+        "CHANNEL_ALPHA",
+        "CHANNEL_ALPHA_BOUNDARY",
+        "CHANNEL_ALPHA_OVERLAY",
+        "CHANNEL_BLUE",
+        "CHANNEL_BLUE_COLORIZE",
+        "CHANNEL_GREEN",
+        "CHANNEL_GREEN_COLORIZE",
+        "CHANNEL_RED",
+        "CHANNEL_RED_COLORIZE",
+        "CHANNEL_RGB",
+        "CHANNEL_RGB_STRAIGHT"
+       ]
+      },
+      "fastPreview": {
+       "type": "string",
+       "enum": [
+        "FP_ADAPTIVE_RESOLUTION",
+        "FP_DRAFT",
+        "FP_FAST_DRAFT",
+        "FP_OFF",
+        "FP_WIREFRAME"
+       ]
+      },
+      "exposure": {
+       "type": "number",
+       "minimum": -40,
+       "maximum": 40
+      },
+      "checkerboards": {
+       "type": "boolean"
+      },
+      "rulers": {
+       "type": "boolean"
+      },
+      "guidesVisibility": {
+       "type": "boolean"
+      },
+      "guidesLocked": {
+       "type": "boolean"
+      },
+      "guidesSnap": {
+       "type": "boolean"
+      }
+     }
+    }
+   },
+   "readBack": "every option given",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  },
+  "viewer.activate": {
+   "doc": "Bring the active viewer and one of its views to the front (Viewer#setActive, View#setActive).",
+   "properties": {
+    "view": {
+     "type": "integer",
+     "minimum": 0
+    }
+   },
+   "readBack": "the view is active",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  }
+ },
+ "query": {
+  "app": {
+   "doc": "After Effects itself: name, version, build, beta, language, memory in use, GPU acceleration types, effect and font counts, the open project's file.",
+   "properties": {}
+  },
+  "viewer": {
+   "doc": "The active viewer: type (composition / layer / footage), views and each view's options.",
+   "properties": {}
+  },
+  "preference": {
+   "doc": "Read one After Effects preference (Preferences#getPrefAs*): section, key, the type to read it as and the preferences file. Read only.",
+   "properties": {
+    "section": {
+     "type": "string",
+     "required": true,
+     "doc": "As in After Effects' preferences file, e.g. \"Main Pref Section v2\""
+    },
+    "key": {
+     "type": "string",
+     "required": true
+    },
+    "as": {
+     "type": "string",
+     "enum": [
+      "bool",
+      "float",
+      "long",
+      "string"
+     ],
+     "default": "string"
+    },
+    "prefType": {
+     "type": "string",
+     "enum": [
+      "PREF_Type_MACHINE_INDEPENDENT",
+      "PREF_Type_MACHINE_INDEPENDENT_COMPOSITION",
+      "PREF_Type_MACHINE_INDEPENDENT_OUTPUT",
+      "PREF_Type_MACHINE_INDEPENDENT_RENDER",
+      "PREF_Type_MACHINE_SPECIFIC",
+      "PREF_Type_MACHINE_SPECIFIC_EFFECTS",
+      "PREF_Type_MACHINE_SPECIFIC_EXPRESSION_SNIPPETS",
+      "PREF_Type_MACHINE_SPECIFIC_PAINT",
+      "PREF_Type_MACHINE_SPECIFIC_SCRIPT_SNIPPETS",
+      "PREF_Type_MACHINE_SPECIFIC_TEXT"
+     ],
+     "default": "PREF_Type_MACHINE_SPECIFIC"
+    }
+   }
+  },
+  "setting": {
+   "doc": "Read one After Effects setting (Settings#getSetting): section and key. Read only.",
+   "properties": {
+    "section": {
+     "type": "string",
+     "required": true
+    },
+    "key": {
+     "type": "string",
+     "required": true
+    }
+   }
+  },
+  "selection": {
+   "doc": "What the user has selected: project items, and in the active comp its time, selected layers (id, index, name) and selected properties (layer id, matchName path); the active tool.",
+   "properties": {}
+  }
+ }
+}

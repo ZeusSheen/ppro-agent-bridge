@@ -13,6 +13,7 @@ import time
 from pathlib import Path
 
 FIXED_FILES = ("index.html", "main.js", "manifest.json")
+AE_FIXED_FILES = ("main.js", "manifest.json")  # plugin_ae (0.9): a command-only plugin has no index.html
 FNV_OFFSET = 0x811C9DC5
 FNV_PRIME = 0x01000193
 SETTLED_NS = 2_000_000_000  # a hash is cached only once every file is this much older than now (a racy write)
@@ -24,15 +25,15 @@ def _fnv1a(h: int, data: bytes) -> int:
     return h
 
 
-def code_hash(plugin_dir, cache=None) -> str | None:
+def code_hash(plugin_dir, cache=None, fixed=FIXED_FILES) -> str | None:
     """The panel code hash of a plugin folder; None when the folder or one of the fixed files is missing.
     cache: a JSON file (best effort: unreadable, stale or unwritable is the same as none) holding the last hash with
     the folder and every hashed file's size and modification time; when they all still match, that hash is returned
     without reading the files."""
     root = Path(plugin_dir)
-    if not root.is_dir() or not all((root / f).is_file() for f in FIXED_FILES):
+    if not root.is_dir() or not all((root / f).is_file() for f in fixed):
         return None
-    rel = list(FIXED_FILES)
+    rel = list(fixed)
     lib = root / "lib"
     if lib.is_dir():
         rel += [f"lib/{p.name}" for p in lib.iterdir() if p.is_file() and p.suffix == ".js"]
@@ -47,7 +48,7 @@ def code_hash(plugin_dir, cache=None) -> str | None:
         except (OSError, ValueError):
             pass
     try:
-        h = hash_files({name: (root / name).read_bytes() for name in rel})
+        h = hash_files({name: (root / name).read_bytes() for name in rel}, fixed)
     except OSError:
         return None
     if key and h and time.time_ns() - max(f[2] for f in key["files"]) > SETTLED_NS:
@@ -73,12 +74,12 @@ def _store(cache: Path, doc: dict):
             pass
 
 
-def hash_files(files: dict) -> str | None:
+def hash_files(files: dict, fixed=FIXED_FILES) -> str | None:
     """The same hash over in-memory files {relative POSIX path: bytes}, e.g. a .ccx package before it is written.
     Only the files the panel hashes count; None when one of the fixed files is missing."""
-    if not all(f in files for f in FIXED_FILES):
+    if not all(f in files for f in fixed):
         return None
-    hashed = [n for n in files if n in FIXED_FILES or (n.startswith("lib/") and n.count("/") == 1
+    hashed = [n for n in files if n in fixed or (n.startswith("lib/") and n.count("/") == 1
                                                          and n.endswith(".js"))]
     h = FNV_OFFSET
     for name in sorted(hashed):

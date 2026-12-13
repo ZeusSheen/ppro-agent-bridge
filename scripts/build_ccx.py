@@ -2,7 +2,7 @@
 
     python scripts/build_ccx.py [--out DIR] [--dev] [--id ID --name NAME]
 
-Writes <out>/agent-bridge-<VERSION>.ccx (default out: dist/); ppro_bridge/ccx.py says what goes in and what changes
+Writes <out>/video-agent-bridge-<VERSION>.ccx (default out: dist/); ppro_bridge/ccx.py says what goes in and what changes
 on the way (`host` as one object, build.js `dev: false, packaged: true` - dev stays true with --dev - and
 launcher.json naming this checkout's start_bridge.bat). Refuses, writing nothing, when VERSION and the manifest
 version differ, the manifest's network rule is not exactly ["ws://localhost/"], its launchProcess may not start a
@@ -13,7 +13,7 @@ manifest must parse with one host object, build.js must say the flags asked for,
 start_bridge.bat, and every file main.js, index.html and the lib modules load must be in it. Prints the UPIA command
 that installs it; runs nothing. --id and --name make a test package with another plugin id and name (and menu label),
 so UXP does not take it for the panel UXP Developer Tool loads; the panel still introduces itself to the broker as
-the Agent Bridge, whose one-live-panel rule applies to both.
+the Video Agent Bridge, whose one-live-panel rule applies to both.
 """
 
 import argparse
@@ -201,7 +201,7 @@ def main(argv=None) -> int:
           + upia_command("/remove", name) + "\n  " + upia_command("/install", package))
     if args.id:
         print(f"Test package {done['id']} ({done['name']}): UXP keeps it apart from the panel UXP Developer Tool "
-              "loads, but the broker still takes one live Agent Bridge panel at a time.")
+              "loads, but the broker still takes one live Video Agent Bridge panel at a time.")
     else:
         print(f"Same plugin id ({done['id']}) as the panel UXP Developer Tool loads from plugin/: unload that one "
               "first (start_bridge.bat's loader leaves a connected packaged panel alone).")

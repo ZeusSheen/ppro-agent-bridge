@@ -61,7 +61,7 @@ def build_server(rpc, all_tools=None):
             raise MCPError(INVALID_PARAMS, redact.scrub(str(e))) from None
         return types.CallToolResult.model_validate(result)
 
-    return Server("ppro-agent-bridge", version=VERSION, title="Premiere Pro Agent Bridge",
+    return Server("ppro-agent-bridge", version=VERSION, title="Video Agent Bridge",
                   instructions=tools.instructions(all_tools), on_list_tools=on_list_tools,
                   on_call_tool=on_call_tool)
 

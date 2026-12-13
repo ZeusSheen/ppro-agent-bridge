@@ -71,6 +71,7 @@ META = ("find_tool", "describe_tool", "run_tool")
 OUTPUT_DESTS = {"output", "dir", "out_dir", "render_dir", "report"}  # options naming a file or folder to write
 HIDDEN = {"remove_items": {"confirm_ripple"},  # `confirm: true` gives it
           "apply_ops": {"confirm_caution"},  # `confirm: true` gives it
+          "ae": {"confirm_caution"},  # the same
           "transcribe": {"digest"},  # its digest is text after the JSON: use transcript_digest
           "transcript_digest": {"json", "min_conf"}}  # always --json; min_conf only flags the text form
 FORCED = {"transcript_digest": ["--json"]}
@@ -80,12 +81,14 @@ FORCED = {"transcript_digest": ["--json"]}
 class Gate:
     """`mode`: dry_run (run it as a dry run), refuse (no dry run: CONFIRM_REQUIRED, nothing sent) or probe (dry run
     first; gated only when the dry run shows `prune`). `when(args)`: whether the gate applies (default: always).
-    `condition`: how the description words `when`. `confirm_sets`: arguments a confirmed call adds."""
+    `condition`: how the description words `when`. `confirm_sets`: arguments a confirmed call adds. `refuse_when(args)`:
+    a dry_run gate's calls that have no dry run, so they are refused instead."""
     mode: str
     reason: str
     when: object = None
     condition: str = ""
     confirm_sets: dict = field(default_factory=dict)
+    refuse_when: object = None
 
 
 def _exists(path) -> bool:
@@ -105,6 +108,11 @@ def _removes(args) -> bool:
     except Exception:  # noqa: BLE001  (a missing file, bad JSON, a wrong shape: the dry run reports it)
         return True
     return any(not isinstance(o, dict) or o.get("op") in ops.REMOVING_OPS for o in listed)
+
+
+def _ae_removes(args) -> bool:
+    from .. import ae_cli
+    return ae_cli.removes_or_caution(args)
 
 
 GATES = {
@@ -145,6 +153,12 @@ GATES = {
                         when=lambda a: a.get("mode") == "insert", condition="with `mode: insert`"),
     "import_transcript": Gate("refuse", "replaces the transcript the clip already has",
                               when=lambda a: bool(a.get("replace")), condition="with `replace`"),
+    "ae": Gate("dry_run", "removes what an op names, or changes the After Effects project or After Effects itself "
+               "outside Edit > Undo", when=lambda a: _ae_removes(a), confirm_sets={"confirm_caution": True},
+               condition="for apply_ops, when an op removes something (layer.remove, item.remove, ...) or is a caution "
+                         "op (project.set, property.set_expression, project.reduce, ...); save_project, render, "
+                         "render_pause, render_stop and purge have no dry run and are refused",
+               refuse_when=lambda a: a.get("name") != "apply_ops"),
     "apply_ops": Gate("dry_run", "removes what that op names, or changes the user's work or Premiere itself outside "
                       "Edit > Undo", when=_removes, confirm_sets={"confirm_caution": True},
                       condition="when an op removes something (marker.remove) or is a caution op (project.close, "
@@ -549,9 +563,9 @@ def _plan_status(data: dict) -> str:
     return "committed_unverified" if "unverified" in bad else "failed"
 
 
-def status_of(tool: Tool, reply: dict, dry_run: bool = False) -> str:
+def status_of(tool: Tool, reply: dict, dry_run: bool = False, args: dict | None = None) -> str:
     """read | dry_run | verified | committed_unverified | partial | unknown | failed, from the reply's outcome and
-    `verified` (see the module doc)."""
+    `verified` (see the module doc). For `ae`, the After Effects action named in `args` says whether it reads."""
     if reply.get("ok") is False and ("error" in reply or "code" in reply):
         return {"partial": "partial", "unknown": "unknown",
                 "committed": "committed_unverified"}.get(reply.get("outcome"), "failed")
@@ -562,7 +576,10 @@ def status_of(tool: Tool, reply: dict, dry_run: bool = False) -> str:
         return _plan_status(data)
     if "verified" in data:
         return "verified" if data["verified"] is True else "committed_unverified"
-    return "read" if tool.kind == "read" else "committed_unverified"
+    kind = tool.kind
+    if tool.name == "ae" and isinstance(args, dict):
+        kind = (spec.action(f"ae.{args.get('name')}") or {}).get("kind", kind)
+    return "read" if kind == "read" else "committed_unverified"
 
 
 def _confirm_call(tool: Tool, args: dict, via: str | None) -> dict:
@@ -586,12 +603,14 @@ def _gated(tool: Tool, args: dict, rpc, via: str | None) -> tuple[dict, bool]:
     if confirm:
         return _execute(tool, args, rpc, gate.confirm_sets), False
     confirm_call = _confirm_call(tool, args, via)
-    if gate.mode == "refuse":
+    if gate.mode == "refuse" or (gate.refuse_when is not None and gate.refuse_when(args)):
         tool.parser.parse_args(_argv(tool, args))  # bad arguments are reported as such, not as a missing confirm
-        return {"ok": False, "error": f"{tool.name} {gate.reason}; there is no dry run, so it needs confirm: true. "
-                                      "Nothing was sent.",
-                "code": "CONFIRM_REQUIRED", "outcome": "not_committed", "sent": False,
-                "hint": "Check the timeline first (list_items), then make the call in confirmCall.",
+        what, hint = f"{tool.name} {gate.reason}", "Check the timeline first (list_items), then make the call in confirmCall."
+        if tool.name == "ae":
+            what = f"ae {args.get('name')}: {spec.action('ae.' + args['name'])['caution']}"
+            hint = "Ask the user first, then make the call in confirmCall."
+        return {"ok": False, "error": f"{what}; there is no dry run, so it needs confirm: true. Nothing was sent.",
+                "code": "CONFIRM_REQUIRED", "outcome": "not_committed", "sent": False, "hint": hint,
                 "confirmCall": confirm_call}, False
     reply = _execute(tool, dict(args, dry_run=True), rpc)
     if not reply.get("ok") and "error" in reply:
@@ -687,7 +706,7 @@ def _call(tool: Tool, args: dict, rpc, via: str | None = None) -> dict:
     if not isinstance(reply, dict):
         reply = {"ok": True, "data": reply}
     if "status" not in reply:
-        reply = dict(reply, status=status_of(tool, reply, dry))
+        reply = dict(reply, status=status_of(tool, reply, dry, args if isinstance(args, dict) else None))
     return reply
 
 

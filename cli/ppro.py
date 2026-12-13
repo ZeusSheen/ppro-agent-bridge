@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ppro — the Agent Bridge CLI (0.3.3 entry point; the code lives in the ppro_bridge package).
+ppro — the Video Agent Bridge CLI (0.3.3 entry point; the code lives in the ppro_bridge package).
 
   python ppro.py <command> …          (from cli/)
   python cli/ppro.py <command> …      (from the repo root; same as: python -m ppro_bridge <command> …)

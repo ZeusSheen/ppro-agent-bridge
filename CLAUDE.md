@@ -1,6 +1,6 @@
 # Project memory
 
-This repository is an agent bridge for Adobe Premiere Pro. Its operating manual is the ppro-bridge skill
+This repository is the Video Agent Bridge for Adobe Premiere and After Effects. Its operating manual is the ppro-bridge skill
 (`.claude/skills/ppro-bridge/SKILL.md`, master copy `SKILL.md` in this folder), with one file per topic in
 `manual/`. It is not imported here on purpose: the skill loads when a task needs Premiere, so a session that does
 not touch Premiere does not carry it.

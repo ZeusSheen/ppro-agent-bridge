@@ -237,7 +237,8 @@ class RealMachine:
         if link is None:
             folder = "Desktop" if kind == "desktop" else "Startup"
             return False, f"Could not find your {folder} folder.", ""
-        return True, "", str(doctor.make_shortcut(link.parent, minimized=minimized))
+        self._links[kind] = made = doctor.make_shortcut(link.parent, minimized=minimized)  # not a former name's link
+        return True, "", str(made)
 
     def _shortcut_desktop(self):
         """The desktop shortcut, and the same one in the Start menu (best effort: the desktop one is what counts)."""
@@ -247,8 +248,8 @@ class RealMachine:
         try:
             menu = doctor.make_shortcut(doctor.start_menu_shortcut().parent, minimized=False)
         except (OSError, subprocess.SubprocessError):
-            return True, "Created the 'Premiere Agent Bridge' shortcut on the desktop (not in the Start menu).", output
-        return True, "Created the 'Premiere Agent Bridge' shortcut on the desktop and in the Start menu.", \
+            return True, "Created the 'Video Agent Bridge' shortcut on the desktop (not in the Start menu).", output
+        return True, "Created the 'Video Agent Bridge' shortcut on the desktop and in the Start menu.", \
             f"{output}\n{menu}"
 
     def _autostart_on(self):
@@ -404,7 +405,7 @@ class DemoMachine:
 
     def _shortcut_desktop(self):
         self._shortcuts["desktop"] = True
-        return True, "Created the 'Premiere Agent Bridge' shortcut on the desktop.", "(demo)"
+        return True, "Created the 'Video Agent Bridge' shortcut on the desktop.", "(demo)"
 
     def _autostart_on(self):
         self._shortcuts["autostart"] = True
@@ -725,7 +726,7 @@ def _alert(text: str) -> None:
         return
     try:
         import ctypes
-        ctypes.windll.user32.MessageBoxW(None, text, "Premiere Agent Bridge setup", 0x10)  # MB_ICONERROR
+        ctypes.windll.user32.MessageBoxW(None, text, "Video Agent Bridge setup", 0x10)  # MB_ICONERROR
     except (ImportError, AttributeError, OSError):
         pass
 
@@ -744,7 +745,7 @@ def main(argv=None) -> int:
         _alert(f"Cannot start the setup window on 127.0.0.1:{args.port}: {e}\n\n"
                "Run setup_bridge.bat --console for the same checks as text.")
         return 1
-    print(f"Premiere Agent Bridge setup{' (demo)' if args.demo else ''}: {server.url}", flush=True)
+    print(f"Video Agent Bridge setup{' (demo)' if args.demo else ''}: {server.url}", flush=True)
     print("Close the setup window (or press Ctrl+C here) to stop.", flush=True)
     try:
         while not server.wait(0.5):

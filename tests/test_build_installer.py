@@ -27,7 +27,7 @@ _spec = importlib.util.spec_from_file_location("_test_build_installer", REPO / "
 bi = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(bi)
 
-ISS = (REPO / "installer" / "PremiereAgentBridge.iss").read_text(encoding="utf-8")
+ISS = (REPO / "installer" / "VideoAgentBridge.iss").read_text(encoding="utf-8")
 EMBED_PTH = "python312.zip\r\n.\r\n\r\n# Uncomment to run site.main() automatically\r\n#import site\r\n"
 PIN = {"version": "3.12.10", "url": "https://www.python.org/ftp/python/3.12.10/python-3.12.10-embeddable-amd64.zip",
        "sha256": "", "pth": "python312._pth", "file": "python-3.12.10-embeddable-amd64.zip",
@@ -55,10 +55,11 @@ def make_export(root: Path, version="0.7.0", dev=False) -> Path:
                 "cli/ppro.py", "plugin/index.html", "plugin/lib/core.js", ".claude/skills/ppro-bridge/SKILL.md"):
         write(app / rel)
     write(app / "ppro_bridge" / "bridge.ico", b"\0\0\1\0")
-    write(app / "plugin" / "manifest.json", json.dumps({"version": version}))
-    write(app / "plugin" / "lib" / "build.js", f"module.exports = {{ dev: {'true' if dev else 'false'} }};\n")
-    write(parent / "1 Install Premiere Agent Bridge.bat", "@echo off\r\n")
-    write(parent / "2 Start Premiere Agent Bridge.bat", "@echo off\r\n")
+    for folder in ("plugin", "plugin_ae"):
+        write(app / folder / "manifest.json", json.dumps({"version": version}))
+        write(app / folder / "lib" / "build.js", f"module.exports = {{ dev: {'true' if dev else 'false'} }};\n")
+    write(parent / "1 Install Video Agent Bridge.bat", "@echo off\r\n")
+    write(parent / "2 Start Video Agent Bridge.bat", "@echo off\r\n")
     return parent
 
 
@@ -101,11 +102,11 @@ class FakeTools:
             pass
         elif cmd[-3].endswith("build_ccx.py") or (len(cmd) > 3 and cmd[3].endswith("build_ccx.py")):
             out = Path(cmd[cmd.index("--out") + 1])
-            write(out / "agent-bridge-0.7.0.ccx", b"PK")
+            write(out / "video-agent-bridge-0.7.0.ccx", b"PK")
         elif Path(cmd[0]).name.lower() == "iscc.exe":
             out = Path(next(c for c in cmd if c.startswith("/O"))[2:])
             if self.iscc_writes:
-                write(out / "PremiereAgentBridge-Setup-0.7.0.exe", b"MZ fake setup")
+                write(out / "VideoAgentBridge-Setup-0.7.0.exe", b"MZ fake setup")
         else:
             self.test.fail(f"unexpected command: {cmd}")
         return SimpleNamespace(returncode=0, stdout="ok\n")
@@ -372,6 +373,9 @@ class ExportTest(Workspace):
         write(app / "plugin" / "lib" / "build.js", "module.exports = { dev: true };\n")
         self.assertIn("dev: true", self.problems())
         self.assertEqual(bi.check_export(app, allow_dev=True), "0.7.0")
+        write(app / "plugin" / "lib" / "build.js", "module.exports = { dev: false };\n")
+        write(app / "plugin_ae" / "lib" / "build.js", "module.exports = { dev: true };\n")
+        self.assertIn("plugin_ae/lib/build.js says dev: true", self.problems())
         write(app / "ppro_bridge" / "__pycache__" / "x.pyc")
         write(app / "python" / "python.exe")
         (app / "LICENSE").unlink()
@@ -452,7 +456,7 @@ class StagingTest(Workspace):
         iscc = write(self.root / "inno" / "ISCC.exe", b"MZ")
         write(self.root / "inno" / "Languages" / "ChineseSimplified.isl", "; zh")
         summary = self.build(iscc=str(iscc))
-        setup = self.root / "dist" / "PremiereAgentBridge-Setup-0.7.0.exe"
+        setup = self.root / "dist" / "VideoAgentBridge-Setup-0.7.0.exe"
         self.assertTrue(summary["compiled"])
         self.assertEqual(summary["setup"], str(setup))
         self.assertEqual((self.root / "dist" / (setup.name + ".sha256")).read_text(encoding="ascii"),
@@ -593,6 +597,16 @@ class IssTest(unittest.TestCase):
         self.assertIn('Parameters: "-I -m ppro_bridge.setup_ui"', self.section("Run"))
         self.assertIn("postinstall", self.section("Run"))
 
+    def test_an_upgrade_takes_over_the_former_names_shortcuts(self):
+        former = doctor.FORMER_SHORTCUT_NAME[:-len(".lnk")]
+        self.assertIn("#define FormerName " + json.dumps(former), ISS)
+        self.assertIn("UsePreviousAppDir=yes", ISS)  # an upgrade stays in the folder it was in
+        code = self.section("Code")
+        self.assertRegex(code, r"if CurStep = ssPostInstall then\s+TakeOverFormerShortcuts\(\);")
+        for folder, name in (("userprograms", ""), ("userprograms", " Setup"), ("userdesktop", ""), ("userstartup", "")):
+            self.assertIn(f"TakeOverFormerShortcut(ExpandConstant('{{{folder}}}\\{{#FormerName}}{name}.lnk'), "
+                          f"ExpandConstant('{{{folder}}}\\{{#AppName}}{name}.lnk'));", code)
+
     def test_uninstall_keeps_the_bridge_data_unless_asked(self):
         code = self.section("Code")
         self.assertIn("'.ppro-agent-bridge'", code)
@@ -712,6 +726,18 @@ class StartScriptsTest(unittest.TestCase):
         write(tmp / "python" / "python.exe", b"MZ")
         self.assertEqual(chosen(), f"PAB={tmp}\\python\\python.exe")
 
+    @unittest.skipUnless(os.name == "nt", "cmd.exe")
+    def test_the_after_effects_script_adds_load_ae(self):
+        tmp = Path(tempfile.mkdtemp(prefix="ppro bat (x) "))
+        self.addCleanup(shutil.rmtree, tmp, True)
+        for name in ("start_bridge.bat", "start_bridge_ae.bat"):
+            shutil.copyfile(REPO / name, tmp / name)
+        write(tmp / "broker" / "broker.py", "import sys; print('ARGS', sys.argv[1:])")
+        for name, args in (("start_bridge.bat", ["--load-panel"]), ("start_bridge_ae.bat", ["--load-panel", "--load-ae"])):
+            out = subprocess.run(["cmd", "/d", "/c", str(tmp / name)], capture_output=True, text=True, timeout=60,
+                                 cwd=str(tmp), input="\n")  # the key its pause waits for
+            self.assertIn(f"ARGS {args}", out.stdout, name)
+
 
 
 class BundledPythonIsolatedTest(unittest.TestCase):
@@ -720,7 +746,7 @@ class BundledPythonIsolatedTest(unittest.TestCase):
 
     def test_every_bundled_python_command_line_is_isolated(self):
         bad = []
-        for rel in ("installer/PremiereAgentBridge.iss", "start_bridge.bat", "setup_bridge.bat"):
+        for rel in ("installer/VideoAgentBridge.iss", "start_bridge.bat", "setup_bridge.bat"):
             for n, line in enumerate((REPO / rel).read_text(encoding="utf-8").splitlines(), 1):
                 code = line.split(";", 1)[0] if rel.endswith(".iss") and line.lstrip().startswith(";") else line
                 if code.lstrip().lower().startswith(("rem", ";", "if exist", "set ")):

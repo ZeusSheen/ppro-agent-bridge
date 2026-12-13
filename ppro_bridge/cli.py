@@ -46,7 +46,7 @@ Usage (from the repo root: python -m ppro_bridge <command> …; from cli/: pytho
   query         --what clips|clip|markers|bins|sequence [--track V1] [--at s] [--from s --to s] [--bin path]
                 [--params '{"name": value}']   a read's own params as JSON, for reads without options of their own
 
-Requires: Python 3.10+, `pip install websockets`, broker running, Premiere open with the Agent Bridge panel
+Requires: Python 3.10+, `pip install websockets`, broker running, Premiere open with the Video Agent Bridge panel
 loaded. Optional: ffprobe on PATH (fit/fill scaling, audio detection), Pillow (contact sheets).
 """
 
@@ -98,7 +98,7 @@ class _Skipped:
 def build_parser(only: str | None = None) -> argparse.ArgumentParser:
     """The CLI's parser; only: build just that subcommand (main does, when argv names one: the other 56 cost ~10 ms
     per call), with the same usage, help and errors for it."""
-    parser = argparse.ArgumentParser(prog="ppro", description="Agent Bridge CLI for Premiere Pro",
+    parser = argparse.ArgumentParser(prog="ppro", description="Video Agent Bridge CLI for Premiere Pro",
                                      formatter_class=_Formatter)
     sub = parser.add_subparsers(dest="action", required=True)
 
@@ -652,8 +652,24 @@ def build_parser(only: str | None = None) -> argparse.ArgumentParser:
                     help='That read\'s own params as a JSON object ({"name": value, ...}), inline or in a JSON file: '
                          "for the reads without options of their own (checked against the spec)")
 
+    from . import ae_cli
+    pae_ = add("ae", help="After Effects (0.9): run one of its actions (ping, inspect, frame, query, apply_ops, render, "
+                          "save_project, ...) with its params as JSON; see ppro_bridge/actions_ae.json")
+    pae_.add_argument("name", choices=ae_cli.action_names(), help="The After Effects action")
+    pae_.add_argument("--params", default=None, help="The action's params: a JSON object inline, or a JSON file")
+    pae_.add_argument("--json", default=None, help="apply_ops: the ops, a JSON list ([{\"op\": ...}] or {\"ops\": [...]}) "
+                                                  "inline or in a file")
+    pae_.add_argument("--what", default=None, help="query: the read (comp, layer, text, render_queue, ...)")
+    pae_.add_argument("--dry-run", action="store_true", help="apply_ops: check and resolve every op; change nothing")
+    pae_.add_argument("--confirm-caution", action="store_true",
+                      help="Run a caution action (save_project, render, render_stop, render_pause, purge) or caution "
+                           "ops (project.set, property.set_expression, project-wide clean-ups). Ask the user first")
+    pae_.add_argument("--label", default=None, help="apply_ops: the Edit > Undo label")
+    pae_.add_argument("--project", default=None, help="Refuse unless the open After Effects project has this name")
+    pae_.add_argument("--project-prefix", default=None, help="Refuse unless the open project's name starts with this")
+
     for name, sp in sub.choices.items():
-        if (spec.command(name) or {}).get("kind") == "write":
+        if name != "ae" and (spec.command(name) or {}).get("kind") == "write":  # a Premiere timeline fingerprint
             sp.add_argument("--expect-fingerprint", default=None, metavar="FP",
                             help="Refuse the first write unless the timeline still has this fingerprint "
                                  "(get_sequence's), so nothing is written over an edit made in between")

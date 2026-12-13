@@ -29,6 +29,15 @@ class OpsReferenceTest(unittest.TestCase):
                 with self.subTest(name=name):
                     self.assertIn(f"### `{name}`", text)
 
+    def test_every_after_effects_op_and_read_has_an_entry(self):
+        text = (REPO / "manual" / "ae-reference.md").read_text(encoding="utf-8")
+        for part in (REPO / "ppro_bridge" / "spec_parts_ae").glob("*.json"):
+            doc = json.loads(part.read_text(encoding="utf-8"))
+            for name, heading in [(n, f"### `{n}`\n") for n in doc.get("apply_ops", {})] + [
+                    (n, f"### `{n}` (read)\n") for n in doc.get("query", {})]:
+                with self.subTest(name=name):
+                    self.assertIn(heading, text)
+
 
 if __name__ == "__main__":
     unittest.main()

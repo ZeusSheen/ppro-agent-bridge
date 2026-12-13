@@ -6980,7 +6980,7 @@
         "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): mogrt: text"
        },
        "effect.insert": {
-        "doc": "Insert an effect into the clip under atSeconds at a chain index (VideoComponentChain / AudioComponentChain#createInsertComponentAction(component, index)), in the request's one transaction: video clips by matchName (VideoFilterFactory.createComponent), audio clips by displayName in Premiere's UI language (AudioFilterFactory.createComponentByDisplayName), as list_effects lists them. index 0..the chain's length (the length appends): where the new effect ends up (it goes before the component at index; live b72 measured at the chain's end only). Live b72 (10 Dec): a fresh component gives no match name until it is in a chain, and an audio effect's match name is a GUID (\u964d\u566a = c6762838-...), so the read-back finds the new component by comparing the chain with the one before (one more entry, every other one in its order) and reports landedAt, its matchName and displayName there. Verified when it landed at index and, on video, its match name is matchName (an audio effect's display name is reported, not compared); else readBack.problem says what differs.",
+        "doc": "Insert an effect into the clip under atSeconds at a chain index (VideoComponentChain / AudioComponentChain#createInsertComponentAction(component, index)), in the request's one transaction: video clips by matchName (VideoFilterFactory.createComponent), audio clips by displayName in Premiere's UI language (AudioFilterFactory.createComponentByDisplayName), as list_effects lists them. index 0..the chain's length (the length appends): where the new effect ends up (it goes before the component at index; live b72 measured at the chain's end only). Live b72 (10 Dec): a fresh component gives no match name until it is in a chain, and an audio effect's match name is a GUID (降噪 = c6762838-...), so the read-back finds the new component by comparing the chain with the one before (one more entry, every other one in its order) and reports landedAt, its matchName and displayName there. Verified when it landed at index and, on video, its match name is matchName (an audio effect's display name is reported, not compared); else readBack.problem says what differs.",
         "properties": {
          "track": {
           "type": "string",
@@ -7920,7 +7920,7 @@
         "evidence": "passed live on Premiere 27.1 b72 (Dec 2026): properties set / clear"
        },
        "item.new_adjustment_layer": {
-        "doc": "Make a new adjustment layer project item (ProjectActions.createAdjustmentLayerProjectItemAction(project), the argument list measured on 27.1 b72), in the request's one transaction (Edit > Undo takes it back). Premiere puts it in the root bin under its own localised name (\"Adjustment Layer\", \"\u8c03\u6574\u56fe\u5c42\"): readBack.created names it. name and bin are UNSUPPORTED for now (the item exists only after the commit, and naming or moving it needs a second step apply_ops does not offer). One op that adds project items per request (the project tree before and after is its read-back).",
+        "doc": "Make a new adjustment layer project item (ProjectActions.createAdjustmentLayerProjectItemAction(project), the argument list measured on 27.1 b72), in the request's one transaction (Edit > Undo takes it back). Premiere puts it in the root bin under its own localised name (\"Adjustment Layer\", \"调整图层\"): readBack.created names it. name and bin are UNSUPPORTED for now (the item exists only after the commit, and naming or moving it needs a second step apply_ops does not offer). One op that adds project items per request (the project tree before and after is its read-back).",
         "properties": {
          "name": {
           "type": "string",
@@ -10491,6 +10491,26 @@
    "minProtocol": 2,
    "dryRun": false,
    "doc": "Whitelisted reads by name: clips on tracks, one clip's components and params, markers, bins and items, the sequence's settings, in / out and player position"
+  },
+  {
+   "name": "ae",
+   "kind": "write",
+   "calls": [
+    "ae.ping",
+    "ae.inspect",
+    "ae.frame",
+    "ae.save_project",
+    "ae.query",
+    "ae.render",
+    "ae.render_stop",
+    "ae.render_pause",
+    "ae.purge",
+    "ae.apply_ops"
+   ],
+   "requirePanel": false,
+   "minProtocol": 1,
+   "dryRun": true,
+   "doc": "After Effects (0.9): one of its actions (ae.ping, ae.inspect, ae.frame, ae.query, ae.apply_ops, ae.render, ae.save_project, ...) by name, params as JSON; caution actions and ops need confirm_caution; project / project_prefix pin the open After Effects project"
   }
  ]
 }

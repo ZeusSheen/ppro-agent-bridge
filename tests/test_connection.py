@@ -32,7 +32,7 @@ PLUGIN_ID = MANIFEST["id"]
 VERSION = (REPO / "VERSION").read_text(encoding="utf-8").strip()
 HARNESS = REPO / "tests" / "panel" / "harness.js"
 NODE = shutil.which("node")
-LIVE = "A live Agent Bridge panel is already connected"
+LIVE = "A live Video Agent Bridge panel is already connected"
 
 
 def tmp() -> Path:
@@ -214,7 +214,7 @@ class PanelRulesTest(unittest.TestCase):
         notice, code, reason = asyncio.run(refused(self.bridge.url, {"role": "panel", "plugin": "com.example.other"}))
         self.assertEqual((notice["event"], notice["reason"], notice["closeCode"], code),
                          ("refused", "plugin", 4403, 4403))
-        self.assertIn("Agent Bridge panel", reason)
+        self.assertIn("Video Agent Bridge panel", reason)
         self.still_served_by_the_fake()
         rec = [r for r in audit_lines(self.audit) if r.get("event") == "refused" and r.get("reason") == "plugin"]
         self.assertEqual([(r["role"], r["plugin"]) for r in rec], [("panel", "com.example.other")])
@@ -692,13 +692,13 @@ class PanelConnectionTest(unittest.TestCase):
         self.assertIn(f"Pairing token: {HARNESS_TOKEN_FILE} (fs.readFile, home from os.homedir).", "\n".join(out["log"]))
         self.assertEqual((out["status"], out["dot"], out["brand"]), ("Connected to broker", "connected", "connected"))
         self.assertEqual((out["hint"], out["guide"]), ("Ready. To start editing:", "block"))  # the first-run steps
-        self.assertIn("Premiere Pro Agent Bridge installed ", out["prompt"])  # wherever it is: the helper starts anywhere
+        self.assertIn("Video Agent Bridge installed ", out["prompt"])  # wherever it is: the helper starts anywhere
         self.assertIn("read SKILL.md", out["prompt"])
 
     def test_a_chinese_premiere_gets_the_panel_in_chinese(self):
         out = connection([{"open": True}, {"pair": True}], mock={"uiLocale": "zh_CN"})
         self.assertEqual((out["status"], out["hint"], out["guide"]), ("已连接", "准备好了。开始剪辑只要两步：", "block"))
-        self.assertIn("Premiere Pro Agent Bridge", out["prompt"])
+        self.assertIn("Video Agent Bridge", out["prompt"])
         self.assertIn("SKILL.md", out["prompt"])
         self.assertEqual(out["escaped"], [])
 

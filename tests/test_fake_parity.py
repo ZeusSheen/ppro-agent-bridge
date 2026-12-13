@@ -1739,7 +1739,8 @@ class OpsCallsTest(FakeCase):
 
     def test_every_command_calls_only_its_spec_actions(self):
         cases = self.cases()
-        self.assertEqual(sorted(cases), sorted(spec.command_names()))
+        # ae: After Effects, not this fake Premiere panel (tests/test_ae_plugin.py runs its handlers on mock_ae.js)
+        self.assertEqual(sorted(cases), sorted(n for n in spec.command_names() if n != "ae"))
         for name, (kwargs, setup) in cases.items():
             with self.subTest(command=name):
                 if name in ("review_cuts", "export_audio") and not shutil.which("ffmpeg"):

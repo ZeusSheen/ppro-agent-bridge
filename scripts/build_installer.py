@@ -1,4 +1,4 @@
-"""Build the Windows installer, dist/PremiereAgentBridge-Setup-<version>.exe, from a release export.
+"""Build the Windows installer, dist/VideoAgentBridge-Setup-<version>.exe, from a release export.
 
     python scripts/build_installer.py <release export folder> [--download] [--with-mcp] [--out DIR] [--cache DIR]
                                       [--work DIR] [--iscc PATH] [--require-iscc] [--project-url URL] [--allow-dev]
@@ -21,7 +21,7 @@ Steps, each refusing with every reason it finds (BuildError) before the next one
      zip, its python3XX._pth rewritten so `import site` runs and sys.path holds Lib\\site-packages and the bridge
      folder (..), which `-m ppro_bridge.setup_ui` needs: a ._pth puts Python in isolated mode, which leaves the
      current folder and the script's folder off sys.path; app\\installed-files.txt; a copy of
-     installer/PremiereAgentBridge.iss with generated.iss (version, Python version, project URL) and
+     installer/VideoAgentBridge.iss with generated.iss (version, Python version, project URL) and
      generated_uninstall.iss (the __pycache__ folders to delete on uninstall).
   4. The panel is packaged once with the export's own scripts/build_ccx.py as a check (the installer packages it again
      on the user's machine, because a .ccx's launcher.json names the absolute path of start_bridge.bat).
@@ -49,14 +49,14 @@ from pathlib import Path, PurePosixPath
 
 REPO = Path(__file__).resolve().parent.parent
 INSTALLER_DIR = REPO / "installer"
-ISS_NAME = "PremiereAgentBridge.iss"
+ISS_NAME = "VideoAgentBridge.iss"
 PYTHON_LOCK = INSTALLER_DIR / "python.lock.json"
 REQUIREMENTS_LOCK = INSTALLER_DIR / "requirements.lock"
 DIST = REPO / "dist"
 INNER = "ppro-agent-bridge"
 FILE_LIST = "installed-files.txt"
 STAGE_MARKER = ".build_installer_stage"
-SETUP_NAME = "PremiereAgentBridge-Setup-{version}.exe"
+SETUP_NAME = "VideoAgentBridge-Setup-{version}.exe"
 DEFAULT_GROUPS = ("core",)
 PYPI_INDEX = "https://pypi.org/simple"
 PYTHON_HOST = "www.python.org"
@@ -73,7 +73,7 @@ HASH_OPTION = re.compile(r"^--hash=sha256:([0-9a-f]{64})$")
 PROJECT_URL = re.compile(r"^https://[A-Za-z0-9.-]+(?::\d+)?(?:/[A-Za-z0-9._~%!$&'()*+,;=:@/-]*)?$")
 # Files every release export has, which the installer relies on.
 REQUIRED_FILES = ("VERSION", "LICENSE", "start_bridge.bat", "setup_bridge.bat", "plugin/manifest.json",
-                  "plugin/lib/build.js", "ppro_bridge/setup_ui.py", "ppro_bridge/doctor.py", "ppro_bridge/bridge.ico",
+                  "plugin/lib/build.js", "plugin_ae/manifest.json", "plugin_ae/lib/build.js", "ppro_bridge/setup_ui.py", "ppro_bridge/doctor.py", "ppro_bridge/bridge.ico",
                   "scripts/build_ccx.py", "broker/broker.py")
 # Folders a clean export never has: caches and environments anywhere, and at its top the build outputs and the
 # python folder the staging adds.
@@ -355,24 +355,25 @@ def check_export(app_src, allow_dev=False) -> str:
             problems.append(f"{rel.as_posix()}/ does not belong in a release export (build from a fresh export)")
         elif not rel.as_posix().isascii():
             problems.append(f"{rel.as_posix()!r}: the installer's file list takes ASCII names only")
-    build_js = root / "plugin" / "lib" / "build.js"
-    if build_js.is_file():
-        text = build_js.read_text(encoding="utf-8")
-        flags = BUILD_FLAG.findall(text)
-        if len(flags) != 1 or PACKAGED_FLAG.search(text):
-            problems.append("plugin/lib/build.js must hold exactly one `dev: true|false` and no `packaged:`")
-        elif flags[0] != "false" and not allow_dev:
-            problems.append("plugin/lib/build.js says dev: true (a dev build registers api_smoke): build from a release "
-                            "export, or pass --allow-dev for a test installer")
-    manifest = root / "plugin" / "manifest.json"
-    if manifest.is_file():
-        try:
-            declared = json.loads(manifest.read_text(encoding="utf-8-sig")).get("version")
-        except (ValueError, AttributeError):
-            declared = None
-            problems.append("plugin/manifest.json does not parse")
-        if declared is not None and declared != version:
-            problems.append(f"plugin/manifest.json says version {declared!r}, VERSION says {version!r}")
+    for folder, smoke in (("plugin", "api_smoke"), ("plugin_ae", "ae.smoke")):  # Premiere's panel, After Effects' plugin
+        build_js = root / folder / "lib" / "build.js"
+        if build_js.is_file():
+            text = build_js.read_text(encoding="utf-8")
+            flags = BUILD_FLAG.findall(text)
+            if len(flags) != 1 or PACKAGED_FLAG.search(text):
+                problems.append(f"{folder}/lib/build.js must hold exactly one `dev: true|false` and no `packaged:`")
+            elif flags[0] != "false" and not allow_dev:
+                problems.append(f"{folder}/lib/build.js says dev: true (a dev build registers {smoke}): build from a "
+                                "release export, or pass --allow-dev for a test installer")
+        manifest = root / folder / "manifest.json"
+        if manifest.is_file():
+            try:
+                declared = json.loads(manifest.read_text(encoding="utf-8-sig")).get("version")
+            except (ValueError, AttributeError):
+                declared = None
+                problems.append(f"{folder}/manifest.json does not parse")
+            if declared is not None and declared != version:
+                problems.append(f"{folder}/manifest.json says version {declared!r}, VERSION says {version!r}")
     if problems:
         raise BuildError(problems)
     return version
@@ -399,7 +400,7 @@ def pth_text(original: str) -> str:
     for entry in ("Lib\\site-packages", ".."):
         if entry not in keep:
             keep.append(entry)
-    return ("# Written by scripts/build_installer.py: the Python bundled with Premiere Agent Bridge.\n"
+    return ("# Written by scripts/build_installer.py: the Python bundled with Video Agent Bridge.\n"
             "# Paths are relative to this folder; .. is the bridge folder. A ._pth keeps PYTHONPATH and the\n"
             "# current folder off sys.path; `import site` would still add the user site-packages, so the\n"
             "# bridge always starts this Python with -I.\n"
@@ -470,7 +471,7 @@ def _iss_string(value: str) -> str:
 
 
 def generated_iss(version: str, python_version: str, project_url: str, groups) -> str:
-    """generated.iss: the defines PremiereAgentBridge.iss reads."""
+    """generated.iss: the defines VideoAgentBridge.iss reads."""
     return ("; Generated by scripts/build_installer.py. Do not edit.\n"
             f"#define AppVersion {_iss_string(version)}\n"
             f"#define PythonVersion {_iss_string(python_version)}\n"

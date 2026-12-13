@@ -135,10 +135,10 @@ def ping(rpc, *, probe=False) -> dict:
     warnings = []
     if data.get("version") != VERSION:
         warnings.append(f"Panel is {data.get('plugin')}, CLI is {VERSION}: "
-                        "reload the Agent Bridge panel in UXP Developer Tool.")
+                        "reload the Video Agent Bridge panel in UXP Developer Tool.")
     elif protocol != spec.protocol():
         warnings.append(f"Panel speaks protocol {protocol}, CLI {spec.protocol()}: "
-                        "reload the Agent Bridge panel in UXP Developer Tool.")
+                        "reload the Video Agent Bridge panel in UXP Developer Tool.")
     if broker != VERSION:
         warnings.append(f"Broker is {broker or 'older than 0.3.3'}, CLI is {VERSION}: "
                         "stop broker.py and start it again.")
@@ -2897,3 +2897,6 @@ def query(rpc, *, what, track=None, at=None, from_s=None, to_s=None, bin=None, m
     if what == "markers":
         _name_colours(data.get("markers"))
     return data
+
+
+from .ae_cli import ae  # noqa: E402,F401  (the CLI's `ae` command: After Effects, 0.9)

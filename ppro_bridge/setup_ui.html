@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<title>Premiere Agent Bridge Setup</title>
+<title>Video Agent Bridge Setup</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256' width='256' height='256'%3E%3Cdefs%3E%3ClinearGradient id='rim' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='#fff' stop-opacity='0.55'/%3E%3Cstop offset='0.5' stop-color='#fff' stop-opacity='0.12'/%3E%3Cstop offset='1' stop-color='#fff' stop-opacity='0.26'/%3E%3C/linearGradient%3E%3CclipPath id='tile'%3E%3Crect width='256' height='256' rx='56'/%3E%3C/clipPath%3E%3C/defs%3E%3Crect width='256' height='256' rx='56' fill='#14143F'/%3E%3Cg clip-path='url(#tile)'%3E%3Cpath d='M0 96L64 96L64 160L176 160L176 208L0 208Z' fill='#9999FF'/%3E%3Cpath d='M80 96L256 96L256 208L192 208L192 144L80 144Z' fill='#C2C2FF'/%3E%3C/g%3E%3Cpath d='M96 32H160V64L136 88V224H120V88L96 64Z' fill='#FF7A1A'/%3E%3Crect width='256' height='256' rx='56' fill='none' stroke='url(#rim)' stroke-width='2' vector-effect='non-scaling-stroke' clip-path='url(#tile)'/%3E%3C/svg%3E">
 <style>
 :root {
@@ -538,7 +538,7 @@ b, strong { font-weight: 650; }
     <div class="brand">
       <span class="mark" aria-hidden="true"><svg viewBox="0 0 256 256"><defs><clipPath id="mark-tile"><rect width="256" height="256" rx="83"/></clipPath></defs><g clip-path="url(#mark-tile)"><path d="M0 96H64V160H176V208H0Z" fill="#9999FF"/><path d="M80 96H256V208H192V144H80Z" fill="#C2C2FF"/></g><path d="M96 32H160V64L136 88V224H120V88L96 64Z" fill="#FF7A1A"/></svg></span>
       <div class="brand-text">
-        <h1 class="brand-name" data-t="product">Premiere Agent Bridge</h1>
+        <h1 class="brand-name" data-t="product">Video Agent Bridge</h1>
         <span class="brand-sub" data-t="setup">Setup</span>
         <span class="tag mono" id="version" hidden></span>
         <span class="tag tag-demo" id="demoBadge" data-t="demo" hidden>Demo: made-up data, not this PC</span>
@@ -633,8 +633,8 @@ const $ = (sel, scope) => (scope || document).querySelector(sel);
    Strings are trusted HTML fragments (a few use <b>); {name} placeholders are escaped. */
 const STRINGS = {
   en: {
-    docTitle: 'Premiere Agent Bridge Setup',
-    product: 'Premiere Agent Bridge',
+    docTitle: 'Video Agent Bridge Setup',
+    product: 'Video Agent Bridge',
     setup: 'Setup',
     demo: 'Demo: made-up data, not this PC',
     demoTitle: 'Demo mode: nothing on this computer is changed',
@@ -804,17 +804,17 @@ const STRINGS = {
     'start.autoSub': 'The bridge starts quietly when you sign in.',
     'start.btn': 'Start the bridge',
     'start.s1': 'Click <b>Start the bridge</b>. A small window opens: leave it open while you edit.',
-    'start.s2': 'In Premiere, open <b>Window → UXP Plugins → Agent Bridge</b>.',
+    'start.s2': 'In Premiere, open <b>Window → UXP Plugins → Video Agent Bridge</b>.',
     'start.isRunning': 'running',
     'start.notRunning': 'not running',
     'start.allTitle': 'All set',
-    'start.all': 'Open Premiere → <b>Window → UXP Plugins → Agent Bridge</b> — the panel loads by itself; the dot turns green.',
+    'start.all': 'Open Premiere → <b>Window → UXP Plugins → Video Agent Bridge</b> — the panel loads by itself; the dot turns green.',
     'start.runningBut': 'The bridge is running, but <b>{step}</b> still needs attention.',
     'start.notReady': '<b>{step}</b> still needs setup: the bridge can start, but the panel will not load in Premiere until it is done.',
   },
   zh: {
-    docTitle: 'Premiere Agent Bridge 安装向导',
-    product: 'Premiere Agent Bridge',
+    docTitle: 'Video Agent Bridge 安装向导',
+    product: 'Video Agent Bridge',
     setup: '安装向导',
     demo: '演示数据，不是这台电脑',
     demoTitle: '演示模式：不会改动这台电脑上的任何东西',
@@ -975,11 +975,11 @@ const STRINGS = {
     'start.autoSub': '登录 Windows 后，桥接会在后台安静地启动。',
     'start.btn': '启动桥接',
     'start.s1': '点 <b>启动桥接</b>，会弹出一个小窗口，剪辑时别关掉它。',
-    'start.s2': '在 Premiere 里打开 <b>窗口 → UXP 插件 → Agent Bridge</b>（Window → UXP Plugins → Agent Bridge）。',
+    'start.s2': '在 Premiere 里打开 <b>窗口 → UXP 插件 → Video Agent Bridge</b>（Window → UXP Plugins → Video Agent Bridge）。',
     'start.isRunning': '运行中',
     'start.notRunning': '未运行',
     'start.allTitle': '全部就绪',
-    'start.all': '打开 Premiere → <b>窗口 → UXP 插件 → Agent Bridge</b>（Window → UXP Plugins → Agent Bridge），面板会自己加载，圆点变绿就好了。',
+    'start.all': '打开 Premiere → <b>窗口 → UXP 插件 → Video Agent Bridge</b>（Window → UXP Plugins → Video Agent Bridge），面板会自己加载，圆点变绿就好了。',
     'start.runningBut': '桥接已经在运行，但 <b>{step}</b> 还需要处理。',
     'start.notReady': '<b>{step}</b> 还没装好：桥接可以先启动，但要等这一步完成，Premiere 里的面板才会加载。',
   },

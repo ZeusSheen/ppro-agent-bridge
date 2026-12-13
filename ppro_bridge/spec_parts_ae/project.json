@@ -1,0 +1,733 @@
+{
+ "apply_ops": {
+  "item.set": {
+   "doc": "Set any item's name, comment, label or selection.",
+   "properties": {
+    "itemId": {
+     "type": "integer",
+     "required": true,
+     "minimum": 1,
+     "doc": "The item's id (ae inspect lists them)"
+    },
+    "props": {
+     "type": "object",
+     "required": true,
+     "properties": {
+      "name": {
+       "type": "string"
+      },
+      "comment": {
+       "type": "string"
+      },
+      "label": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 16
+      },
+      "selected": {
+       "type": "boolean"
+      }
+     }
+    }
+   },
+   "readBack": "every property given",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  },
+  "item.create_folder": {
+   "doc": "A new folder (ItemCollection#addFolder), in the root folder or another one.",
+   "properties": {
+    "name": {
+     "type": "string",
+     "required": true
+    },
+    "parentFolderId": {
+     "type": "integer",
+     "minimum": 0,
+     "default": 0
+    }
+   },
+   "readBack": "the new folder",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  },
+  "item.move_to_folder": {
+   "doc": "Move an item into a folder (folderId 0 = the root folder).",
+   "properties": {
+    "itemId": {
+     "type": "integer",
+     "required": true,
+     "minimum": 1,
+     "doc": "The item's id (ae inspect lists them)"
+    },
+    "folderId": {
+     "type": "integer",
+     "required": true,
+     "minimum": 0
+    }
+   },
+   "readBack": "its folder's id",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  },
+  "item.remove": {
+   "doc": "Remove an item from the project (Item#remove). An undo step like every other op.",
+   "properties": {
+    "itemId": {
+     "type": "integer",
+     "required": true,
+     "minimum": 1,
+     "doc": "The item's id (ae inspect lists them)"
+    }
+   },
+   "readBack": "the id is gone",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12",
+   "removes": true
+  },
+  "item.import_file": {
+   "doc": "Import a file (Project#importFile with ImportOptions): footage by default, or as a comp / project; an image sequence with sequence.",
+   "properties": {
+    "path": {
+     "type": "string",
+     "required": true,
+     "localPath": true
+    },
+    "importAs": {
+     "type": "string",
+     "enum": [
+      "COMP",
+      "COMP_CROPPED_LAYERS",
+      "FOOTAGE",
+      "PROJECT"
+     ]
+    },
+    "sequence": {
+     "type": "boolean",
+     "default": false
+    },
+    "forceAlphabetical": {
+     "type": "boolean",
+     "default": false
+    },
+    "folderId": {
+     "type": "integer",
+     "minimum": 1
+    }
+   },
+   "readBack": "the new item",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  },
+  "item.import_placeholder": {
+   "doc": "A placeholder item (Project#importPlaceholder).",
+   "properties": {
+    "name": {
+     "type": "string",
+     "required": true
+    },
+    "width": {
+     "type": "integer",
+     "required": true,
+     "minimum": 4
+    },
+    "height": {
+     "type": "integer",
+     "required": true,
+     "minimum": 4
+    },
+    "frameRate": {
+     "type": "number",
+     "required": true,
+     "minimum": 1
+    },
+    "durationSeconds": {
+     "type": "number",
+     "required": true,
+     "minimum": 0.01
+    }
+   },
+   "readBack": "the new item",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  },
+  "footage.set": {
+   "doc": "Set footage's name, comment, label, selection or proxy use.",
+   "properties": {
+    "itemId": {
+     "type": "integer",
+     "required": true,
+     "minimum": 1,
+     "doc": "The item's id (ae inspect lists them)"
+    },
+    "props": {
+     "type": "object",
+     "required": true,
+     "properties": {
+      "name": {
+       "type": "string"
+      },
+      "comment": {
+       "type": "string"
+      },
+      "label": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 16
+      },
+      "selected": {
+       "type": "boolean"
+      },
+      "useProxy": {
+       "type": "boolean"
+      }
+     }
+    }
+   },
+   "readBack": "every property given",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  },
+  "footage.replace": {
+   "doc": "Point footage at another file (FootageItem#replace), or an image sequence (replaceWithSequence).",
+   "properties": {
+    "itemId": {
+     "type": "integer",
+     "required": true,
+     "minimum": 1,
+     "doc": "The item's id (ae inspect lists them)"
+    },
+    "path": {
+     "type": "string",
+     "required": true,
+     "localPath": true
+    },
+    "sequence": {
+     "type": "boolean",
+     "default": false
+    },
+    "forceAlphabetical": {
+     "type": "boolean",
+     "default": false
+    }
+   },
+   "readBack": "its file",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  },
+  "footage.replace_with_solid": {
+   "doc": "Turn footage into a solid (FootageItem#replaceWithSolid).",
+   "properties": {
+    "itemId": {
+     "type": "integer",
+     "required": true,
+     "minimum": 1,
+     "doc": "The item's id (ae inspect lists them)"
+    },
+    "color": {
+     "type": "array",
+     "minItems": 3,
+     "maxItems": 3,
+     "items": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     },
+     "required": true
+    },
+    "name": {
+     "type": "string",
+     "required": true
+    },
+    "width": {
+     "type": "integer",
+     "required": true,
+     "minimum": 1
+    },
+    "height": {
+     "type": "integer",
+     "required": true,
+     "minimum": 1
+    },
+    "pixelAspect": {
+     "type": "number",
+     "minimum": 0.01,
+     "default": 1
+    }
+   },
+   "readBack": "its solid colour",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  },
+  "footage.replace_with_placeholder": {
+   "doc": "Turn footage into a placeholder (FootageItem#replaceWithPlaceholder).",
+   "properties": {
+    "itemId": {
+     "type": "integer",
+     "required": true,
+     "minimum": 1,
+     "doc": "The item's id (ae inspect lists them)"
+    },
+    "name": {
+     "type": "string",
+     "required": true
+    },
+    "width": {
+     "type": "integer",
+     "required": true,
+     "minimum": 4
+    },
+    "height": {
+     "type": "integer",
+     "required": true,
+     "minimum": 4
+    },
+    "frameRate": {
+     "type": "number",
+     "required": true,
+     "minimum": 1
+    },
+    "durationSeconds": {
+     "type": "number",
+     "required": true,
+     "minimum": 0.01
+    }
+   },
+   "readBack": "its name",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  },
+  "footage.set_proxy": {
+   "doc": "Give a footage item or a comp a proxy: a file (path, or a sequence), a solid, or a placeholder; or none: true. Exactly one of path, none, solid, placeholder.",
+   "properties": {
+    "itemId": {
+     "type": "integer",
+     "required": true,
+     "minimum": 1,
+     "doc": "The item's id (ae inspect lists them)"
+    },
+    "path": {
+     "type": "string",
+     "localPath": true
+    },
+    "sequence": {
+     "type": "boolean",
+     "default": false
+    },
+    "forceAlphabetical": {
+     "type": "boolean",
+     "default": false
+    },
+    "none": {
+     "type": "boolean",
+     "default": false
+    },
+    "solid": {
+     "type": "object",
+     "properties": {
+      "color": {
+       "type": "array",
+       "minItems": 3,
+       "maxItems": 3,
+       "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+       },
+       "required": true
+      },
+      "name": {
+       "type": "string",
+       "required": true
+      },
+      "width": {
+       "type": "integer",
+       "required": true,
+       "minimum": 1
+      },
+      "height": {
+       "type": "integer",
+       "required": true,
+       "minimum": 1
+      },
+      "pixelAspect": {
+       "type": "number",
+       "minimum": 0.01
+      }
+     }
+    },
+    "placeholder": {
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string",
+       "required": true
+      },
+      "width": {
+       "type": "integer",
+       "required": true,
+       "minimum": 1
+      },
+      "height": {
+       "type": "integer",
+       "required": true,
+       "minimum": 1
+      },
+      "frameRate": {
+       "type": "number",
+       "required": true,
+       "minimum": 1
+      },
+      "durationSeconds": {
+       "type": "number",
+       "required": true,
+       "minimum": 0
+      }
+     }
+    }
+   },
+   "readBack": "useProxy",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  },
+  "source.set": {
+   "doc": "Interpret footage (its main source): alpha, conformed frame rate, fields, loop, pulldown; a solid's colour.",
+   "properties": {
+    "itemId": {
+     "type": "integer",
+     "required": true,
+     "minimum": 1,
+     "doc": "The item's id (ae inspect lists them)"
+    },
+    "props": {
+     "type": "object",
+     "required": true,
+     "properties": {
+      "alphaMode": {
+       "type": "string",
+       "enum": [
+        "IGNORE",
+        "PREMULTIPLIED",
+        "STRAIGHT"
+       ]
+      },
+      "conformFrameRate": {
+       "type": "number",
+       "minimum": 0
+      },
+      "fieldSeparationType": {
+       "type": "string",
+       "enum": [
+        "LOWER_FIELD_FIRST",
+        "OFF",
+        "UPPER_FIELD_FIRST"
+       ]
+      },
+      "highQualityFieldSeparation": {
+       "type": "boolean"
+      },
+      "invertAlpha": {
+       "type": "boolean"
+      },
+      "loop": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "premulColor": {
+       "type": "array",
+       "minItems": 3,
+       "maxItems": 3,
+       "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+       }
+      },
+      "removePulldown": {
+       "type": "string",
+       "enum": [
+        "OFF",
+        "SSWWW",
+        "SWWWS",
+        "SWWWW_24P_ADVANCE",
+        "WSSWW",
+        "WSWWW_24P_ADVANCE",
+        "WWSSW",
+        "WWSWW_24P_ADVANCE",
+        "WWWSS",
+        "WWWSW_24P_ADVANCE",
+        "WWWWS_24P_ADVANCE"
+       ]
+      },
+      "color": {
+       "type": "array",
+       "minItems": 3,
+       "maxItems": 3,
+       "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+       }
+      }
+     }
+    }
+   },
+   "readBack": "every property given",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  },
+  "source.guess": {
+   "doc": "Let After Effects guess footage's alpha (guessAlphaMode) or pulldown (guessPulldown), or reload it from disk (reload).",
+   "properties": {
+    "itemId": {
+     "type": "integer",
+     "required": true,
+     "minimum": 1,
+     "doc": "The item's id (ae inspect lists them)"
+    },
+    "what": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "alpha",
+      "pulldown",
+      "reload"
+     ]
+    },
+    "method": {
+     "type": "string",
+     "enum": [
+      "ADVANCE_24P",
+      "PULLDOWN_3_2"
+     ]
+    }
+   },
+   "readBack": "alpha mode and pulldown after",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  },
+  "project.set": {
+   "doc": "Project settings: colour depth, working space and gamma, linear blending, expression engine, time display; the active tool.",
+   "properties": {
+    "props": {
+     "type": "object",
+     "required": true,
+     "properties": {
+      "bitsPerChannel": {
+       "type": "integer",
+       "enum": [
+        8,
+        16,
+        32
+       ]
+      },
+      "expressionEngine": {
+       "type": "string"
+      },
+      "linearBlending": {
+       "type": "boolean"
+      },
+      "linearizeWorkingSpace": {
+       "type": "boolean"
+      },
+      "workingGamma": {
+       "type": "number"
+      },
+      "workingSpace": {
+       "type": "string"
+      },
+      "compensateForSceneReferredProfiles": {
+       "type": "boolean"
+      },
+      "transparencyGridThumbnails": {
+       "type": "boolean"
+      },
+      "displayStartFrame": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 1
+      },
+      "framesUseFeetFrames": {
+       "type": "boolean"
+      },
+      "timeDisplayType": {
+       "type": "string",
+       "enum": [
+        "FRAMES",
+        "TIMECODE"
+       ]
+      },
+      "framesCountType": {
+       "type": "string",
+       "enum": [
+        "FC_START_0",
+        "FC_START_1",
+        "FC_TIMECODE_CONVERSION"
+       ]
+      },
+      "feetFramesFilmType": {
+       "type": "string",
+       "enum": [
+        "MM16",
+        "MM35"
+       ]
+      },
+      "footageTimecodeDisplayStartType": {
+       "type": "string",
+       "enum": [
+        "FTCS_START_0",
+        "FTCS_USE_SOURCE_MEDIA"
+       ]
+      },
+      "gpuAccelType": {
+       "type": "string",
+       "enum": [
+        "CUDA",
+        "DIRECTX",
+        "METAL",
+        "OPENCL",
+        "SOFTWARE",
+        "VULKAN"
+       ]
+      },
+      "toolType": {
+       "type": "string",
+       "enum": [
+        "Tool_Arrow",
+        "Tool_CameraDollyCamera",
+        "Tool_CameraDollyToCursor",
+        "Tool_CameraDollyTowardsCursor",
+        "Tool_CameraMaya",
+        "Tool_CameraOrbit",
+        "Tool_CameraOrbitCamera",
+        "Tool_CameraOrbitCursor",
+        "Tool_CameraOrbitScene",
+        "Tool_CameraPanCamera",
+        "Tool_CameraPanCursor",
+        "Tool_CameraTrackXY",
+        "Tool_CameraTrackZ",
+        "Tool_CloneStamp",
+        "Tool_Eraser",
+        "Tool_Feather",
+        "Tool_Hairbrush",
+        "Tool_Hand",
+        "Tool_Magnify",
+        "Tool_Oval",
+        "Tool_Paintbrush",
+        "Tool_PanBehind",
+        "Tool_Pen",
+        "Tool_PenConvert",
+        "Tool_PenMinus",
+        "Tool_PenPlus",
+        "Tool_Pin",
+        "Tool_PinAdvanced",
+        "Tool_PinBend",
+        "Tool_PinDepth",
+        "Tool_PinStarch",
+        "Tool_Polygon",
+        "Tool_Quickselect",
+        "Tool_Rect",
+        "Tool_Rotate",
+        "Tool_RoundedRect",
+        "Tool_Star",
+        "Tool_TextH",
+        "Tool_TextV"
+       ],
+       "doc": "The active tool in After Effects"
+      }
+     }
+    }
+   },
+   "readBack": "every setting given",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12",
+   "caution": "changes how the whole project renders"
+  },
+  "project.auto_fix_expressions": {
+   "doc": "Replace text in every expression of the project (Project#autoFixExpressions).",
+   "properties": {
+    "oldText": {
+     "type": "string",
+     "required": true
+    },
+    "newText": {
+     "type": "string",
+     "required": true
+    }
+   },
+   "readBack": "the call ran",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12",
+   "caution": "rewrites expressions across the project"
+  },
+  "project.consolidate_footage": {
+   "doc": "Merge duplicate footage items (Project#consolidateFootage).",
+   "properties": {},
+   "readBack": "how many items it removed",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12",
+   "removes": true,
+   "caution": "removes duplicate footage items"
+  },
+  "project.remove_unused_footage": {
+   "doc": "Remove footage no comp uses (Project#removeUnusedFootage).",
+   "properties": {},
+   "readBack": "how many items it removed",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12",
+   "removes": true,
+   "caution": "removes every unused footage item"
+  },
+  "project.reduce": {
+   "doc": "Keep only the given items and what they use (Project#reduceProject).",
+   "properties": {
+    "keepItemIds": {
+     "type": "array",
+     "required": true,
+     "minItems": 1,
+     "items": {
+      "type": "integer",
+      "minimum": 1
+     }
+    }
+   },
+   "readBack": "the kept items are there",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12",
+   "removes": true,
+   "caution": "removes everything the given items do not use"
+  },
+  "project.set_default_import_folder": {
+   "doc": "The folder Import dialogs open in (Project#setDefaultImportFolder).",
+   "properties": {
+    "path": {
+     "type": "string",
+     "required": true,
+     "localPath": true
+    }
+   },
+   "readBack": "the call's answer",
+   "evidence": "live 11 Dec (single op); not in tests/live/ae_live.py: it changes After Effects' default import folder"
+  }
+ },
+ "query": {
+  "item": {
+   "doc": "Any item: id, name, type, folder, comment, label, and the comps that use it.",
+   "properties": {
+    "itemId": {
+     "type": "integer",
+     "required": true,
+     "minimum": 1,
+     "doc": "The item's id (ae inspect lists them)"
+    }
+   }
+  },
+  "footage": {
+   "doc": "Footage: file, size, duration, frame rate, proxy use, and its source's interpretation (alpha, frame rates, fields, loop, pulldown).",
+   "properties": {
+    "itemId": {
+     "type": "integer",
+     "required": true,
+     "minimum": 1,
+     "doc": "The item's id (ae inspect lists them)"
+    }
+   }
+  },
+  "project": {
+   "doc": "The project: file, item count, unsaved changes, root folder id, its settings and the colour profiles it offers; the XMP metadata packet (read only).",
+   "properties": {}
+  },
+  "can_import": {
+   "doc": "What a file can be imported as (COMP, COMP_CROPPED_LAYERS, FOOTAGE, PROJECT: ImportOptions#canImportAs) and whether its name is numbered (an image sequence's first file).",
+   "properties": {
+    "path": {
+     "type": "string",
+     "required": true,
+     "localPath": true
+    }
+   }
+  }
+ }
+}

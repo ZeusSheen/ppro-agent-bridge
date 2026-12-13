@@ -1,0 +1,845 @@
+{
+ "apply_ops": {
+  "property.set_value": {
+   "doc": "Set a property's static value (Property#setValue). Refused (KEYFRAMED) when it has keys. The value is checked against the property's value type and its min / max before anything changes.",
+   "properties": {
+    "layerId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "The layer by its id (stable; ae inspect --comp lists them)"
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "With layer / layerName: the comp by item id"
+    },
+    "comp": {
+     "type": "string",
+     "doc": "With layer / layerName: the comp by a name only one item has"
+    },
+    "layer": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "With compId / comp: the layer's 1-based index"
+    },
+    "layerName": {
+     "type": "string",
+     "doc": "With compId / comp: a name only one layer of the comp has"
+    },
+    "property": {
+     "type": "array",
+     "required": true,
+     "minItems": 1,
+     "items": {
+      "type": "any"
+     },
+     "doc": "Path from the layer: matchNames, display names or 1-based indexes, e.g. [\"ADBE Transform Group\", \"ADBE Position\"]"
+    },
+    "value": {
+     "type": "any",
+     "doc": "A number, or an array of numbers: as many as the property's value type has (Position: 3, or 2 = x, y)",
+     "required": true
+    }
+   },
+   "requireOneOf": [
+    [
+     "layerId",
+     "compId",
+     "comp"
+    ]
+   ],
+   "readBack": "the property's value",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  },
+  "property.set_value_at_time": {
+   "doc": "Set the value at a time, adding a key there or changing the one there (Property#setValueAtTime).",
+   "properties": {
+    "layerId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "The layer by its id (stable; ae inspect --comp lists them)"
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "With layer / layerName: the comp by item id"
+    },
+    "comp": {
+     "type": "string",
+     "doc": "With layer / layerName: the comp by a name only one item has"
+    },
+    "layer": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "With compId / comp: the layer's 1-based index"
+    },
+    "layerName": {
+     "type": "string",
+     "doc": "With compId / comp: a name only one layer of the comp has"
+    },
+    "property": {
+     "type": "array",
+     "required": true,
+     "minItems": 1,
+     "items": {
+      "type": "any"
+     },
+     "doc": "Path from the layer: matchNames, display names or 1-based indexes, e.g. [\"ADBE Transform Group\", \"ADBE Position\"]"
+    },
+    "atSeconds": {
+     "type": "number",
+     "required": true,
+     "minimum": 0,
+     "doc": "Comp seconds"
+    },
+    "value": {
+     "type": "any",
+     "doc": "A number, or an array of numbers: as many as the property's value type has (Position: 3, or 2 = x, y)",
+     "required": true
+    }
+   },
+   "requireOneOf": [
+    [
+     "layerId",
+     "compId",
+     "comp"
+    ]
+   ],
+   "readBack": "the key at that time (half a frame) and its value",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  },
+  "property.set_values_at_times": {
+   "doc": "Set several keys at once (Property#setValuesAtTimes).",
+   "properties": {
+    "layerId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "The layer by its id (stable; ae inspect --comp lists them)"
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "With layer / layerName: the comp by item id"
+    },
+    "comp": {
+     "type": "string",
+     "doc": "With layer / layerName: the comp by a name only one item has"
+    },
+    "layer": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "With compId / comp: the layer's 1-based index"
+    },
+    "layerName": {
+     "type": "string",
+     "doc": "With compId / comp: a name only one layer of the comp has"
+    },
+    "property": {
+     "type": "array",
+     "required": true,
+     "minItems": 1,
+     "items": {
+      "type": "any"
+     },
+     "doc": "Path from the layer: matchNames, display names or 1-based indexes, e.g. [\"ADBE Transform Group\", \"ADBE Position\"]"
+    },
+    "times": {
+     "type": "array",
+     "required": true,
+     "minItems": 1,
+     "items": {
+      "type": "number",
+      "minimum": 0
+     }
+    },
+    "values": {
+     "type": "array",
+     "required": true,
+     "minItems": 1,
+     "items": {
+      "type": "any"
+     }
+    }
+   },
+   "requireOneOf": [
+    [
+     "layerId",
+     "compId",
+     "comp"
+    ]
+   ],
+   "readBack": "a key at every time with its value",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  },
+  "property.add_key": {
+   "doc": "Add a key at a time with the value the property has there (Property#addKey).",
+   "properties": {
+    "layerId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "The layer by its id (stable; ae inspect --comp lists them)"
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "With layer / layerName: the comp by item id"
+    },
+    "comp": {
+     "type": "string",
+     "doc": "With layer / layerName: the comp by a name only one item has"
+    },
+    "layer": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "With compId / comp: the layer's 1-based index"
+    },
+    "layerName": {
+     "type": "string",
+     "doc": "With compId / comp: a name only one layer of the comp has"
+    },
+    "property": {
+     "type": "array",
+     "required": true,
+     "minItems": 1,
+     "items": {
+      "type": "any"
+     },
+     "doc": "Path from the layer: matchNames, display names or 1-based indexes, e.g. [\"ADBE Transform Group\", \"ADBE Position\"]"
+    },
+    "atSeconds": {
+     "type": "number",
+     "required": true,
+     "minimum": 0
+    }
+   },
+   "requireOneOf": [
+    [
+     "layerId",
+     "compId",
+     "comp"
+    ]
+   ],
+   "readBack": "a key at that time",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  },
+  "property.remove_key": {
+   "doc": "Remove the key at a time (half a frame either way).",
+   "properties": {
+    "layerId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "The layer by its id (stable; ae inspect --comp lists them)"
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "With layer / layerName: the comp by item id"
+    },
+    "comp": {
+     "type": "string",
+     "doc": "With layer / layerName: the comp by a name only one item has"
+    },
+    "layer": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "With compId / comp: the layer's 1-based index"
+    },
+    "layerName": {
+     "type": "string",
+     "doc": "With compId / comp: a name only one layer of the comp has"
+    },
+    "property": {
+     "type": "array",
+     "required": true,
+     "minItems": 1,
+     "items": {
+      "type": "any"
+     },
+     "doc": "Path from the layer: matchNames, display names or 1-based indexes, e.g. [\"ADBE Transform Group\", \"ADBE Position\"]"
+    },
+    "atSeconds": {
+     "type": "number",
+     "required": true,
+     "minimum": 0
+    }
+   },
+   "requireOneOf": [
+    [
+     "layerId",
+     "compId",
+     "comp"
+    ]
+   ],
+   "readBack": "no key at that time any more",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  },
+  "property.set_key": {
+   "doc": "Change the key at a time: its value (setValueAtKey), interpolation (setInterpolationTypeAtKey), temporal eases (setTemporalEaseAtKey), spatial tangents (setSpatialTangentsAtKey), roving, label, selected, temporal / spatial continuous and auto-Bezier. Only the fields given change.",
+   "properties": {
+    "layerId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "The layer by its id (stable; ae inspect --comp lists them)"
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "With layer / layerName: the comp by item id"
+    },
+    "comp": {
+     "type": "string",
+     "doc": "With layer / layerName: the comp by a name only one item has"
+    },
+    "layer": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "With compId / comp: the layer's 1-based index"
+    },
+    "layerName": {
+     "type": "string",
+     "doc": "With compId / comp: a name only one layer of the comp has"
+    },
+    "property": {
+     "type": "array",
+     "required": true,
+     "minItems": 1,
+     "items": {
+      "type": "any"
+     },
+     "doc": "Path from the layer: matchNames, display names or 1-based indexes, e.g. [\"ADBE Transform Group\", \"ADBE Position\"]"
+    },
+    "atSeconds": {
+     "type": "number",
+     "required": true,
+     "minimum": 0,
+     "doc": "The key: its time (half a frame either way)"
+    },
+    "value": {
+     "type": "any",
+     "doc": "A number, or an array of numbers: as many as the property's value type has (Position: 3, or 2 = x, y)"
+    },
+    "inType": {
+     "type": "string",
+     "enum": [
+      "LINEAR",
+      "BEZIER",
+      "HOLD"
+     ]
+    },
+    "outType": {
+     "type": "string",
+     "enum": [
+      "LINEAR",
+      "BEZIER",
+      "HOLD"
+     ]
+    },
+    "inEase": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "properties": {
+       "speed": {
+        "type": "number",
+        "required": true
+       },
+       "influence": {
+        "type": "number",
+        "required": true,
+        "minimum": 0.1,
+        "maximum": 100
+       }
+      }
+     },
+     "doc": "[{speed, influence}]: one entry on a spatial property, one per dimension otherwise"
+    },
+    "outEase": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "properties": {
+       "speed": {
+        "type": "number",
+        "required": true
+       },
+       "influence": {
+        "type": "number",
+        "required": true,
+        "minimum": 0.1,
+        "maximum": 100
+       }
+      }
+     },
+     "doc": "[{speed, influence}]: one entry on a spatial property, one per dimension otherwise"
+    },
+    "inTangent": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "doc": "As many numbers as the value (Position: 3)"
+    },
+    "outTangent": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "doc": "As many numbers as the value (Position: 3)"
+    },
+    "roving": {
+     "type": "boolean"
+    },
+    "label": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 16
+    },
+    "selected": {
+     "type": "boolean"
+    },
+    "temporalContinuous": {
+     "type": "boolean"
+    },
+    "temporalAutoBezier": {
+     "type": "boolean"
+    },
+    "spatialContinuous": {
+     "type": "boolean"
+    },
+    "spatialAutoBezier": {
+     "type": "boolean"
+    }
+   },
+   "requireOneOf": [
+    [
+     "layerId",
+     "compId",
+     "comp"
+    ]
+   ],
+   "readBack": "the key at that time, every field given",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  },
+  "property.set_expression": {
+   "doc": "Set (or clear with \"\") a property's expression. After Effects runs expressions in its own engine; a refused expression changes nothing.",
+   "properties": {
+    "layerId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "The layer by its id (stable; ae inspect --comp lists them)"
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "With layer / layerName: the comp by item id"
+    },
+    "comp": {
+     "type": "string",
+     "doc": "With layer / layerName: the comp by a name only one item has"
+    },
+    "layer": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "With compId / comp: the layer's 1-based index"
+    },
+    "layerName": {
+     "type": "string",
+     "doc": "With compId / comp: a name only one layer of the comp has"
+    },
+    "property": {
+     "type": "array",
+     "required": true,
+     "minItems": 1,
+     "items": {
+      "type": "any"
+     },
+     "doc": "Path from the layer: matchNames, display names or 1-based indexes, e.g. [\"ADBE Transform Group\", \"ADBE Position\"]"
+    },
+    "expression": {
+     "type": "string",
+     "required": true
+    },
+    "enabled": {
+     "type": "boolean",
+     "default": true
+    }
+   },
+   "requireOneOf": [
+    [
+     "layerId",
+     "compId",
+     "comp"
+    ]
+   ],
+   "readBack": "expression, expressionEnabled, and no expressionError",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12",
+   "caution": "an expression is code After Effects runs on every frame"
+  },
+  "property.set_attr": {
+   "doc": "Set a property's or a group's attributes: name, enabled, selected, expressionEnabled.",
+   "properties": {
+    "layerId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "The layer by its id (stable; ae inspect --comp lists them)"
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "With layer / layerName: the comp by item id"
+    },
+    "comp": {
+     "type": "string",
+     "doc": "With layer / layerName: the comp by a name only one item has"
+    },
+    "layer": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "With compId / comp: the layer's 1-based index"
+    },
+    "layerName": {
+     "type": "string",
+     "doc": "With compId / comp: a name only one layer of the comp has"
+    },
+    "property": {
+     "type": "array",
+     "required": true,
+     "minItems": 1,
+     "items": {
+      "type": "any"
+     },
+     "doc": "Path from the layer: matchNames, display names or 1-based indexes, e.g. [\"ADBE Transform Group\", \"ADBE Position\"]"
+    },
+    "props": {
+     "type": "object",
+     "required": true,
+     "properties": {
+      "name": {
+       "type": "string"
+      },
+      "enabled": {
+       "type": "boolean"
+      },
+      "selected": {
+       "type": "boolean"
+      },
+      "expressionEnabled": {
+       "type": "boolean"
+      }
+     },
+     "doc": "The attributes to set"
+    }
+   },
+   "requireOneOf": [
+    [
+     "layerId",
+     "compId",
+     "comp"
+    ]
+   ],
+   "readBack": "every attribute given",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  },
+  "property.add_to_mogrt": {
+   "doc": "Add a property to its comp's Essential Graphics panel, so a Motion Graphics template exposes it (Property#addToMotionGraphicsTemplate, or ...As with name); checked first with canAddToMotionGraphicsTemplate.",
+   "properties": {
+    "layerId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "The layer by its id (stable; ae inspect --comp lists them)"
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "With layer / layerName: the comp by item id"
+    },
+    "comp": {
+     "type": "string",
+     "doc": "With layer / layerName: the comp by a name only one item has"
+    },
+    "layer": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "With compId / comp: the layer's 1-based index"
+    },
+    "layerName": {
+     "type": "string",
+     "doc": "With compId / comp: a name only one layer of the comp has"
+    },
+    "property": {
+     "type": "array",
+     "required": true,
+     "minItems": 1,
+     "items": {
+      "type": "any"
+     },
+     "doc": "Path from the layer: matchNames, display names or 1-based indexes, e.g. [\"ADBE Transform Group\", \"ADBE Position\"]"
+    },
+    "name": {
+     "type": "string",
+     "doc": "The control's name in the template (default: the property's)"
+    }
+   },
+   "requireOneOf": [
+    [
+     "layerId",
+     "compId",
+     "comp"
+    ]
+   ],
+   "readBack": "After Effects reports it added",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  },
+  "property.separate_dimensions": {
+   "doc": "Split a Position-like property into X / Y (/ Z) properties, or join them (dimensionsSeparated). Keys move with it, same times and values (measured); refused while a key is roving (After Effects retimes roving keys).",
+   "properties": {
+    "layerId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "The layer by its id (stable; ae inspect --comp lists them)"
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "With layer / layerName: the comp by item id"
+    },
+    "comp": {
+     "type": "string",
+     "doc": "With layer / layerName: the comp by a name only one item has"
+    },
+    "layer": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "With compId / comp: the layer's 1-based index"
+    },
+    "layerName": {
+     "type": "string",
+     "doc": "With compId / comp: a name only one layer of the comp has"
+    },
+    "property": {
+     "type": "array",
+     "required": true,
+     "minItems": 1,
+     "items": {
+      "type": "any"
+     },
+     "doc": "Path from the layer: matchNames, display names or 1-based indexes, e.g. [\"ADBE Transform Group\", \"ADBE Position\"]"
+    },
+    "separated": {
+     "type": "boolean",
+     "required": true
+    }
+   },
+   "requireOneOf": [
+    [
+     "layerId",
+     "compId",
+     "comp"
+    ]
+   ],
+   "readBack": "the state, and every key time before = after",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  },
+  "property.set_dropdown_items": {
+   "doc": "Set the items of a Dropdown Menu Control (setPropertyParameters on its menu property: add the effect \"ADBE Dropdown Control\", then address its property 1).",
+   "properties": {
+    "layerId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "The layer by its id (stable; ae inspect --comp lists them)"
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "With layer / layerName: the comp by item id"
+    },
+    "comp": {
+     "type": "string",
+     "doc": "With layer / layerName: the comp by a name only one item has"
+    },
+    "layer": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "With compId / comp: the layer's 1-based index"
+    },
+    "layerName": {
+     "type": "string",
+     "doc": "With compId / comp: a name only one layer of the comp has"
+    },
+    "property": {
+     "type": "array",
+     "required": true,
+     "minItems": 1,
+     "items": {
+      "type": "any"
+     },
+     "doc": "Path from the layer: matchNames, display names or 1-based indexes, e.g. [\"ADBE Transform Group\", \"ADBE Position\"]"
+    },
+    "items": {
+     "type": "array",
+     "required": true,
+     "minItems": 1,
+     "items": {
+      "type": "string"
+     }
+    }
+   },
+   "requireOneOf": [
+    [
+     "layerId",
+     "compId",
+     "comp"
+    ]
+   ],
+   "readBack": "the menu's items",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  },
+  "comp.set_mogrt_control_name": {
+   "doc": "Rename a control of the comp's Essential Graphics (setMotionGraphicsControllerName; 1-based, ae query mogrt_controls).",
+   "properties": {
+    "compId": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "comp": {
+     "type": "string"
+    },
+    "index": {
+     "type": "integer",
+     "required": true,
+     "minimum": 1
+    },
+    "name": {
+     "type": "string",
+     "required": true
+    }
+   },
+   "requireOneOf": [
+    [
+     "compId",
+     "comp"
+    ]
+   ],
+   "readBack": "the control's name",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  }
+ },
+ "query": {
+  "properties": {
+   "doc": "The property tree under a layer (or under property): every group and property with matchName, name, index, value when simple, number of keys, expression.",
+   "properties": {
+    "layerId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "The layer by its id (stable; ae inspect --comp lists them)"
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "With layer / layerName: the comp by item id"
+    },
+    "comp": {
+     "type": "string",
+     "doc": "With layer / layerName: the comp by a name only one item has"
+    },
+    "layer": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "With compId / comp: the layer's 1-based index"
+    },
+    "layerName": {
+     "type": "string",
+     "doc": "With compId / comp: a name only one layer of the comp has"
+    },
+    "property": {
+     "type": "array",
+     "items": {
+      "type": "any"
+     },
+     "doc": "Start below this path"
+    },
+    "maxDepth": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 8,
+     "default": 3
+    }
+   },
+   "requireOneOf": [
+    [
+     "layerId",
+     "compId",
+     "comp"
+    ]
+   ]
+  },
+  "property": {
+   "doc": "One property: its value type, value, min / max, expression, and every key (time, value, interpolation, eases, tangents, flags); with atSeconds, the value there with and without the expression; flags (effect, mask, modified, elided, missing, time-varying), the value as text, a dropdown's items, separation, selected keys.",
+   "properties": {
+    "layerId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "The layer by its id (stable; ae inspect --comp lists them)"
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "With layer / layerName: the comp by item id"
+    },
+    "comp": {
+     "type": "string",
+     "doc": "With layer / layerName: the comp by a name only one item has"
+    },
+    "layer": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "With compId / comp: the layer's 1-based index"
+    },
+    "layerName": {
+     "type": "string",
+     "doc": "With compId / comp: a name only one layer of the comp has"
+    },
+    "property": {
+     "type": "array",
+     "required": true,
+     "minItems": 1,
+     "items": {
+      "type": "any"
+     },
+     "doc": "Path from the layer: matchNames, display names or 1-based indexes, e.g. [\"ADBE Transform Group\", \"ADBE Position\"]"
+    },
+    "atSeconds": {
+     "type": "number",
+     "minimum": 0
+    }
+   },
+   "requireOneOf": [
+    [
+     "layerId",
+     "compId",
+     "comp"
+    ]
+   ]
+  },
+  "mogrt_controls": {
+   "doc": "A comp's Essential Graphics: template name and its controls (1-based index, name).",
+   "properties": {
+    "compId": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "comp": {
+     "type": "string"
+    }
+   },
+   "requireOneOf": [
+    [
+     "compId",
+     "comp"
+    ]
+   ]
+  }
+ }
+}

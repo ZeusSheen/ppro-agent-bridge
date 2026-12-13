@@ -75,7 +75,7 @@ class DevLoaderTest(unittest.TestCase):
                                                                    "id": "org.pproagentbridge.panel"}}})
         self.assertEqual(results, [{"event": "load", "app": "premierepro", "appVersion": "27.1.0", "ok": True,
                                     "session": "s-1", "path": str(self.plugin.resolve())}])
-        self.assertIn("Loaded the Agent Bridge panel into premierepro 27.1.0", devloader.describe(results[0]))
+        self.assertIn("Loaded the Video Agent Bridge panel into premierepro 27.1.0", devloader.describe(results[0]))
 
     def test_errors_and_no_premiere(self):
         udt, port = FakeUdt({7: PREMIERE}, reply={"error": "Plugin validation failed"}), free_port()
@@ -475,6 +475,47 @@ class UdtWindowTest(unittest.TestCase):
         self.assertIn("did not connect to UXP Developer Tool", failed[0]["error"])
         self.assertEqual([e["reason"] for e in self.events if e.get("state") == "closed"],
                          ["Premiere did not connect to it"])
+
+    def test_an_app_held_at_a_dialog_gets_a_bounded_number_of_tries(self):
+        """13 Dec 2026: After Effects waited at its repair dialog after a crash for over 120 s, and the plugin was never
+        loaded into that After Effects although it connected a moment later."""
+        udt = FakeUdt({8: PHOTOSHOP})
+
+        async def script():
+            await self.until(lambda: len(self.stops) == 3, 30)  # a refused probe takes ~2 s on Windows
+            await asyncio.sleep(0.6)  # given up: UDT stays closed
+
+        with mock.patch.object(devloader, "developer_mode", return_value=True):
+            self.run_watch(udt, script, PREMIERE_CONNECT_WAIT=0.2, CONNECT_RETRY=0.3)
+        self.assertEqual((len(self.starts), len(self.stops)), (3, 3))
+        said = [e["error"] for e in self.events if e.get("event") == "load"]
+        self.assertEqual(["; trying again in" in s for s in said], [True, True, False])
+        self.assertIn("restart the bridge", said[2])
+
+    def test_an_app_that_connects_on_a_later_try_gets_its_load(self):
+        udt = FakeUdt({})
+
+        async def script():
+            await self.until(lambda: self.stops)  # the first window went by at the dialog
+            udt.apps[7] = PREMIERE
+            await self.until(lambda: len(self.stops) == 2)
+            await asyncio.sleep(0.3)
+
+        with mock.patch.object(devloader, "developer_mode", return_value=True):
+            self.run_watch(udt, script, PREMIERE_CONNECT_WAIT=0.3, CONNECT_RETRY=0.2)
+        self.assertEqual((len(self.starts), [m["clientId"] for m in udt.loads]), (2, [7]))
+        self.assertEqual(self.events[-1]["reason"], "the panel is loaded and answering")
+
+    def test_no_second_try_with_developer_mode_off(self):
+        udt = FakeUdt({})
+
+        async def script():
+            await self.until(lambda: self.stops)
+            await asyncio.sleep(0.4)
+
+        with mock.patch.object(devloader, "developer_mode", return_value=False):
+            self.run_watch(udt, script, PREMIERE_CONNECT_WAIT=0.2, CONNECT_RETRY=0.05)
+        self.assertEqual(len(self.starts), 1)
 
     def test_no_udt_for_a_panel_that_needs_no_load(self):
         self.panel = {"busy": False, "codeHash": self.mine, "packaged": False}  # its Start bridge button started us

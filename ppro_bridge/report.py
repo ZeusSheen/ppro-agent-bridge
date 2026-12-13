@@ -231,7 +231,7 @@ def build(ping=None, checks=None, failures=None, local_update=None) -> dict:
 
 
 def as_text(rep: dict) -> str:
-    lines = ["### Premiere Agent Bridge problem report", "",
+    lines = ["### Video Agent Bridge problem report", "",
              f"- Bridge {rep['bridge']}, Python {rep['python']}, {rep['windows']}",
              f"- Created {rep['created']}"]
     ping = rep.get("ping")

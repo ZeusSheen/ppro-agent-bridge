@@ -8,7 +8,7 @@
 #   secret    SIGNPATH_API_TOKEN                 a SignPath API token of a user with submitter rights on the project
 # and in Settings > Secrets and variables > Actions:
 #   variable  SIGNPATH_ORGANIZATION_ID           from SignPath
-#   variable  SIGNPATH_PROJECT_SLUG              e.g. premiere-agent-bridge
+#   variable  SIGNPATH_PROJECT_SLUG              e.g. video-agent-bridge
 #   variable  SIGNPATH_SIGNING_POLICY_SLUG       e.g. release-signing (in SignPath, limit it to refs/tags/v*)
 # Signing runs only for a version tag, in its own job behind the release environment: the build job never holds the
 # token, and a manual run (workflow_dispatch) on a branch builds an unsigned installer only (DOC-2). An approver still
@@ -89,7 +89,7 @@ jobs:
           if (-not (Test-Path $iscc)) { throw "No Inno Setup 6 at $iscc" }
           # The Chinese wizard's texts: Inno Setup 6.7.1 ships no Languages\ChineseSimplified.isl (it is one of the
           # unofficial translations), so the script falls back to installer\ChineseSimplified.isl from this checkout
-          # (installer/PremiereAgentBridge.iss); either one will do. Requiring the compiler's own copy failed the first
+          # (installer/VideoAgentBridge.iss); either one will do. Requiring the compiler's own copy failed the first
           # v0.7.0 run on 7 Nov 2026.
           $zh = @((Join-Path (Split-Path $iscc) "Languages\ChineseSimplified.isl"),
                   (Join-Path $env:GITHUB_WORKSPACE "installer\ChineseSimplified.isl"))
@@ -121,10 +121,10 @@ jobs:
       - name: Upload the unsigned installer
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
-          name: PremiereAgentBridge-Setup-${{ env.VERSION }}-unsigned
+          name: VideoAgentBridge-Setup-${{ env.VERSION }}-unsigned
           path: |
-            dist/PremiereAgentBridge-Setup-${{ env.VERSION }}.exe
-            dist/PremiereAgentBridge-Setup-${{ env.VERSION }}.exe.sha256
+            dist/VideoAgentBridge-Setup-${{ env.VERSION }}.exe
+            dist/VideoAgentBridge-Setup-${{ env.VERSION }}.exe.sha256
           if-no-files-found: error
 
       - name: Upload the installer for signing
@@ -134,7 +134,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: to-sign
-          path: dist/PremiereAgentBridge-Setup-${{ env.VERSION }}.exe
+          path: dist/VideoAgentBridge-Setup-${{ env.VERSION }}.exe
           if-no-files-found: error
 
   sign:
@@ -180,8 +180,8 @@ jobs:
       - name: Upload the signed installer
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
-          name: PremiereAgentBridge-Setup-${{ env.VERSION }}
+          name: VideoAgentBridge-Setup-${{ env.VERSION }}
           path: |
-            dist/signed/PremiereAgentBridge-Setup-${{ env.VERSION }}.exe
-            dist/signed/PremiereAgentBridge-Setup-${{ env.VERSION }}.exe.sha256
+            dist/signed/VideoAgentBridge-Setup-${{ env.VERSION }}.exe
+            dist/signed/VideoAgentBridge-Setup-${{ env.VERSION }}.exe.sha256
           if-no-files-found: error

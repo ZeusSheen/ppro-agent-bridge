@@ -1,17 +1,17 @@
-; Premiere Agent Bridge - the Windows installer (Inno Setup 6.5 or newer: 6.5 ships the Simplified Chinese messages).
+; Video Agent Bridge - the Windows installer (Inno Setup 6.5 or newer: 6.5 ships the Simplified Chinese messages).
 ;
 ; Do not compile this file where it lies. `python scripts/build_installer.py <release export folder>` stages a copy of
 ; it next to the files it installs and two generated includes, then runs ISCC on that copy:
-;   <stage>\PremiereAgentBridge.iss       this file
+;   <stage>\VideoAgentBridge.iss       this file
 ;   <stage>\generated.iss                 AppVersion (from the export's VERSION), PythonVersion, ProjectUrl, ...
 ;   <stage>\generated_uninstall.iss       [UninstallDelete] lines for the __pycache__ folders Python writes later
 ;   <stage>\app\                          the release export, plus python\ (the embeddable Python, checked against
 ;                                         installer\python.lock.json) and installed-files.txt (every file of app\
 ;                                         outside python\, for the upgrade clean-up in [Code])
 ;
-; What it does: a per-user install without admin rights into %LOCALAPPDATA%\Programs\Premiere Agent Bridge (Inno's
+; What it does: a per-user install without admin rights into %LOCALAPPDATA%\Programs\Video Agent Bridge (Inno's
 ; {userpf}); Start menu shortcuts (the bridge, and its setup window), an optional desktop shortcut and an optional
-; start at login - the same "Premiere Agent Bridge.lnk" names, targets and icon as doctor.make_shortcut, so the setup
+; start at login - the same "Video Agent Bridge.lnk" names, targets and icon as doctor.make_shortcut, so the setup
 ; window sees and toggles them; an uninstaller in Settings > Apps; the setup window (ppro_bridge.setup_ui) after
 ; install for what an installer cannot do (UXP Developer Tool, developer mode). Upgrades install over the old version
 ; in place (same AppId) and remove the files it no longer ships.
@@ -25,11 +25,13 @@
 ;
 ; Text files of this repository use LF line endings; Inno Setup reads UTF-8 without a BOM since 6.3.
 
-#define AppName "Premiere Agent Bridge"
+#define AppName "Video Agent Bridge"
+; The name up to 0.8.1: an upgrade keeps its folder (UsePreviousAppDir) and takes over its shortcuts ([Code]).
+#define FormerName "Premiere Agent Bridge"
 #define FileList "installed-files.txt"
 
 #if !FileExists(AddBackslash(SourcePath) + "generated.iss")
-  #error Compile the staged copy that scripts/build_installer.py writes (python scripts/build_installer.py <release export folder>), not installer\PremiereAgentBridge.iss itself.
+  #error Compile the staged copy that scripts/build_installer.py writes (python scripts/build_installer.py <release export folder>), not installer\VideoAgentBridge.iss itself.
 #endif
 #include "generated.iss"
 
@@ -58,7 +60,7 @@ AppId={{2FEB9350-3CFC-41E9-B25C-3CF297854713}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
-AppPublisher=Premiere Agent Bridge contributors
+AppPublisher=Video Agent Bridge contributors
 #if ProjectUrl != ""
 AppPublisherURL={#ProjectUrl}
 AppSupportURL={#ProjectUrl}/issues
@@ -68,7 +70,7 @@ VersionInfoVersion={#AppVersion}
 VersionInfoProductName={#AppName}
 VersionInfoProductVersion={#AppVersion}
 VersionInfoDescription={#AppName} Setup
-VersionInfoCopyright=MIT License, Premiere Agent Bridge contributors
+VersionInfoCopyright=MIT License, Video Agent Bridge contributors
 ; Per user, no admin rights, no UAC prompt.
 PrivilegesRequired=lowest
 DefaultDirName={userpf}\{#AppName}
@@ -83,7 +85,7 @@ WizardStyle=modern
 SetupIconFile=app\ppro_bridge\bridge.ico
 UninstallDisplayIcon={app}\ppro_bridge\bridge.ico
 UninstallDisplayName={#AppName}
-OutputBaseFilename=PremiereAgentBridge-Setup-{#AppVersion}
+OutputBaseFilename=VideoAgentBridge-Setup-{#AppVersion}
 Compression=lzma2/max
 SolidCompression=yes
 ; A running bridge holds python.exe, its DLLs and .pyd files open: the Restart Manager offers to close it first, and
@@ -112,10 +114,10 @@ en.GroupStartup=Starting the bridge:
 zh.GroupStartup=启动桥：
 en.TaskAutostart=Start the bridge when I log in to Windows (minimized)
 zh.TaskAutostart=登录 Windows 时自动启动桥（最小化）
-en.ShortcutComment=Start the Premiere Agent Bridge (keep its window open while you edit)
-zh.ShortcutComment=启动 Premiere Agent Bridge（剪辑时保持它的窗口开着）
-en.SetupComment=Check this computer and finish setting up the Premiere Agent Bridge
-zh.SetupComment=检查这台电脑，完成 Premiere Agent Bridge 的设置
+en.ShortcutComment=Start the Video Agent Bridge (keep its window open while you edit)
+zh.ShortcutComment=启动 Video Agent Bridge（剪辑时保持它的窗口开着）
+en.SetupComment=Check this computer and finish setting up the Video Agent Bridge
+zh.SetupComment=检查这台电脑，完成 Video Agent Bridge 的设置
 en.PackagingPanel=Packaging the Premiere panel ...
 zh.PackagingPanel=正在打包 Premiere 面板……
 en.RunSetupWindow=Open the setup window to finish (UXP Developer Tool, developer mode)
@@ -248,16 +250,6 @@ begin
   Result := AppFolderOurs;
 end;
 
-procedure CurStepChanged(CurStep: TSetupStep);
-begin
-  if CurStep = ssInstall then
-  begin
-    // Before any file is copied: a new or empty folder, or an earlier install of ours.
-    AppFolderOurs := AppFolderEmpty() or OurInstallIsHere();
-    RemoveDroppedFiles();
-  end;
-end;
-
 // The target of a .lnk ('' when it cannot be read).
 function ShortcutTarget(const Link: String): String;
 var
@@ -285,6 +277,48 @@ begin
   Target := Lowercase(ShortcutTarget(Link));
   if (Target <> '') and (Copy(Target, 1, Length(App)) = App) then
     DeleteFile(Link);
+end;
+
+// After the new shortcuts are made: a shortcut under the bridge's former name that starts this install, or (when the
+// new one is there) a zip copy's start_bridge.bat, gives way to the new one, as it did while both had the same name.
+// One of this install with no new one beside it (made by the setup window, or its task is unticked now) is renamed.
+procedure TakeOverFormerShortcut(const Former, Current: String);
+var
+  App, Target: String;
+  Ours: Boolean;
+begin
+  if not FileExists(Former) then
+    Exit;
+  App := Lowercase(AddBackslash(ExpandConstant('{app}')));
+  Target := Lowercase(ShortcutTarget(Former));
+  Ours := (Target <> '') and (Copy(Target, 1, Length(App)) = App);
+  if FileExists(Current) then
+  begin
+    if Ours or (ExtractFileName(Target) = 'start_bridge.bat') then
+      DeleteFile(Former);
+  end
+  else if Ours then
+    RenameFile(Former, Current);
+end;
+
+procedure TakeOverFormerShortcuts();
+begin
+  TakeOverFormerShortcut(ExpandConstant('{userprograms}\{#FormerName}.lnk'), ExpandConstant('{userprograms}\{#AppName}.lnk'));
+  TakeOverFormerShortcut(ExpandConstant('{userprograms}\{#FormerName} Setup.lnk'), ExpandConstant('{userprograms}\{#AppName} Setup.lnk'));
+  TakeOverFormerShortcut(ExpandConstant('{userdesktop}\{#FormerName}.lnk'), ExpandConstant('{userdesktop}\{#AppName}.lnk'));
+  TakeOverFormerShortcut(ExpandConstant('{userstartup}\{#FormerName}.lnk'), ExpandConstant('{userstartup}\{#AppName}.lnk'));
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep = ssInstall then
+  begin
+    // Before any file is copied: a new or empty folder, or an earlier install of ours.
+    AppFolderOurs := AppFolderEmpty() or OurInstallIsHere();
+    RemoveDroppedFiles();
+  end;
+  if CurStep = ssPostInstall then
+    TakeOverFormerShortcuts();
 end;
 
 // %USERPROFILE%\.ppro-agent-bridge, or '' when USERPROFILE is not set.

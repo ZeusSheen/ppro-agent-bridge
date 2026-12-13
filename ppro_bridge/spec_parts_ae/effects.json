@@ -1,0 +1,490 @@
+{
+ "apply_ops": {
+  "property.add": {
+   "doc": "Add a child to an indexed group by matchName (PropertyGroup#addProperty, checked with canAddProperty): an effect under [\"ADBE Effect Parade\"] (e.g. \"ADBE Gaussian Blur 2\"; ae query effects lists them), a shape group under the shape layer's contents, a text animator, ...",
+   "properties": {
+    "layerId": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "comp": {
+     "type": "string"
+    },
+    "layer": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "layerName": {
+     "type": "string"
+    },
+    "group": {
+     "type": "array",
+     "required": false,
+     "items": {
+      "type": "any"
+     },
+     "doc": "Path of the group from the layer; [] or absent = the layer"
+    },
+    "matchName": {
+     "type": "string",
+     "required": true
+    },
+    "name": {
+     "type": "string"
+    }
+   },
+   "requireOneOf": [
+    [
+     "layerId",
+     "compId",
+     "comp"
+    ]
+   ],
+   "readBack": "the new child's matchName (and name)",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  },
+  "property.remove": {
+   "doc": "Remove an effect, mask, shape group or other removable property (PropertyBase#remove).",
+   "properties": {
+    "layerId": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "comp": {
+     "type": "string"
+    },
+    "layer": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "layerName": {
+     "type": "string"
+    },
+    "property": {
+     "type": "array",
+     "required": true,
+     "items": {
+      "type": "any"
+     },
+     "doc": "Path from the layer"
+    }
+   },
+   "requireOneOf": [
+    [
+     "layerId",
+     "compId",
+     "comp"
+    ]
+   ],
+   "readBack": "one sibling fewer",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12",
+   "removes": true
+  },
+  "property.duplicate": {
+   "doc": "Duplicate an effect, mask or shape group (PropertyBase#duplicate).",
+   "properties": {
+    "layerId": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "comp": {
+     "type": "string"
+    },
+    "layer": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "layerName": {
+     "type": "string"
+    },
+    "property": {
+     "type": "array",
+     "required": true,
+     "items": {
+      "type": "any"
+     },
+     "doc": "Path from the layer"
+    }
+   },
+   "requireOneOf": [
+    [
+     "layerId",
+     "compId",
+     "comp"
+    ]
+   ],
+   "readBack": "the copy's matchName",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  },
+  "property.move_to": {
+   "doc": "Move an effect, mask or shape group to another 1-based index in its group (PropertyBase#moveTo).",
+   "properties": {
+    "layerId": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "comp": {
+     "type": "string"
+    },
+    "layer": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "layerName": {
+     "type": "string"
+    },
+    "property": {
+     "type": "array",
+     "required": true,
+     "items": {
+      "type": "any"
+     },
+     "doc": "Path from the layer"
+    },
+    "index": {
+     "type": "integer",
+     "required": true,
+     "minimum": 1
+    }
+   },
+   "requireOneOf": [
+    [
+     "layerId",
+     "compId",
+     "comp"
+    ]
+   ],
+   "readBack": "its index",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  },
+  "mask.add": {
+   "doc": "Draw a mask on a layer from vertices (and tangents), with its mode, name and inversion.",
+   "properties": {
+    "layerId": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "comp": {
+     "type": "string"
+    },
+    "layer": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "layerName": {
+     "type": "string"
+    },
+    "vertices": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+       "type": "number"
+      }
+     },
+     "required": true,
+     "minItems": 1
+    },
+    "inTangents": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+       "type": "number"
+      }
+     }
+    },
+    "outTangents": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+       "type": "number"
+      }
+     }
+    },
+    "closed": {
+     "type": "boolean",
+     "default": true
+    },
+    "mode": {
+     "type": "string",
+     "enum": [
+      "ADD",
+      "DARKEN",
+      "DIFFERENCE",
+      "INTERSECT",
+      "LIGHTEN",
+      "NONE",
+      "SUBTRACT"
+     ]
+    },
+    "name": {
+     "type": "string"
+    },
+    "inverted": {
+     "type": "boolean"
+    }
+   },
+   "requireOneOf": [
+    [
+     "layerId",
+     "compId",
+     "comp"
+    ]
+   ],
+   "readBack": "the mask's shape and settings",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  },
+  "mask.set": {
+   "doc": "Set a mask's mode, inversion, feather falloff, motion blur, colour, lock, RotoBezier, name.",
+   "properties": {
+    "layerId": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "comp": {
+     "type": "string"
+    },
+    "layer": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "layerName": {
+     "type": "string"
+    },
+    "mask": {
+     "type": "any",
+     "required": true,
+     "doc": "1-based index or name"
+    },
+    "props": {
+     "type": "object",
+     "required": true,
+     "properties": {
+      "name": {
+       "type": "string"
+      },
+      "color": {
+       "type": "array",
+       "minItems": 3,
+       "maxItems": 3,
+       "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+       }
+      },
+      "inverted": {
+       "type": "boolean"
+      },
+      "locked": {
+       "type": "boolean"
+      },
+      "rotoBezier": {
+       "type": "boolean"
+      },
+      "selected": {
+       "type": "boolean"
+      },
+      "maskMode": {
+       "type": "string",
+       "enum": [
+        "ADD",
+        "DARKEN",
+        "DIFFERENCE",
+        "INTERSECT",
+        "LIGHTEN",
+        "NONE",
+        "SUBTRACT"
+       ]
+      },
+      "maskMotionBlur": {
+       "type": "string",
+       "enum": [
+        "OFF",
+        "ON",
+        "SAME_AS_LAYER"
+       ]
+      },
+      "maskFeatherFalloff": {
+       "type": "string",
+       "enum": [
+        "FFO_LINEAR",
+        "FFO_SMOOTH"
+       ]
+      }
+     }
+    }
+   },
+   "requireOneOf": [
+    [
+     "layerId",
+     "compId",
+     "comp"
+    ]
+   ],
+   "readBack": "every setting given",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  },
+  "shape.set_path": {
+   "doc": "Set a path property (a mask's \"ADBE Mask Shape\", a shape's \"ADBE Vector Shape\") from vertices and tangents; with atSeconds, a key there.",
+   "properties": {
+    "layerId": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "comp": {
+     "type": "string"
+    },
+    "layer": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "layerName": {
+     "type": "string"
+    },
+    "property": {
+     "type": "array",
+     "required": true,
+     "items": {
+      "type": "any"
+     },
+     "doc": "Path to the path property"
+    },
+    "vertices": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+       "type": "number"
+      }
+     },
+     "required": true,
+     "minItems": 1
+    },
+    "inTangents": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+       "type": "number"
+      }
+     }
+    },
+    "outTangents": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+       "type": "number"
+      }
+     }
+    },
+    "closed": {
+     "type": "boolean",
+     "default": true
+    },
+    "atSeconds": {
+     "type": "number",
+     "minimum": 0
+    }
+   },
+   "requireOneOf": [
+    [
+     "layerId",
+     "compId",
+     "comp"
+    ]
+   ],
+   "readBack": "the path's vertices and closed",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  }
+ },
+ "query": {
+  "effects": {
+   "doc": "The effects installed in After Effects (app.effects): display name, matchName, category; contains filters on any of them.",
+   "properties": {
+    "contains": {
+     "type": "string"
+    },
+    "max": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 5000,
+     "default": 500
+    }
+   }
+  },
+  "masks": {
+   "doc": "A layer's masks: index, name, mode, inversion, feather falloff, motion blur, colour, lock, and the shape's vertices.",
+   "properties": {
+    "layerId": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "comp": {
+     "type": "string"
+    },
+    "layer": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "layerName": {
+     "type": "string"
+    }
+   },
+   "requireOneOf": [
+    [
+     "layerId",
+     "compId",
+     "comp"
+    ]
+   ]
+  }
+ }
+}

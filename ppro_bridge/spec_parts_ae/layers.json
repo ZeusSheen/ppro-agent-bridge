@@ -1,0 +1,1055 @@
+{
+ "apply_ops": {
+  "layer.add_solid": {
+   "doc": "A solid layer on top of a composition (LayerCollection#addSolid); the comp's size and duration unless given.",
+   "properties": {
+    "comp": {
+     "type": "string",
+     "doc": "The comp by name (only one item may have it; an op earlier in the request may create it)"
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "A composition by item id (ae inspect lists them)"
+    },
+    "name": {
+     "type": "string",
+     "required": true
+    },
+    "color": {
+     "type": "array",
+     "required": true,
+     "minItems": 3,
+     "maxItems": 3,
+     "items": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     },
+     "doc": "RGB, 0-1"
+    },
+    "width": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 30000
+    },
+    "height": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 30000
+    }
+   },
+   "readBack": "the comp's top layer: its name, and the solid source's colour",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12",
+   "requireOneOf": [
+    [
+     "comp",
+     "compId"
+    ]
+   ]
+  },
+  "layer.add_text": {
+   "doc": "A point text layer on top of a composition (LayerCollection#addText).",
+   "properties": {
+    "comp": {
+     "type": "string",
+     "doc": "The comp by name (only one item may have it; an op earlier in the request may create it)"
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "A composition by item id (ae inspect lists them)"
+    },
+    "text": {
+     "type": "string",
+     "required": true,
+     "doc": "The text"
+    }
+   },
+   "readBack": "the comp's top layer: a text layer whose source text is that text",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12",
+   "requireOneOf": [
+    [
+     "comp",
+     "compId"
+    ]
+   ]
+  },
+  "layer.add_null": {
+   "doc": "A null object on top of a comp (LayerCollection#addNull).",
+   "properties": {
+    "comp": {
+     "type": "string",
+     "doc": "The comp by a name only one item has (an op earlier in the request may create it)"
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "The comp by item id"
+    },
+    "name": {
+     "type": "string",
+     "doc": "The new layer's name"
+    },
+    "durationSeconds": {
+     "type": "number",
+     "minimum": 0.001
+    }
+   },
+   "readBack": "the new layer",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12",
+   "requireOneOf": [
+    [
+     "comp",
+     "compId"
+    ]
+   ]
+  },
+  "layer.add_shape": {
+   "doc": "An empty shape layer on top of a comp (LayerCollection#addShape); give it contents with the shape ops.",
+   "properties": {
+    "comp": {
+     "type": "string",
+     "doc": "The comp by a name only one item has (an op earlier in the request may create it)"
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "The comp by item id"
+    },
+    "name": {
+     "type": "string",
+     "doc": "The new layer's name"
+    }
+   },
+   "readBack": "the new layer",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12",
+   "requireOneOf": [
+    [
+     "comp",
+     "compId"
+    ]
+   ]
+  },
+  "layer.add_camera": {
+   "doc": "A camera layer (LayerCollection#addCamera).",
+   "properties": {
+    "comp": {
+     "type": "string",
+     "doc": "The comp by a name only one item has (an op earlier in the request may create it)"
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "The comp by item id"
+    },
+    "name": {
+     "type": "string",
+     "required": true
+    },
+    "centerPoint": {
+     "type": "array",
+     "minItems": 2,
+     "maxItems": 2,
+     "items": {
+      "type": "number"
+     },
+     "required": true,
+     "doc": "[x, y] point of interest"
+    }
+   },
+   "readBack": "the new layer",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12",
+   "requireOneOf": [
+    [
+     "comp",
+     "compId"
+    ]
+   ]
+  },
+  "layer.add_light": {
+   "doc": "A light layer (LayerCollection#addLight).",
+   "properties": {
+    "comp": {
+     "type": "string",
+     "doc": "The comp by a name only one item has (an op earlier in the request may create it)"
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "The comp by item id"
+    },
+    "name": {
+     "type": "string",
+     "required": true
+    },
+    "centerPoint": {
+     "type": "array",
+     "minItems": 2,
+     "maxItems": 2,
+     "items": {
+      "type": "number"
+     },
+     "required": true,
+     "doc": "[x, y]"
+    }
+   },
+   "readBack": "the new layer",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12",
+   "requireOneOf": [
+    [
+     "comp",
+     "compId"
+    ]
+   ]
+  },
+  "layer.add_box_text": {
+   "doc": "A paragraph (box) text layer (LayerCollection#addBoxText).",
+   "properties": {
+    "comp": {
+     "type": "string",
+     "doc": "The comp by a name only one item has (an op earlier in the request may create it)"
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "The comp by item id"
+    },
+    "size": {
+     "type": "array",
+     "minItems": 2,
+     "maxItems": 2,
+     "items": {
+      "type": "number"
+     },
+     "required": true,
+     "doc": "[width, height] of the box"
+    },
+    "text": {
+     "type": "string",
+     "default": ""
+    },
+    "name": {
+     "type": "string",
+     "doc": "The new layer's name"
+    }
+   },
+   "readBack": "the new layer",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12",
+   "requireOneOf": [
+    [
+     "comp",
+     "compId"
+    ]
+   ]
+  },
+  "layer.add_vertical_text": {
+   "doc": "A vertical point text layer (LayerCollection#addVerticalText).",
+   "properties": {
+    "comp": {
+     "type": "string",
+     "doc": "The comp by a name only one item has (an op earlier in the request may create it)"
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "The comp by item id"
+    },
+    "text": {
+     "type": "string",
+     "required": true
+    },
+    "name": {
+     "type": "string",
+     "doc": "The new layer's name"
+    }
+   },
+   "readBack": "the new layer",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12",
+   "requireOneOf": [
+    [
+     "comp",
+     "compId"
+    ]
+   ]
+  },
+  "layer.add_vertical_box_text": {
+   "doc": "A vertical paragraph text layer (LayerCollection#addVerticalBoxText).",
+   "properties": {
+    "comp": {
+     "type": "string",
+     "doc": "The comp by a name only one item has (an op earlier in the request may create it)"
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "The comp by item id"
+    },
+    "size": {
+     "type": "array",
+     "minItems": 2,
+     "maxItems": 2,
+     "items": {
+      "type": "number"
+     },
+     "required": true
+    },
+    "text": {
+     "type": "string",
+     "default": ""
+    },
+    "name": {
+     "type": "string",
+     "doc": "The new layer's name"
+    }
+   },
+   "readBack": "the new layer",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12",
+   "requireOneOf": [
+    [
+     "comp",
+     "compId"
+    ]
+   ]
+  },
+  "layer.add_item": {
+   "doc": "A project item (footage, a solid, another comp) as a layer on top of a comp (LayerCollection#add).",
+   "properties": {
+    "comp": {
+     "type": "string",
+     "doc": "The comp by a name only one item has (an op earlier in the request may create it)"
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "The comp by item id"
+    },
+    "itemId": {
+     "type": "integer",
+     "required": true,
+     "minimum": 1
+    },
+    "durationSeconds": {
+     "type": "number",
+     "minimum": 0.001,
+     "doc": "Stills: the layer's length"
+    },
+    "name": {
+     "type": "string",
+     "doc": "The new layer's name"
+    }
+   },
+   "readBack": "the new layer's source is that item",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12",
+   "requireOneOf": [
+    [
+     "comp",
+     "compId"
+    ]
+   ]
+  },
+  "layer.precompose": {
+   "doc": "Precompose layers of one comp into a new comp (LayerCollection#precompose).",
+   "properties": {
+    "layerIds": {
+     "type": "array",
+     "required": true,
+     "minItems": 1,
+     "items": {
+      "type": "integer",
+      "minimum": 1
+     }
+    },
+    "name": {
+     "type": "string",
+     "required": true
+    },
+    "moveAllAttributes": {
+     "type": "boolean",
+     "default": true
+    }
+   },
+   "readBack": "the new comp with as many layers",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  },
+  "layer.duplicate": {
+   "doc": "Duplicate a layer (Layer#duplicate).",
+   "properties": {
+    "layerId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "The layer by its id (stable)"
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "comp": {
+     "type": "string"
+    },
+    "layer": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "With compId / comp: 1-based index"
+    },
+    "layerName": {
+     "type": "string",
+     "doc": "With compId / comp: a name only one layer has"
+    },
+    "name": {
+     "type": "string",
+     "doc": "The new layer's name"
+    }
+   },
+   "readBack": "a new layer (another id)",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12",
+   "requireOneOf": [
+    [
+     "layerId",
+     "compId",
+     "comp"
+    ]
+   ]
+  },
+  "layer.remove": {
+   "doc": "Remove a layer (Layer#remove). An undo step like every other op.",
+   "properties": {
+    "layerId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "The layer by its id (stable)"
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "comp": {
+     "type": "string"
+    },
+    "layer": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "With compId / comp: 1-based index"
+    },
+    "layerName": {
+     "type": "string",
+     "doc": "With compId / comp: a name only one layer has"
+    }
+   },
+   "readBack": "the layer id is gone",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12",
+   "requireOneOf": [
+    [
+     "layerId",
+     "compId",
+     "comp"
+    ]
+   ],
+   "removes": true
+  },
+  "layer.move": {
+   "doc": "Move a layer in its comp's stack: to top / bottom, or before / after another layer (by id).",
+   "properties": {
+    "layerId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "The layer by its id (stable)"
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "comp": {
+     "type": "string"
+    },
+    "layer": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "With compId / comp: 1-based index"
+    },
+    "layerName": {
+     "type": "string",
+     "doc": "With compId / comp: a name only one layer has"
+    },
+    "to": {
+     "type": "string",
+     "enum": [
+      "top",
+      "bottom"
+     ]
+    },
+    "before": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "Above this layer id"
+    },
+    "after": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "Below this layer id"
+    }
+   },
+   "readBack": "its index",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12",
+   "requireOneOf": [
+    [
+     "layerId",
+     "compId",
+     "comp"
+    ]
+   ]
+  },
+  "layer.copy_to_comp": {
+   "doc": "Copy a layer into another comp, on top (Layer#copyToComp).",
+   "properties": {
+    "layerId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "The layer by its id (stable)"
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "comp": {
+     "type": "string"
+    },
+    "layer": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "With compId / comp: 1-based index"
+    },
+    "layerName": {
+     "type": "string",
+     "doc": "With compId / comp: a name only one layer has"
+    },
+    "toCompId": {
+     "type": "integer",
+     "required": true,
+     "minimum": 1
+    }
+   },
+   "readBack": "the other comp's top layer has its name",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12",
+   "requireOneOf": [
+    [
+     "layerId",
+     "compId",
+     "comp"
+    ]
+   ]
+  },
+  "layer.split": {
+   "doc": "Split a layer at a comp time (Layer#splitLayer): the original ends there, a new layer starts there.",
+   "properties": {
+    "layerId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "The layer by its id (stable)"
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "comp": {
+     "type": "string"
+    },
+    "layer": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "With compId / comp: 1-based index"
+    },
+    "layerName": {
+     "type": "string",
+     "doc": "With compId / comp: a name only one layer has"
+    },
+    "atSeconds": {
+     "type": "number",
+     "required": true,
+     "minimum": 0
+    }
+   },
+   "readBack": "both halves' in / out",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12",
+   "requireOneOf": [
+    [
+     "layerId",
+     "compId",
+     "comp"
+    ]
+   ]
+  },
+  "layer.set_parent": {
+   "doc": "Parent a layer to another (by id), or to none (parentId 0); jump: keep its look (setParentWithJump).",
+   "properties": {
+    "layerId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "The layer by its id (stable)"
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "comp": {
+     "type": "string"
+    },
+    "layer": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "With compId / comp: 1-based index"
+    },
+    "layerName": {
+     "type": "string",
+     "doc": "With compId / comp: a name only one layer has"
+    },
+    "parentId": {
+     "type": "integer",
+     "required": true,
+     "minimum": 0,
+     "doc": "Parent layer id; 0 = no parent"
+    },
+    "jump": {
+     "type": "boolean",
+     "default": false
+    }
+   },
+   "readBack": "its parent's id",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12",
+   "requireOneOf": [
+    [
+     "layerId",
+     "compId",
+     "comp"
+    ]
+   ]
+  },
+  "layer.set_track_matte": {
+   "doc": "Use another layer (by id) as this layer's track matte, or none (matteId 0) (AVLayer#setTrackMatte / removeTrackMatte).",
+   "properties": {
+    "layerId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "The layer by its id (stable)"
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "comp": {
+     "type": "string"
+    },
+    "layer": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "With compId / comp: 1-based index"
+    },
+    "layerName": {
+     "type": "string",
+     "doc": "With compId / comp: a name only one layer has"
+    },
+    "matteId": {
+     "type": "integer",
+     "required": true,
+     "minimum": 0,
+     "doc": "Matte layer id; 0 = no track matte"
+    },
+    "type": {
+     "type": "string",
+     "enum": [
+      "ALPHA",
+      "ALPHA_INVERTED",
+      "LUMA",
+      "LUMA_INVERTED"
+     ],
+     "default": "ALPHA"
+    }
+   },
+   "readBack": "trackMatteType (and matte id)",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12",
+   "requireOneOf": [
+    [
+     "layerId",
+     "compId",
+     "comp"
+    ]
+   ]
+  },
+  "layer.replace_source": {
+   "doc": "Replace a layer's source with another project item (AVLayer#replaceSource).",
+   "properties": {
+    "layerId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "The layer by its id (stable)"
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "comp": {
+     "type": "string"
+    },
+    "layer": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "With compId / comp: 1-based index"
+    },
+    "layerName": {
+     "type": "string",
+     "doc": "With compId / comp: a name only one layer has"
+    },
+    "itemId": {
+     "type": "integer",
+     "required": true,
+     "minimum": 1
+    },
+    "fixExpressions": {
+     "type": "boolean",
+     "default": true
+    }
+   },
+   "readBack": "its source id",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12",
+   "requireOneOf": [
+    [
+     "layerId",
+     "compId",
+     "comp"
+    ]
+   ]
+  },
+  "layer.apply_preset": {
+   "doc": "Apply an animation preset (.ffx) to a layer (Layer#applyPreset).",
+   "properties": {
+    "layerId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "The layer by its id (stable)"
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "comp": {
+     "type": "string"
+    },
+    "layer": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "With compId / comp: 1-based index"
+    },
+    "layerName": {
+     "type": "string",
+     "doc": "With compId / comp: a name only one layer has"
+    },
+    "path": {
+     "type": "string",
+     "required": true,
+     "localPath": true,
+     "extensions": [
+      ".ffx"
+     ]
+    }
+   },
+   "readBack": "the layer (the preset's own changes are not read back)",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12",
+   "requireOneOf": [
+    [
+     "layerId",
+     "compId",
+     "comp"
+    ]
+   ]
+  },
+  "layer.set": {
+   "doc": "Set a layer's properties; enum-valued ones take the enum's name.",
+   "properties": {
+    "layerId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "The layer by its id (stable)"
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "comp": {
+     "type": "string"
+    },
+    "layer": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "With compId / comp: 1-based index"
+    },
+    "layerName": {
+     "type": "string",
+     "doc": "With compId / comp: a name only one layer has"
+    },
+    "props": {
+     "type": "object",
+     "required": true,
+     "properties": {
+      "name": {
+       "type": "string"
+      },
+      "comment": {
+       "type": "string"
+      },
+      "enabled": {
+       "type": "boolean"
+      },
+      "solo": {
+       "type": "boolean"
+      },
+      "locked": {
+       "type": "boolean"
+      },
+      "shy": {
+       "type": "boolean"
+      },
+      "selected": {
+       "type": "boolean"
+      },
+      "label": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 16
+      },
+      "inPoint": {
+       "type": "number"
+      },
+      "outPoint": {
+       "type": "number"
+      },
+      "startTime": {
+       "type": "number"
+      },
+      "stretch": {
+       "type": "number"
+      },
+      "adjustmentLayer": {
+       "type": "boolean"
+      },
+      "environmentLayer": {
+       "type": "boolean"
+      },
+      "guideLayer": {
+       "type": "boolean"
+      },
+      "threeDLayer": {
+       "type": "boolean"
+      },
+      "threeDPerChar": {
+       "type": "boolean"
+      },
+      "collapseTransformation": {
+       "type": "boolean"
+      },
+      "motionBlur": {
+       "type": "boolean"
+      },
+      "effectsActive": {
+       "type": "boolean"
+      },
+      "preserveTransparency": {
+       "type": "boolean"
+      },
+      "timeRemapEnabled": {
+       "type": "boolean"
+      },
+      "audioEnabled": {
+       "type": "boolean"
+      },
+      "autoOrient": {
+       "type": "string",
+       "enum": [
+        "ALONG_PATH",
+        "CAMERA_OR_POINT_OF_INTEREST",
+        "CHARACTERS_TOWARD_CAMERA",
+        "NO_AUTO_ORIENT"
+       ]
+      },
+      "blendingMode": {
+       "type": "string",
+       "enum": [
+        "ADD",
+        "ALPHA_ADD",
+        "CLASSIC_COLOR_BURN",
+        "CLASSIC_COLOR_DODGE",
+        "CLASSIC_DIFFERENCE",
+        "COLOR",
+        "COLOR_BURN",
+        "COLOR_DODGE",
+        "DANCING_DISSOLVE",
+        "DARKEN",
+        "DARKER_COLOR",
+        "DIFFERENCE",
+        "DISSOLVE",
+        "DIVIDE",
+        "EXCLUSION",
+        "HARD_LIGHT",
+        "HARD_MIX",
+        "HUE",
+        "LIGHTEN",
+        "LIGHTER_COLOR",
+        "LINEAR_BURN",
+        "LINEAR_DODGE",
+        "LINEAR_LIGHT",
+        "LUMINESCENT_PREMUL",
+        "LUMINOSITY",
+        "MULTIPLY",
+        "NORMAL",
+        "OVERLAY",
+        "PIN_LIGHT",
+        "SATURATION",
+        "SCREEN",
+        "SILHOUETE_ALPHA",
+        "SILHOUETTE_LUMA",
+        "SOFT_LIGHT",
+        "STENCIL_ALPHA",
+        "STENCIL_LUMA",
+        "SUBTRACT",
+        "VIVID_LIGHT"
+       ]
+      },
+      "frameBlendingType": {
+       "type": "string",
+       "enum": [
+        "FRAME_MIX",
+        "NO_FRAME_BLEND",
+        "PIXEL_MOTION"
+       ]
+      },
+      "quality": {
+       "type": "string",
+       "enum": [
+        "BEST",
+        "DRAFT",
+        "WIREFRAME"
+       ]
+      },
+      "samplingQuality": {
+       "type": "string",
+       "enum": [
+        "BICUBIC",
+        "BILINEAR"
+       ]
+      },
+      "lightType": {
+       "type": "string",
+       "enum": [
+        "AMBIENT",
+        "ENVIRONMENT",
+        "PARALLEL",
+        "POINT",
+        "SPOT"
+       ]
+      },
+      "parametricMeshType": {
+       "type": "string",
+       "enum": [
+        "CONE",
+        "CUBE",
+        "CYLINDER",
+        "PLANE",
+        "SPHERE",
+        "TORUS"
+       ]
+      }
+     }
+    }
+   },
+   "readBack": "every property given",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12",
+   "requireOneOf": [
+    [
+     "layerId",
+     "compId",
+     "comp"
+    ]
+   ]
+  }
+ },
+ "query": {
+  "layer": {
+   "doc": "One layer: every settable property (enums by name) and its read-only state.",
+   "properties": {
+    "layerId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "The layer by its id (stable)"
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "comp": {
+     "type": "string"
+    },
+    "layer": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "With compId / comp: 1-based index"
+    },
+    "layerName": {
+     "type": "string",
+     "doc": "With compId / comp: a name only one layer has"
+    }
+   },
+   "requireOneOf": [
+    [
+     "layerId",
+     "compId",
+     "comp"
+    ]
+   ]
+  },
+  "layer_geometry": {
+   "doc": "A layer at a time (default: the comp's current time): sourceRectAtTime without and with extents (strokes, shadows), activeAtTime, audioActive, isNameFromSource, and whether time remapping and collapse transformation can be set; audio active at that time; with point, the point in source coordinates and back.",
+   "properties": {
+    "layerId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "The layer by its id (stable)"
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "comp": {
+     "type": "string"
+    },
+    "layer": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "With compId / comp: 1-based index"
+    },
+    "layerName": {
+     "type": "string",
+     "doc": "With compId / comp: a name only one layer has"
+    },
+    "atSeconds": {
+     "type": "number",
+     "minimum": 0
+    },
+    "point": {
+     "type": "array",
+     "minItems": 2,
+     "maxItems": 3,
+     "items": {
+      "type": "number"
+     },
+     "doc": "A point in comp coordinates: also given in the layer's source coordinates (compPointToSource) and back"
+    }
+   },
+   "requireOneOf": [
+    [
+     "layerId",
+     "compId",
+     "comp"
+    ]
+   ]
+  }
+ }
+}

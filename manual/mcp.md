@@ -12,7 +12,8 @@ CLI does not need it; without it the server says so and exits). Register it from
 - Codex (`~/.codex/config.toml`): `[mcp_servers.ppro-bridge]` with `command = "python"`,
   `args = ["-m", "ppro_bridge.mcp"]` and `cwd` set to this repository.
 - Installed with the installer: its own Python, always with `-I` (never the user site), e.g.
-  `claude mcp add ppro-bridge -- "%LOCALAPPDATA%\Programs\Premiere Agent Bridge\python\python.exe" -I -m ppro_bridge.mcp`;
+  `claude mcp add ppro-bridge -- "%LOCALAPPDATA%\Programs\Video Agent Bridge\python\python.exe" -I -m ppro_bridge.mcp`
+  (an upgrade from 0.8.1 or older stays in `...\Programs\Premiere Agent Bridge`);
   the CLI the same way: `...\python\python.exe -I ...\cli\ppro.py ping`.
 
 How it behaves:

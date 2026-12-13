@@ -7,7 +7,7 @@ table, failures and guards); this file holds the detail for the commands it name
 
 The usual route is UXP Developer Tool (`start_bridge.bat`). A .ccx installs the panel
 through Creative Cloud instead, so Premiere loads it without UDT or developer mode:
-- `python scripts/build_ccx.py` (repository root) writes `dist/agent-bridge-<version>.ccx`:
+- `python scripts/build_ccx.py` (repository root) writes `dist/video-agent-bridge-<version>.ccx`:
   the manifest's `host` as one object, `lib/build.js` saying `dev: false, packaged: true`
   (no `api_smoke`; `--dev` keeps dev), and `launcher.json` naming this checkout's
   `start_bridge.bat` for the panel's Start bridge button. It refuses a manifest whose
@@ -17,8 +17,8 @@ through Creative Cloud instead, so Premiere loads it without UDT or developer mo
 - Installing is the user's call: ask first. With Premiere closed:
   `UnifiedPluginInstallerAgent.exe /install "<the .ccx>"` (Creative Cloud's installer, under
   `Common Files\Adobe\Adobe Desktop Common\RemoteComponents\UPI\`). Upgrade = `/remove
-  "Agent Bridge"`, then `/install`, also with Premiere closed: installing over a version
-  does not reload it. UPIA blocks ~3 minutes while Premiere starts (-642), and rapid calls
+  "Video Agent Bridge"`, then `/install`, also with Premiere closed: installing over a version
+  does not reload it (a .ccx from 0.8.1 or older is listed as "Agent Bridge": remove it under that name). UPIA blocks ~3 minutes while Premiere starts (-642), and rapid calls
   can wedge it until Creative Cloud restarts: one call at a time.
 - Same plugin id as the UDT panel: unload that one in UDT before installing. To try a
   .ccx next to it, `--id <other id> --name "<other name>"` builds a test package UXP keeps
@@ -26,7 +26,7 @@ through Creative Cloud instead, so Premiere loads it without UDT or developer mo
 - A Premiere update can unregister a .ccx plugin (its folder stays, Premiere no longer
   shows it). `python -m ppro_bridge.doctor` asks UPIA (`/list all`, read-only, once) and
   prints the repair `/install` command. UPIA listed no Premiere Beta on this machine
-  (2 Nov 2026: Premiere Pro 26.5.2 only, with the Beta 27.1 installed): the Beta keeps UDT.
+  (12 Dec 2026: Premiere Pro 27.0.1 only, with the Beta 27.2 installed): the Beta keeps UDT.
 - ping: a panel installed from this checkout's .ccx is not `stale` (if UPIA installs the
   files unchanged, which is not measured yet); a packaged panel (`build.packaged`) with
   other code is told to rebuild and reinstall, not to Reload.

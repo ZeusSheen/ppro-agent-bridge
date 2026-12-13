@@ -774,7 +774,7 @@ module.exports = function (deps) {
      Throws - the panel then does not load, which is the point: a module that is not one, an entry that is not an
      op or a query, or a name defined twice would otherwise run something the spec does not describe. */
   function mergeModules(modules) {
-    const fail = (message) => { throw new Error(`Agent Bridge ops modules: ${message}`); };
+    const fail = (message) => { throw new Error(`Video Agent Bridge ops modules: ${message}`); };
     const owner = {};
     for (const name of Object.keys(OPS)) owner[`op ${name}`] = "handlers_ops.js";
     for (const name of Object.keys(QUERIES)) owner[`query ${name}`] = "handlers_ops.js";

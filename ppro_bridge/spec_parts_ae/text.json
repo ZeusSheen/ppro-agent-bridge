@@ -1,0 +1,673 @@
+{
+ "apply_ops": {
+  "text.set": {
+   "doc": "Change a text layer's Source Text (its TextDocument): the text and every character / paragraph / box setting; with atSeconds, the key there (setValueAtTime) for a keyed text. Enums by name; a font by an installed PostScript name.",
+   "properties": {
+    "layerId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "The text layer by its id"
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "comp": {
+     "type": "string"
+    },
+    "layer": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "layerName": {
+     "type": "string"
+    },
+    "atSeconds": {
+     "type": "number",
+     "minimum": 0
+    },
+    "props": {
+     "type": "object",
+     "required": true,
+     "properties": {
+      "text": {
+       "type": "string"
+      },
+      "fontSize": {
+       "type": "number",
+       "minimum": 0.1,
+       "maximum": 1296
+      },
+      "leading": {
+       "type": "number"
+      },
+      "tracking": {
+       "type": "number"
+      },
+      "kerning": {
+       "type": "number"
+      },
+      "strokeWidth": {
+       "type": "number",
+       "minimum": 0
+      },
+      "horizontalScale": {
+       "type": "number",
+       "minimum": 0.01
+      },
+      "verticalScale": {
+       "type": "number",
+       "minimum": 0.01
+      },
+      "baselineShift": {
+       "type": "number"
+      },
+      "tsume": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 100
+      },
+      "spaceBefore": {
+       "type": "number"
+      },
+      "spaceAfter": {
+       "type": "number"
+      },
+      "startIndent": {
+       "type": "number"
+      },
+      "endIndent": {
+       "type": "number"
+      },
+      "firstLineIndent": {
+       "type": "number"
+      },
+      "applyFill": {
+       "type": "boolean"
+      },
+      "applyStroke": {
+       "type": "boolean"
+      },
+      "strokeOverFill": {
+       "type": "boolean"
+      },
+      "fillColor": {
+       "type": "array",
+       "minItems": 3,
+       "maxItems": 3,
+       "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+       }
+      },
+      "strokeColor": {
+       "type": "array",
+       "minItems": 3,
+       "maxItems": 3,
+       "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+       }
+      },
+      "autoLeading": {
+       "type": "boolean"
+      },
+      "autoHyphenate": {
+       "type": "boolean"
+      },
+      "everyLineComposer": {
+       "type": "boolean"
+      },
+      "hangingRoman": {
+       "type": "boolean"
+      },
+      "ligature": {
+       "type": "boolean"
+      },
+      "noBreak": {
+       "type": "boolean"
+      },
+      "font": {
+       "type": "string",
+       "doc": "PostScript name of an installed font (ae query fonts)"
+      },
+      "autoKernType": {
+       "type": "string",
+       "enum": [
+        "METRIC_KERN",
+        "NO_AUTO_KERN",
+        "OPTICAL_KERN"
+       ]
+      },
+      "baselineDirection": {
+       "type": "string",
+       "enum": [
+        "BASELINE_VERTICAL_CROSS_STREAM",
+        "BASELINE_VERTICAL_ROTATED",
+        "BASELINE_WITH_STREAM"
+       ]
+      },
+      "composerEngine": {
+       "type": "string",
+       "enum": [
+        "LATIN_CJK_ENGINE",
+        "UNIVERSAL_TYPE_ENGINE"
+       ]
+      },
+      "digitSet": {
+       "type": "string",
+       "enum": [
+        "ARABIC_DIGITS",
+        "ARABIC_DIGITS_RTL",
+        "DEFAULT_DIGITS",
+        "FARSI_DIGITS",
+        "HINDI_DIGITS"
+       ]
+      },
+      "direction": {
+       "type": "string",
+       "enum": [
+        "DIRECTION_LEFT_TO_RIGHT",
+        "DIRECTION_RIGHT_TO_LEFT"
+       ]
+      },
+      "fontBaselineOption": {
+       "type": "string",
+       "enum": [
+        "FONT_FAUXED_SUBSCRIPT",
+        "FONT_FAUXED_SUPERSCRIPT",
+        "FONT_NORMAL_BASELINE"
+       ]
+      },
+      "fontCapsOption": {
+       "type": "string",
+       "enum": [
+        "FONT_ALL_CAPS",
+        "FONT_ALL_SMALL_CAPS",
+        "FONT_NORMAL_CAPS",
+        "FONT_SMALL_CAPS"
+       ]
+      },
+      "justification": {
+       "type": "string",
+       "enum": [
+        "CENTER_JUSTIFY",
+        "FULL_JUSTIFY_LASTLINE_CENTER",
+        "FULL_JUSTIFY_LASTLINE_FULL",
+        "FULL_JUSTIFY_LASTLINE_LEFT",
+        "FULL_JUSTIFY_LASTLINE_RIGHT",
+        "LEFT_JUSTIFY",
+        "MULTIPLE_JUSTIFICATIONS",
+        "RIGHT_JUSTIFY"
+       ]
+      },
+      "leadingType": {
+       "type": "string",
+       "enum": [
+        "JAPANESE_LEADING_TYPE",
+        "ROMAN_LEADING_TYPE"
+       ]
+      },
+      "lineJoinType": {
+       "type": "string",
+       "enum": [
+        "LINE_JOIN_BEVEL",
+        "LINE_JOIN_MITER",
+        "LINE_JOIN_ROUND"
+       ]
+      },
+      "boxTextSize": {
+       "type": "array",
+       "minItems": 2,
+       "maxItems": 2,
+       "items": {
+        "type": "number",
+        "minimum": 1
+       }
+      },
+      "boxTextPos": {
+       "type": "array",
+       "minItems": 2,
+       "maxItems": 2,
+       "items": {
+        "type": "number"
+       }
+      },
+      "boxInsetSpacing": {
+       "type": "number",
+       "minimum": 0
+      },
+      "boxFirstBaselineAlignmentMinimum": {
+       "type": "number"
+      },
+      "lineOrientation": {
+       "type": "string",
+       "enum": [
+        "HORIZONTAL",
+        "VERTICAL_LEFT_TO_RIGHT",
+        "VERTICAL_RIGHT_TO_LEFT"
+       ]
+      },
+      "boxVerticalAlignment": {
+       "type": "string",
+       "enum": [
+        "BOTTOM",
+        "CENTER",
+        "JUSTIFY",
+        "TOP"
+       ]
+      },
+      "boxAutoFitPolicy": {
+       "type": "string",
+       "enum": [
+        "HEIGHT_BASELINE",
+        "HEIGHT_CURSOR",
+        "HEIGHT_PRECISE_BOUNDS",
+        "NONE"
+       ]
+      },
+      "boxFirstBaselineAlignment": {
+       "type": "string",
+       "enum": [
+        "ASCENT",
+        "CAP_HEIGHT",
+        "EM_BOX",
+        "LEADING",
+        "LEGACY_METRIC",
+        "MINIMUM_VALUE_ASIAN",
+        "MINIMUM_VALUE_ROMAN",
+        "TYPO_ASCENT",
+        "X_HEIGHT"
+       ]
+      }
+     }
+    }
+   },
+   "requireOneOf": [
+    [
+     "layerId",
+     "compId",
+     "comp"
+    ]
+   ],
+   "readBack": "every setting given, read from a fresh Source Text",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  },
+  "text.set_range": {
+   "doc": "Style a range of characters (TextDocument#characterRange(start, end)): font, size, colours, faux bold / italic, caps, baseline, tracking and the rest.",
+   "properties": {
+    "layerId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "The text layer by its id"
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "comp": {
+     "type": "string"
+    },
+    "layer": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "layerName": {
+     "type": "string"
+    },
+    "atSeconds": {
+     "type": "number",
+     "minimum": 0
+    },
+    "start": {
+     "type": "integer",
+     "required": true,
+     "minimum": 0
+    },
+    "end": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "Exclusive; default: the end of the text"
+    },
+    "props": {
+     "type": "object",
+     "required": true,
+     "properties": {
+      "text": {
+       "type": "string"
+      },
+      "fontSize": {
+       "type": "number",
+       "minimum": 0.1,
+       "maximum": 1296
+      },
+      "leading": {
+       "type": "number"
+      },
+      "tracking": {
+       "type": "number"
+      },
+      "kerning": {
+       "type": "number"
+      },
+      "strokeWidth": {
+       "type": "number",
+       "minimum": 0
+      },
+      "horizontalScale": {
+       "type": "number",
+       "minimum": 0.01
+      },
+      "verticalScale": {
+       "type": "number",
+       "minimum": 0.01
+      },
+      "baselineShift": {
+       "type": "number"
+      },
+      "tsume": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 100
+      },
+      "spaceBefore": {
+       "type": "number"
+      },
+      "spaceAfter": {
+       "type": "number"
+      },
+      "startIndent": {
+       "type": "number"
+      },
+      "endIndent": {
+       "type": "number"
+      },
+      "firstLineIndent": {
+       "type": "number"
+      },
+      "applyFill": {
+       "type": "boolean"
+      },
+      "applyStroke": {
+       "type": "boolean"
+      },
+      "strokeOverFill": {
+       "type": "boolean"
+      },
+      "fillColor": {
+       "type": "array",
+       "minItems": 3,
+       "maxItems": 3,
+       "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+       }
+      },
+      "strokeColor": {
+       "type": "array",
+       "minItems": 3,
+       "maxItems": 3,
+       "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+       }
+      },
+      "autoLeading": {
+       "type": "boolean"
+      },
+      "autoHyphenate": {
+       "type": "boolean"
+      },
+      "everyLineComposer": {
+       "type": "boolean"
+      },
+      "hangingRoman": {
+       "type": "boolean"
+      },
+      "ligature": {
+       "type": "boolean"
+      },
+      "noBreak": {
+       "type": "boolean"
+      },
+      "font": {
+       "type": "string",
+       "doc": "PostScript name of an installed font (ae query fonts)"
+      },
+      "autoKernType": {
+       "type": "string",
+       "enum": [
+        "METRIC_KERN",
+        "NO_AUTO_KERN",
+        "OPTICAL_KERN"
+       ]
+      },
+      "baselineDirection": {
+       "type": "string",
+       "enum": [
+        "BASELINE_VERTICAL_CROSS_STREAM",
+        "BASELINE_VERTICAL_ROTATED",
+        "BASELINE_WITH_STREAM"
+       ]
+      },
+      "composerEngine": {
+       "type": "string",
+       "enum": [
+        "LATIN_CJK_ENGINE",
+        "UNIVERSAL_TYPE_ENGINE"
+       ]
+      },
+      "digitSet": {
+       "type": "string",
+       "enum": [
+        "ARABIC_DIGITS",
+        "ARABIC_DIGITS_RTL",
+        "DEFAULT_DIGITS",
+        "FARSI_DIGITS",
+        "HINDI_DIGITS"
+       ]
+      },
+      "direction": {
+       "type": "string",
+       "enum": [
+        "DIRECTION_LEFT_TO_RIGHT",
+        "DIRECTION_RIGHT_TO_LEFT"
+       ]
+      },
+      "fontBaselineOption": {
+       "type": "string",
+       "enum": [
+        "FONT_FAUXED_SUBSCRIPT",
+        "FONT_FAUXED_SUPERSCRIPT",
+        "FONT_NORMAL_BASELINE"
+       ]
+      },
+      "fontCapsOption": {
+       "type": "string",
+       "enum": [
+        "FONT_ALL_CAPS",
+        "FONT_ALL_SMALL_CAPS",
+        "FONT_NORMAL_CAPS",
+        "FONT_SMALL_CAPS"
+       ]
+      },
+      "justification": {
+       "type": "string",
+       "enum": [
+        "CENTER_JUSTIFY",
+        "FULL_JUSTIFY_LASTLINE_CENTER",
+        "FULL_JUSTIFY_LASTLINE_FULL",
+        "FULL_JUSTIFY_LASTLINE_LEFT",
+        "FULL_JUSTIFY_LASTLINE_RIGHT",
+        "LEFT_JUSTIFY",
+        "MULTIPLE_JUSTIFICATIONS",
+        "RIGHT_JUSTIFY"
+       ]
+      },
+      "leadingType": {
+       "type": "string",
+       "enum": [
+        "JAPANESE_LEADING_TYPE",
+        "ROMAN_LEADING_TYPE"
+       ]
+      },
+      "lineJoinType": {
+       "type": "string",
+       "enum": [
+        "LINE_JOIN_BEVEL",
+        "LINE_JOIN_MITER",
+        "LINE_JOIN_ROUND"
+       ]
+      },
+      "fauxBold": {
+       "type": "boolean"
+      },
+      "fauxItalic": {
+       "type": "boolean"
+      }
+     }
+    }
+   },
+   "requireOneOf": [
+    [
+     "layerId",
+     "compId",
+     "comp"
+    ]
+   ],
+   "readBack": "every setting given, read from the same range of a fresh Source Text",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  },
+  "project.replace_font": {
+   "doc": "Replace one font with another everywhere in the project (Project#replaceFont); both by installed PostScript name.",
+   "properties": {
+    "from": {
+     "type": "string",
+     "required": true
+    },
+    "to": {
+     "type": "string",
+     "required": true
+    }
+   },
+   "readBack": "the project no longer uses the old font",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12",
+   "caution": "changes the font of every text layer that uses it"
+  },
+  "text.reset_style": {
+   "doc": "Reset the character and / or paragraph style of a text layer's Source Text, or of a range of it (resetCharStyle / resetParagraphStyle) to After Effects' defaults.",
+   "properties": {
+    "layerId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "The text layer by its id"
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "comp": {
+     "type": "string"
+    },
+    "layer": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "layerName": {
+     "type": "string"
+    },
+    "atSeconds": {
+     "type": "number",
+     "minimum": 0
+    },
+    "what": {
+     "type": "string",
+     "enum": [
+      "character",
+      "paragraph",
+      "both"
+     ],
+     "default": "both"
+    },
+    "start": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "end": {
+     "type": "integer",
+     "minimum": 1
+    }
+   },
+   "requireOneOf": [
+    [
+     "layerId",
+     "compId",
+     "comp"
+    ]
+   ],
+   "readBack": "no default to compare with: the style after the reset is returned",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  }
+ },
+ "query": {
+  "text": {
+   "doc": "A text layer's Source Text: text, every setting (enums by name), point / box text, paragraph and line counts; with atSeconds, the value there.",
+   "properties": {
+    "layerId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "The text layer by its id"
+    },
+    "compId": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "comp": {
+     "type": "string"
+    },
+    "layer": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "layerName": {
+     "type": "string"
+    },
+    "atSeconds": {
+     "type": "number",
+     "minimum": 0
+    }
+   },
+   "requireOneOf": [
+    [
+     "layerId",
+     "compId",
+     "comp"
+    ]
+   ]
+  },
+  "fonts": {
+   "doc": "Installed fonts (PostScript, family, style names; substitutes; Adobe Fonts): one PostScript name, a family (and style), or all (max); plus the missing or substituted ones.",
+   "properties": {
+    "postScriptName": {
+     "type": "string"
+    },
+    "family": {
+     "type": "string"
+    },
+    "style": {
+     "type": "string"
+    },
+    "max": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 5000,
+     "default": 300
+    }
+   }
+  }
+ }
+}

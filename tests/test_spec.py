@@ -295,12 +295,13 @@ class SpecShapeTest(unittest.TestCase):
                         self.assertEqual(spec.check_params(a["name"], e["params"]), [])
 
     def test_commands(self):
-        kinds = {a["name"]: a["kind"] for a in ACTIONS}
+        kinds = {a["name"]: a["kind"] for a in ACTIONS + spec.load_ae()["actions"]}
         for c in SPEC["commands"]:
             with self.subTest(command=c["name"]):
                 self.assertEqual(set(c), {"name", "kind", "calls", "requirePanel", "minProtocol", "dryRun", "doc"})
                 self.assertIn(c["kind"], ("read", "write"))
-                self.assertLessEqual(set(c["calls"]), set(NAMES))
+                # the `ae` command calls the After Effects panel's actions (actions_ae.json)
+                self.assertLessEqual(set(c["calls"]), set(NAMES) | set(spec.ae_action_names()))
                 self.assertIsInstance(c["requirePanel"], bool)
                 self.assertIsInstance(c["dryRun"], bool)
                 self.assertIn(c["minProtocol"], range(1, SPEC["protocol"] + 1))

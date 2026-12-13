@@ -116,7 +116,8 @@ class NoticeTest(unittest.TestCase):
         out = connection(registered() + [{"click": "updateView"}, {"click": "issuesBtn"}])
         self.assertEqual(out["update"], {"display": "block", "text": "9.9.9 available", "view": "inline"})
         self.assertEqual([c["url"] for c in out["openExternal"]], [REL + "tag/v9.9.9", update.ISSUES_URL])
-        self.assertEqual(out["openExternal"][0]["developerText"], "Agent Bridge opens a GitHub page in your browser.")
+        self.assertEqual(out["openExternal"][0]["developerText"],
+                         "Video Agent Bridge opens a GitHub page in your browser.")
         self.assertEqual(out["escaped"], [])
 
     def test_a_forged_url_hides_view_and_opens_nothing(self):
@@ -221,7 +222,7 @@ class ReportTest(unittest.TestCase):
         report = out["report"]
         self.assertEqual((report["display"], out["clipboard"]), ("block", []))  # shown, not copied yet
         text = report["text"]
-        self.assertIn("### Premiere Agent Bridge problem report (from the panel)", text)
+        self.assertIn("### Video Agent Bridge problem report (from the panel)", text)
         self.assertIn("insert_clip: ", text)
         self.assertIn("list_items: BAD_PARAMS (not_committed)", text)
         for secret in SECRETS + [str(tmp), "Client Secret", "bogus", "FAILED", auth.read_token() or "-no-token-"]:
@@ -241,8 +242,8 @@ class ReportTest(unittest.TestCase):
         self.assertEqual(closed["report"]["display"], "none")
 
     def test_refusals_and_panel_errors_are_listed_by_label(self):
-        out = connection([{"open": True}, {"close": {"code": 4409, "reason": "A live Agent Bridge panel is already "
-                                                                               "connected"}},
+        out = connection([{"open": True}, {"close": {"code": 4409, "reason": "A live Video Agent Bridge panel is "
+                                                                               "already connected"}},
                           {"safely": "sync"}, {"click": "reportBtn"}])
         text = out["report"]["text"]
         self.assertIn("refused by the broker (4409)", text)

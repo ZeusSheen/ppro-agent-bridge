@@ -37,7 +37,11 @@ of the limit replies carry a warning. Real jobs peaked at 81 writes in 10 s and 
 26 Oct - 2 Nov 2026), so the default 300 per 60 s never touches them. WRITE_GAP_MS (default 0 = off) spaces writes
 out; 27.1 took 20 ms gaps on those jobs without trouble. PPRO_WRITE_LIMIT=0 turns the limit off.
 
-Panels: a panel hello naming another plugin id than PLUGIN_ID is refused (close 4403); one without an id (a 0.5
+Hosts (0.9): one Premiere panel (PLUGIN_ID) and one After Effects panel (AE_PLUGIN_ID) may be registered at once, each
+with its own queue. A request's optional "host" ("ppro" | "ae", default "ppro") picks the panel; "ae.*" actions are After
+Effects' and every other action Premiere's, so a mismatch is BAD_REQUEST before anything is sent; "host" is taken off
+the request before it reaches the panel.
+Panels: a panel hello naming another plugin id than PLUGIN_ID or AE_PLUGIN_ID is refused (close 4403); one without an id (a 0.5
 panel) is registered with a warning. A new panel takes the place of the registered one only when that one's socket
 is closed (a Reload, a crash: the OS closes a dead process's sockets): the broker pings the registered panel (a
 WebSocket ping, PANEL_PING_TIMEOUT) and refuses the newcomer (close 4409) when it answers or stays silent. Silent is
@@ -86,6 +90,11 @@ replaces a loaded panel, so none is loaded over a connected panel that is busy, 
 is an installed package (panel_state: one ping per panel connection) - e.g. the panel whose Start bridge button
 started this broker.
 
+--load-ae (or PPRO_LOAD_AE=1, 0.9): the same for After Effects: plugin_ae/ (or --ae-plugin DIR) is loaded into every
+After Effects that starts (AfterFX.exe, AfterFX (Beta).exe), unless its connected plugin already runs that code
+(codeHash over main.js, manifest.json and lib/*.js). The two loaders share one lock, so UDT is started for one app at a
+time; the other follows that UDT while it runs.
+
 Requires: Python 3.10+, `pip install "websockets>=14"`
 """
 
@@ -130,10 +139,15 @@ if str(REPO) not in sys.path:
 from ppro_bridge import audit, auth, devloader, spec  # noqa: E402  (stdlib + websockets)
 from ppro_bridge import update as updates  # noqa: E402  (stdlib)
 
-VERSION = "0.8.1"
+VERSION = "0.9.0"
 HOST = "127.0.0.1"   # localhost only — this is a security boundary
 HOST6 = "::1"        # the same on IPv6: UXP's ws://localhost may try ::1 first
 PLUGIN_ID = "org.pproagentbridge.panel"  # plugin/manifest.json "id"; the panel's hello names it
+AE_PLUGIN_ID = "org.pproagentbridge.ae"  # plugin_ae/manifest.json "id": the After Effects panel (0.9)
+# host -> the plugin id whose panel serves it. A request's optional "host" picks the panel (default "ppro"); actions
+# named "ae.*" belong to After Effects and every other action to Premiere, so a mismatch is refused before sending.
+HOSTS = {"ppro": PLUGIN_ID, "ae": AE_PLUGIN_ID}
+HOST_NAMES = {"ppro": "Premiere", "ae": "After Effects"}
 PORT = int(os.environ.get("PPRO_BRIDGE_PORT", "8017"))  # override only for headless tests
 PANEL_TIMEOUT = float(os.environ.get("PPRO_PANEL_TIMEOUT", "30"))   # default per-request execution limit
 QUEUE_TIMEOUT = float(os.environ.get("PPRO_QUEUE_TIMEOUT", "120"))  # longest wait for the panel to be free
@@ -150,9 +164,11 @@ PANEL_AUTH = "required"  # or "legacy": a panel that cannot prove the token is r
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("broker")
 
-panel_ws = None                 # the single connected Premiere panel
+panel_ws = None                 # the connected Premiere panel
+ae_ws = None                    # the connected After Effects panel (0.9)
 pending: dict[str, tuple] = {}  # msg id -> (panel socket it was sent on, future awaiting the reply)
-panel_lock = asyncio.Lock()     # held from forwarding a request until its reply (or the panel's death)
+panel_lock = asyncio.Lock()     # held from forwarding a request until its reply (or the panel's death): Premiere
+ae_lock = asyncio.Lock()        # the same for After Effects: the two apps work on their own requests side by side
 register_lock = asyncio.Lock()  # one panel registration at a time (the live-panel check pings the old one)
 TOKEN = None                    # the pairing token (set in main)
 AUDIT = None                    # the audit log, or None when it is off
@@ -161,10 +177,50 @@ recent_writes = collections.deque()  # monotonic times of the writes forwarded w
 last_write_done = None               # monotonic time the last write's reply arrived
 
 
+def host_of_plugin(plugin) -> str | None:
+    """The host a panel's plugin id serves: "ppro" for the Premiere panel (and a 0.5 panel that names none), "ae" for
+    the After Effects panel, None for any other plugin."""
+    if plugin is None or plugin == PLUGIN_ID:
+        return "ppro"
+    return "ae" if plugin == AE_PLUGIN_ID else None
+
+
+def get_panel(host: str):
+    return ae_ws if host == "ae" else panel_ws
+
+
+def set_panel(host: str, ws):
+    global panel_ws, ae_ws
+    if host == "ae":
+        ae_ws = ws
+    else:
+        panel_ws = ws
+
+
+def lock_of(host: str) -> asyncio.Lock:
+    return ae_lock if host == "ae" else panel_lock
+
+
+def host_of(msg: dict) -> tuple[str | None, str | None]:
+    """(host, None) for a request, or (None, why it is refused): "host" must name a known host, and must match the
+    action ("ae.*" actions are After Effects', the rest Premiere's)."""
+    host = msg.get("host", "ppro")
+    if not isinstance(host, str) or host not in HOSTS:
+        return None, f"Unknown host {audit.shorten(repr(host))}: use one of {', '.join(sorted(HOSTS))}."
+    wants = "ae" if str(msg.get("action") or "").startswith("ae.") else "ppro"
+    if host != wants:
+        return None, (f"Action {audit.shorten(str(msg.get('action')))} belongs to {HOST_NAMES[wants]}, not "
+                      f"{HOST_NAMES[host]} (host {host}).")
+    return host, None
+
+
 def is_write(msg: dict) -> bool:
     """A request that may change the project: an actions.json write that is not a dry run."""
     params = msg.get("params") if isinstance(msg.get("params"), dict) else {}
     return spec.kind(msg.get("action")) == "write" and not params.get("dryRun")
+
+
+STOP_ACTIONS = {"ae.render_stop"}  # what stops work under way is never held back by the runaway guard
 
 
 def write_guard(msg_id) -> tuple[dict | None, str | None]:
@@ -206,8 +262,8 @@ def failure(msg_id, code, outcome, error, retryable=False) -> dict:
     return {"id": msg_id, "ok": False, "code": code, "outcome": outcome, "retryable": retryable, "error": error}
 
 
-PANEL_LIVE = "A live Agent Bridge panel is already connected"   # close reasons stay under 123 bytes
-NOT_OUR_PLUGIN = "Only the Agent Bridge panel may register here"
+PANEL_LIVE = "A live Video Agent Bridge panel is already connected"   # close reasons stay under 123 bytes
+NOT_OUR_PLUGIN = "Only the Video Agent Bridge panel may register here"
 PANEL_UNPAIRED = "This broker needs a panel that proves the pairing token (0.7 or later): reload or reinstall it"
 PANEL_BAD_PROOF = "The panel's pairing proof does not match this broker's token file"
 MAX_MESSAGE = 16 * 1024 * 1024   # a message from a proved client (a transcript, a long timeline)
@@ -247,7 +303,7 @@ async def panel_event(ws, msg: dict):
     if msg.get("event") != "skip_version":
         log.warning("Panel sent an unknown message: %.80s", json.dumps(msg)[:80])
         return
-    if panel_ws is not ws:
+    if ws is not panel_ws and ws is not ae_ws:
         log.warning("Ignored skip_version from a panel that is not the registered one.")
         return
     version = msg.get("version")
@@ -312,26 +368,26 @@ async def handle_panel(ws, token_state: str, hello: dict, proof: str | None = No
     """Register the panel unless a live one holds the place; then route its replies to waiting controllers.
     `token_state`: "proved" (it proved the pairing token; `proof` is the broker's, sent in "registered") or "legacy"
     (PANEL_AUTH legacy: a panel that cannot)."""
-    global panel_ws
+    host = host_of_plugin(hello.get("plugin")) or "ppro"  # route() refused any other plugin
     async with register_lock:
-        old = panel_ws
+        old = get_panel(host)
         answer = None if old is None else await ping_within(old, PANEL_PING_TIMEOUT)
         # only a closed socket gives way: silent is a busy Premiere, not a dead one (see the module docstring)
         live = answer in ("pong", "silent")
         if not live:
-            panel_ws = ws
+            set_panel(host, ws)
     if live:
         await refuse_panel(ws, "live_panel", 4409, PANEL_LIVE, old=answer)
         return
     if old is not None:  # its socket closed (a Reload, a crash) while still registered: the newcomer takes its place
         log.warning("The registered panel's socket is closed; the new one takes its place.")
         fail_pending(old)
-        asyncio.get_running_loop().create_task(close_quietly(old, 4410, "Replaced by a newer Agent Bridge panel"))
+        asyncio.get_running_loop().create_task(close_quietly(old, 4410, "Replaced by a newer Video Agent Bridge panel"))
     plugin, version = hello.get("plugin"), hello.get("version")
     origin = ws.request.headers.get("Origin") or "none"
     address = (ws.remote_address or ("?",))[0]  # ::1 or 127.0.0.1: which one the panel's localhost resolved to
-    log.info("Panel registered (origin: %s, address: %s, token: %s, plugin: %s, version: %.40s).", origin, address,
-             token_state, plugin or "none", version or "?")
+    log.info("Panel registered (%s; origin: %s, address: %s, token: %s, plugin: %s, version: %.40s).",
+             HOST_NAMES[host], origin, address, token_state, plugin or "none", version or "?")
     if token_state == "legacy":
         log.warning("The panel did not prove the pairing token (a panel older than 0.7), and %s=legacy let it in: "
                     "any local program can register as the panel this way. Reload or reinstall the panel, then "
@@ -341,6 +397,8 @@ async def handle_panel(ws, token_state: str, hello: dict, proof: str | None = No
                     "repository's panel.")
     rec = {"event": "panel", "state": "registered", "origin": origin, "address": address, "token": token_state,
            "plugin": "missing" if plugin is None else plugin, "version": audit.shorten(version)}
+    if host != "ppro":
+        rec["host"] = host
     if old is not None:
         rec["replaced"] = answer  # "closed"
     record(rec)
@@ -372,22 +430,25 @@ async def handle_panel(ws, token_state: str, hello: dict, proof: str | None = No
             if not fut.done():
                 fut.set_result(msg)
     finally:
-        current = panel_ws is ws
+        current = get_panel(host) is ws
         if current:
-            panel_ws = None
-        log.info("Panel disconnected." if current else "Replaced panel disconnected.")
-        record({"event": "panel", "state": "disconnected"} if current else
-               {"event": "panel", "state": "disconnected", "replaced": True})
+            set_panel(host, None)
+        log.info("Panel disconnected (%s)." % HOST_NAMES[host] if current else "Replaced panel disconnected.")
+        rec = {"event": "panel", "state": "disconnected"} if current else \
+            {"event": "panel", "state": "disconnected", "replaced": True}
+        if host != "ppro":
+            rec["host"] = host
+        record(rec)
         fail_pending(ws)
 
 
-async def release_when_done(fut, msg_id):
+async def release_when_done(fut, msg_id, lock=None):
     """Keep the queue closed until a timed-out request's late reply (or the panel's death) arrives."""
     try:
         late = await fut
         log.info("<- panel (late): id=%s ok=%s", msg_id, late.get("ok"))
     finally:
-        panel_lock.release()
+        (lock or panel_lock).release()
 
 
 def gone(ws) -> bool:
@@ -403,8 +464,14 @@ async def forward(msg: dict, controller=None, timing: dict | None = None) -> dic
     msg_id, action = msg["id"], msg.get("action")
     queued = time.monotonic()
     timing = {} if timing is None else timing
+    host, why = host_of(msg)
+    if host is None:
+        return failure(msg_id, "BAD_REQUEST", "not_committed", f"{why} The request was not sent.")
+    if "host" in msg:  # the broker's routing field: panels get the request as before (0.8 panels check their keys)
+        msg = {k: v for k, v in msg.items() if k != "host"}
+    lock = lock_of(host)
     try:
-        await asyncio.wait_for(panel_lock.acquire(), timeout=QUEUE_TIMEOUT)
+        await asyncio.wait_for(lock.acquire(), timeout=QUEUE_TIMEOUT)
     except asyncio.TimeoutError:
         timing["queueMs"] = (time.monotonic() - queued) * 1000
         return failure(msg_id, "BRIDGE_BUSY", "not_committed",
@@ -416,12 +483,16 @@ async def forward(msg: dict, controller=None, timing: dict | None = None) -> dic
             # It queued behind a slow request and its CLI has given up: don't run a write nobody will see.
             log.warning("Dropped %s (id=%s): its client disconnected while it was queued.", action, msg_id)
             return failure(msg_id, "CLIENT_GONE", "not_committed", "The client disconnected before the request was sent.")
-        panel = panel_ws
+        panel = get_panel(host)
         if panel is None:
+            if host == "ae":
+                return failure(msg_id, "NO_PANEL", "not_committed",
+                               "No After Effects panel connected. Is After Effects (Beta) open with the Video Agent "
+                               "Bridge panel loaded?")
             return failure(msg_id, "NO_PANEL", "not_committed",
-                           "No Premiere panel connected. Is Premiere open with the Agent Bridge panel loaded?")
+                           "No Premiere panel connected. Is Premiere open with the Video Agent Bridge panel loaded?")
         write, warning = is_write(msg), None
-        if write:
+        if write and action not in STOP_ACTIONS:
             refused, warning = write_guard(msg_id)
             if refused:
                 log.warning("Refused %s (id=%s): %s", action, msg_id, refused["error"])
@@ -446,7 +517,7 @@ async def forward(msg: dict, controller=None, timing: dict | None = None) -> dic
             reply = await asyncio.wait_for(asyncio.shield(fut), timeout=timeout)
         except asyncio.TimeoutError:
             release = False  # the panel is still working on it
-            asyncio.get_running_loop().create_task(release_when_done(fut, msg_id))
+            asyncio.get_running_loop().create_task(release_when_done(fut, msg_id, lock))
             reply = failure(msg_id, "PANEL_TIMEOUT", "unknown",
                             f"Panel did not answer within {timeout:.0f}s; the change may still be made. "
                             "Check the timeline before retrying.")
@@ -460,7 +531,7 @@ async def forward(msg: dict, controller=None, timing: dict | None = None) -> dic
         return reply
     finally:
         if release:
-            panel_lock.release()
+            lock.release()
 
 
 async def handle_controller(ws):
@@ -563,7 +634,7 @@ async def route(ws):
         role = hello.get("role")
         if role == "panel":
             plugin = hello.get("plugin")
-            if plugin is not None and plugin != PLUGIN_ID:  # None: a 0.5 panel (handle_panel warns)
+            if host_of_plugin(plugin) is None:  # None: a 0.5 panel (handle_panel warns)
                 await refuse_panel(ws, "plugin", 4403, NOT_OUR_PLUGIN, plugin=audit.shorten(plugin))
                 return
             if "auth" in hello or "nonce" in hello:
@@ -771,18 +842,22 @@ async def update_loop():
 _panel_seen = {}  # the panel socket last asked -> what its ping said (it does not change while it stays connected)
 
 
-async def panel_state() -> dict | None:
+async def panel_state(host: str = "ppro") -> dict | None:
     """For the devloader, before it loads a panel (which replaces the loaded one): None without a panel; busy while a
-    request runs; else the codeHash and build.packaged its ping reports (asked once per panel connection)."""
-    panel = panel_ws
+    request runs; else the codeHash and build.packaged its ping reports (asked once per panel connection). host "ae":
+    the After Effects panel (0.9)."""
+    panel = get_panel(host)
     if panel is None:
         return None
-    if panel_lock.locked():
+    if lock_of(host).locked():
         return {"busy": True}
     if panel not in _panel_seen:
-        reply = await forward({"id": f"broker-state-{time.monotonic_ns()}", "action": "ping", "params": {}})
-        if panel_ws is not panel:
-            return None if panel_ws is None else {"busy": False}
+        ping = {"id": f"broker-state-{time.monotonic_ns()}", "action": "ping", "params": {}}
+        if host == "ae":
+            ping.update(action="ae.ping", host="ae")
+        reply = await forward(ping)
+        if get_panel(host) is not panel:
+            return None if get_panel(host) is None else {"busy": False}
         if not reply.get("ok") or not isinstance(reply.get("data"), dict):
             return {"busy": False}  # unknown code: the devloader loads, as before
         data = reply["data"]
@@ -790,7 +865,8 @@ async def panel_state() -> dict | None:
         seen = {"codeHash": data.get("codeHash"), "packaged": build.get("packaged") is True}
         if not (seen["codeHash"] or seen["packaged"]):
             return dict(seen, busy=False)  # a panel still hashing its files (or a 0.4 one): ask again next time
-        _panel_seen.clear()
+        for old in [k for k in _panel_seen if k is not panel and get_panel("ae") is not k and panel_ws is not k]:
+            _panel_seen.pop(old, None)  # sockets that are gone
         _panel_seen[panel] = seen
     return dict(_panel_seen[panel], busy=False)
 
@@ -807,7 +883,7 @@ def panel_auth_policy(environ=None, settings=None) -> tuple[str, str | None]:
     return "required", None
 
 
-async def main(load_panel=False, plugin_dir=None):
+async def main(load_panel=False, plugin_dir=None, load_ae=False, ae_plugin_dir=None):
     global TOKEN, AUDIT, UPDATES, PANEL_AUTH
     try:
         TOKEN, source = auth.ensure_token()
@@ -852,7 +928,8 @@ async def main(load_panel=False, plugin_dir=None):
         log.info("Waiting for the Premiere panel to connect...")
         UPDATES = updates.Checker(version=VERSION)
         checker = asyncio.get_running_loop().create_task(update_loop())
-        loader = None
+        loader = ae_loader = None
+        udt_lock = asyncio.Lock()  # one UDT start at a time for the two loaders (Premiere, After Effects)
         if load_panel:
             plugin = Path(plugin_dir).resolve() if plugin_dir else devloader.PLUGIN_DIR
             if devloader.developer_mode() is False:
@@ -860,7 +937,13 @@ async def main(load_panel=False, plugin_dir=None):
                             "load the panel.", devloader.developer_mode_file())
             log.info("Loading the panel from %s whenever Premiere connects to UXP Developer Tool.", plugin)
             loader = asyncio.get_running_loop().create_task(devloader.watch(plugin, on_event=on_loader_event,
-                                                                            panel_state=panel_state))
+                                                                            panel_state=panel_state, lock=udt_lock))
+        if load_ae:
+            ae_plugin = Path(ae_plugin_dir).resolve() if ae_plugin_dir else devloader.AE_HOST.plugin_dir
+            log.info("Loading the After Effects plugin from %s whenever After Effects starts.", ae_plugin)
+            ae_loader = asyncio.get_running_loop().create_task(devloader.watch(
+                ae_plugin, on_event=on_loader_event, panel_state=lambda: panel_state("ae"), host=devloader.AE_HOST,
+                lock=udt_lock))
         stop = asyncio.get_running_loop().create_future()
         try:
             asyncio.get_running_loop().add_signal_handler(signal.SIGINT, lambda: stop.set_result(None))
@@ -870,8 +953,9 @@ async def main(load_panel=False, plugin_dir=None):
             await stop
         finally:
             checker.cancel()
-            if loader is not None:
-                loader.cancel()
+            for task in (loader, ae_loader):
+                if task is not None:
+                    task.cancel()
 
 
 if __name__ == "__main__":
@@ -880,9 +964,12 @@ if __name__ == "__main__":
     parser.add_argument("--load-panel", action="store_true", default=os.environ.get("PPRO_LOAD_PANEL") == "1",
                         help="load the panel whenever Premiere connects to UXP Developer Tool (no clicking Load)")
     parser.add_argument("--plugin", default=None, help="plugin folder for --load-panel (default: this repo's plugin/)")
+    parser.add_argument("--load-ae", action="store_true", default=os.environ.get("PPRO_LOAD_AE") == "1",
+                        help="0.9: also load the After Effects plugin (plugin_ae/) whenever After Effects starts")
+    parser.add_argument("--ae-plugin", default=None, help="plugin folder for --load-ae (default: this repo's plugin_ae/)")
     cli = parser.parse_args()
     logging.getLogger("websockets").setLevel(logging.WARNING)
     try:
-        asyncio.run(main(cli.load_panel, cli.plugin))
+        asyncio.run(main(cli.load_panel, cli.plugin, cli.load_ae, cli.ae_plugin))
     except KeyboardInterrupt:
         log.info("Broker stopped.")

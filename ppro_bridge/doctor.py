@@ -45,7 +45,9 @@ REPO = Path(__file__).resolve().parent.parent
 START_SCRIPT = REPO / "start_bridge.bat"
 MANIFEST = REPO / "plugin" / "manifest.json"
 ICON = REPO / "ppro_bridge" / "bridge.ico"  # built by scripts/make_icon.py
-SHORTCUT_NAME = "Premiere Agent Bridge.lnk"
+SHORTCUT_NAME = "Video Agent Bridge.lnk"
+FORMER_SHORTCUT_NAME = "Premiere Agent Bridge.lnk"  # up to 0.8.1; make_shortcut takes its place
+FORMER_PLUGIN_NAME = "Agent Bridge"                  # the panel's manifest name up to 0.8.1 (same plugin id)
 BROKER_PORT = 8017
 PREMIERE_MIN_FALLBACK = (26, 3)
 COMMON_FILES = Path(os.environ.get("CommonProgramFiles")
@@ -330,12 +332,13 @@ def ccx_check(listing=None, manifest=None, installs=None, dirs=None) -> dict:
             manifest = json.loads(MANIFEST.read_text(encoding="utf-8-sig"))
         except (OSError, ValueError):
             manifest = {}
-    name, plugin_id = manifest.get("name") or "Agent Bridge", manifest.get("id") or ""
+    name, plugin_id = manifest.get("name") or "Video Agent Bridge", manifest.get("id") or ""
+    names = {name, FORMER_PLUGIN_NAME}  # UPIA lists plugins by name only
     minimum = premiere_min()
     premiere = [h for h in listing["hosts"] if h["host"].lower().startswith("premiere pro")]
     eligible = [h for h in premiere if h["version"] and _version_tuple(h["version"]) >= minimum]
-    registered = [(h, e) for h in premiere for e in h["extensions"] if e["name"] == name]
-    lacking = [h for h in eligible if not any(e["name"] == name for e in h["extensions"])]
+    registered = [(h, e) for h in premiere for e in h["extensions"] if e["name"] in names]
+    lacking = [h for h in eligible if not any(e["name"] in names for e in h["extensions"])]
     dirs = (ccx_install_dirs(plugin_id) if plugin_id else []) if dirs is None else dirs
 
     knows = ("UPIA knows Premiere Pro " + ", ".join(h["version"] or "?" for h in premiere) if premiere else
@@ -365,9 +368,10 @@ def ccx_check(listing=None, manifest=None, installs=None, dirs=None) -> dict:
         if any(e["status"].lower() != "enabled" for _, e in registered):
             return _bad(CCX_CHECK, f"installed as .ccx but not enabled: {found}",
                         "enable it in the Creative Cloud app (Plugins)", required=False)
-        if any(e["version"] != manifest.get("version") for _, e in registered):
+        old = next((e for _, e in registered if e["version"] != manifest.get("version") or e["name"] != name), None)
+        if old:
             return _bad(CCX_CHECK, f"installed as .ccx: {found}; this checkout is {manifest.get('version')}",
-                        f'upgrade, with Premiere closed (not run here): "{listing["exe"]}" /remove "{name}", then '
+                        f'upgrade, with Premiere closed (not run here): "{listing["exe"]}" /remove "{old["name"]}", then '
                         f"{install}", required=False)
         return _ok(CCX_CHECK, f"installed as .ccx: {found}; {knows}", required=False)
     return _ok(CCX_CHECK, f"not installed as .ccx (UXP Developer Tool loads the panel); {knows}", required=False)
@@ -481,15 +485,21 @@ def _ps_quote(text) -> str:
 def make_shortcut(folder: Path, minimized=False) -> Path:
     """A .lnk to start_bridge.bat in `folder` with the bridge's icon (WScript.Shell through PowerShell). The console
     window it opens takes the shortcut's icon too. The paths reach PowerShell as environment variables, never inside
-    the script text, so no folder name can change what the script does."""
+    the script text, so no folder name can change what the script does. A shortcut under the bridge's former name in
+    the same folder goes when it starts a start_bridge.bat: while the name was the same, the new one replaced it."""
     link = Path(folder) / SHORTCUT_NAME
     style = 7 if minimized else 1
     icon = "$s.IconLocation = $env:PAB_SHORTCUT_ICON; " if ICON.is_file() else ""
     script = ("$s = (New-Object -ComObject WScript.Shell).CreateShortcut($env:PAB_SHORTCUT_LINK); "
               "$s.TargetPath = $env:PAB_SHORTCUT_TARGET; $s.WorkingDirectory = $env:PAB_SHORTCUT_DIR; "
-              f"$s.WindowStyle = {int(style)}; $s.Description = 'Start the Premiere Agent Bridge'; {icon}$s.Save()")
+              f"$s.WindowStyle = {int(style)}; $s.Description = 'Start the Video Agent Bridge'; {icon}$s.Save(); "
+              "try { $f = $env:PAB_SHORTCUT_FORMER; if (Test-Path -LiteralPath $f) { "
+              "$t = (New-Object -ComObject WScript.Shell).CreateShortcut($f).TargetPath; "
+              "if ($t -and ([IO.Path]::GetFileName($t) -eq 'start_bridge.bat')) "
+              "{ Remove-Item -LiteralPath $f -Force -ErrorAction Stop } } } catch { }")
     env = dict(os.environ, PAB_SHORTCUT_LINK=str(link), PAB_SHORTCUT_TARGET=str(START_SCRIPT),
-               PAB_SHORTCUT_DIR=str(START_SCRIPT.parent), PAB_SHORTCUT_ICON=f"{ICON},0")
+               PAB_SHORTCUT_DIR=str(START_SCRIPT.parent), PAB_SHORTCUT_ICON=f"{ICON},0",
+               PAB_SHORTCUT_FORMER=str(link.with_name(FORMER_SHORTCUT_NAME)))
     out = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", script],
                          capture_output=True, text=True, timeout=30, env=env)
     if out.returncode != 0 or not link.is_file():
@@ -503,23 +513,30 @@ def desktop_shortcut() -> Path:
 
 
 def start_menu_shortcut() -> Path:
-    """Where the Start menu shortcut is (or would be): the user's Programs folder, so typing "Premiere Agent Bridge"
+    """Where the Start menu shortcut is (or would be): the user's Programs folder, so typing "Video Agent Bridge"
     in Start finds it - it may not exist."""
     return _special_folder("Programs") / SHORTCUT_NAME
 
 
 def autostart_shortcut() -> Path:
-    """Where the start-at-login shortcut is (or would be): the Startup folder - it may not exist."""
-    return _special_folder("Startup") / SHORTCUT_NAME
+    """Where the start-at-login shortcut is (or would be): the Startup folder - it may not exist. One from before the
+    bridge's new name counts until make_shortcut or remove_autostart takes it away: it still starts a bridge."""
+    link = _special_folder("Startup") / SHORTCUT_NAME
+    former = link.with_name(FORMER_SHORTCUT_NAME)
+    return former if former.is_file() and not link.is_file() else link
 
 
 def remove_autostart() -> bool:
-    """Stop starting the bridge at login: delete the Startup-folder shortcut. False when there was none."""
-    try:
-        autostart_shortcut().unlink()
-    except FileNotFoundError:
-        return False
-    return True
+    """Stop starting the bridge at login: delete the Startup-folder shortcut, under the former name too. False when
+    there was none."""
+    folder, removed = _special_folder("Startup"), False
+    for name in (SHORTCUT_NAME, FORMER_SHORTCUT_NAME):
+        try:
+            (folder / name).unlink()
+            removed = True
+        except FileNotFoundError:
+            pass
+    return removed
 
 
 def _ask(question: str) -> bool:
@@ -534,20 +551,20 @@ def main(argv=None) -> int:
     p.add_argument("--interactive", action="store_true", help="offer each fix (y/n)")
     p.add_argument("--install-deps", action="store_true", help="pip install -r requirements.txt")
     p.add_argument("--shortcut", action="store_true",
-                   help="put a 'Premiere Agent Bridge' shortcut on the desktop and in the Start menu")
+                   help="put a 'Video Agent Bridge' shortcut on the desktop and in the Start menu")
     p.add_argument("--autostart", action="store_true", help="start the bridge (minimized) at Windows login")
     p.add_argument("--no-upia", action="store_true",
                    help="skip asking Creative Cloud's plugin installer whether the panel is installed as a .ccx")
     args = p.parse_args(argv)
 
     results = checks(upia=not args.no_upia)
-    print("Premiere Agent Bridge - setup check\n" + report(results))
+    print("Video Agent Bridge - setup check\n" + report(results))
     print(update_line())
     missing_deps = any(r["name"] == "websockets" and not r["ok"] for r in results)
     if args.install_deps or (args.interactive and missing_deps and _ask("\nInstall the Python requirements now?")):
         install_deps()
     if args.shortcut or (args.interactive and
-                         _ask("\nPut a 'Premiere Agent Bridge' shortcut on the desktop and in the Start menu?")):
+                         _ask("\nPut a 'Video Agent Bridge' shortcut on the desktop and in the Start menu?")):
         for where in ("Desktop", "Programs"):
             try:
                 print(f"Created {make_shortcut(_special_folder(where))}")

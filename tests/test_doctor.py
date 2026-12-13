@@ -130,6 +130,13 @@ class DoctorTest(unittest.TestCase):
             link.write_bytes(b"")
             self.assertTrue(doctor.remove_autostart())
             self.assertFalse(link.exists())
+            former = link.with_name(doctor.FORMER_SHORTCUT_NAME)  # a login start from before the bridge's new name
+            former.write_bytes(b"")
+            self.assertEqual(doctor.autostart_shortcut(), former)  # it counts: it still starts a bridge
+            link.write_bytes(b"")
+            self.assertEqual(doctor.autostart_shortcut(), link)
+            self.assertTrue(doctor.remove_autostart())
+            self.assertFalse(former.exists() or link.exists())
         self.assertIn(mock.call("Startup"), folder.call_args_list)
 
     def test_shortcut_carries_the_icon_and_quotes_paths(self):
@@ -153,6 +160,25 @@ class DoctorTest(unittest.TestCase):
         self.assertEqual(seen["env"]["PAB_SHORTCUT_TARGET"], str(doctor.START_SCRIPT))
         self.assertNotIn(tmp, seen["script"])  # no path is part of the script text
 
+    @unittest.skipUnless(os.name == "nt", "shortcuts are Windows only")
+    def test_a_new_shortcut_takes_the_place_of_the_former_name(self):
+        """Real .lnk files in a temp folder: the former name's goes when it starts a start_bridge.bat, else it stays."""
+        def link_to(link, target):
+            subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command",
+                            "$s = (New-Object -ComObject WScript.Shell).CreateShortcut($env:L); "
+                            "$s.TargetPath = $env:T; $s.Save()"], check=True, timeout=60,
+                           env=dict(os.environ, L=str(link), T=str(target)))
+        with tempfile.TemporaryDirectory() as tmp:
+            former = Path(tmp) / doctor.FORMER_SHORTCUT_NAME
+            for target, stays in ((Path(tmp) / "0.8.1" / "START_BRIDGE.bat", False), (Path(tmp) / "other.bat", True)):
+                target.parent.mkdir(exist_ok=True)
+                target.write_text("@echo off\n", encoding="ascii")
+                link_to(former, target)
+                made = doctor.make_shortcut(Path(tmp))
+                self.assertEqual(made.name, "Video Agent Bridge.lnk")
+                self.assertTrue(made.is_file())
+                self.assertEqual(former.is_file(), stays, target)
+
     def test_ps_quote_doubles_every_powershell_single_quote(self):
         self.assertEqual(doctor._ps_quote("a'b‘c’d‚e‛f"),
                          "'a''b‘‘c’’d‚‚e‛‛f'")
@@ -169,7 +195,7 @@ class DoctorTest(unittest.TestCase):
 
 
 FIXTURE = Path(__file__).resolve().parent / "fixtures" / "upia_list_all.txt"  # UPIA /list all, 2 Nov 2026
-MANIFEST = {"id": "org.pproagentbridge.panel", "name": "Agent Bridge", "version": "0.5.1"}
+MANIFEST = {"id": "org.pproagentbridge.panel", "name": "Video Agent Bridge", "version": "0.5.1"}
 BETA = ["Adobe Premiere Pro (Beta) 27.1", "Adobe Premiere Pro 2026 26.5.2"]
 
 
@@ -207,10 +233,10 @@ class UpiaTest(unittest.TestCase):
         self.assertFalse(any("beta" in h["host"].lower() for h in doctor.parse_upia_list(self.text)))  # Beta unknown
         rows = doctor.parse_upia_list(
             "2 extensions installed for Premiere Pro (ver 27.0.0)\r\n Status    Extension Name    Version\r\n"
-            "=========  ==========  ==========\r\n Enabled    Agent Bridge                 0.6.0\r\n"
+            "=========  ==========  ==========\r\n Enabled    Video Agent Bridge                 0.6.0\r\n"
             " Disabled   A Name Longer Than The Fifty-Five Characters Of The Name Column Is   10.2.3\r\n")
         self.assertEqual(rows[0]["extensions"], [
-            {"status": "Enabled", "name": "Agent Bridge", "version": "0.6.0"},
+            {"status": "Enabled", "name": "Video Agent Bridge", "version": "0.6.0"},
             {"status": "Disabled", "name": "A Name Longer Than The Fifty-Five Characters Of The Name Column Is",
              "version": "10.2.3"}])
         self.assertEqual(doctor.parse_upia_list("Error: -642 the host application is running\r\n"), [])
@@ -227,15 +253,18 @@ class UpiaTest(unittest.TestCase):
 
     def test_registered(self):
         r = self.check(self.listing([("26.5.2", [("Enabled", "Motion Array", "1.7.0"),
-                                                 ("Enabled", "Agent Bridge", "0.5.1")])]))
+                                                 ("Enabled", "Video Agent Bridge", "0.5.1")])]))
         self.assertTrue(r["ok"], r)
-        self.assertTrue(r["detail"].startswith("installed as .ccx: Agent Bridge 0.5.1 for Premiere Pro 26.5.2 "
+        self.assertTrue(r["detail"].startswith("installed as .ccx: Video Agent Bridge 0.5.1 for Premiere Pro 26.5.2 "
                                                "(Enabled)"), r["detail"])
-        older = self.check(self.listing([("26.5.2", [("Enabled", "Agent Bridge", "0.5.0")])]))
+        older = self.check(self.listing([("26.5.2", [("Enabled", "Video Agent Bridge", "0.5.0")])]))
         self.assertFalse(older["ok"])
-        self.assertIn('/remove "Agent Bridge", then "/CC/UPIA.exe" /install ', older["fix"])
+        self.assertIn('/remove "Video Agent Bridge", then "/CC/UPIA.exe" /install ', older["fix"])
         self.assertIn("with Premiere closed (not run here)", older["fix"])
-        off = self.check(self.listing([("26.5.2", [("Disabled", "Agent Bridge", "0.5.1")])]))
+        former = self.check(self.listing([("26.5.2", [("Enabled", "Agent Bridge", "0.5.1")])]))  # before the new name
+        self.assertFalse(former["ok"])
+        self.assertIn('/remove "Agent Bridge", then "/CC/UPIA.exe" /install ', former["fix"])
+        off = self.check(self.listing([("26.5.2", [("Disabled", "Video Agent Bridge", "0.5.1")])]))
         self.assertFalse(off["ok"])
         self.assertIn("not enabled", off["detail"])
 
@@ -243,11 +272,11 @@ class UpiaTest(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         with mock.patch.object(doctor.ccx, "DIST", Path(tmp.name)):
-            r = self.check(self.listing([("26.5.2", [("Enabled", "Agent Bridge", "0.5.1")]), ("27.0.0", [])]))
+            r = self.check(self.listing([("26.5.2", [("Enabled", "Video Agent Bridge", "0.5.1")]), ("27.0.0", [])]))
             self.assertFalse(r["ok"])
             self.assertFalse(r["required"])
             self.assertIn("registered for Premiere Pro 26.5.2 but not registered for Premiere Pro 27.0.0", r["detail"])
-            package = Path(tmp.name) / "agent-bridge-0.5.1.ccx"
+            package = Path(tmp.name) / "video-agent-bridge-0.5.1.ccx"
             self.assertEqual(r["fix"], f'repair, with Premiere closed (not run here): "/CC/UPIA.exe" /install '
                                        f'"{package}" (build it first: python scripts/build_ccx.py)')
             package.write_bytes(b"PK")
@@ -260,7 +289,7 @@ class UpiaTest(unittest.TestCase):
             self.assertIn("UPIA knows Premiere Pro 25.6.6, not Adobe Premiere Pro (Beta) 27.1", nowhere["detail"])
             self.assertIn("Premiere Pro 26.3 or newer that UPIA lists", nowhere["fix"])
         # a Premiere older than the panel's minimum does not count as missing
-        old = self.check(self.listing([("25.6.6", []), ("26.5.2", [("Enabled", "Agent Bridge", "0.5.1")])]))
+        old = self.check(self.listing([("25.6.6", []), ("26.5.2", [("Enabled", "Video Agent Bridge", "0.5.1")])]))
         self.assertTrue(old["ok"], old)
 
     def test_upia_missing_slow_or_failing(self):

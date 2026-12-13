@@ -1,0 +1,4352 @@
+[
+ {
+  "class": "AVLayer",
+  "member": "audioActive",
+  "kind": "readonly"
+ },
+ {
+  "class": "AVLayer",
+  "member": "audioActiveAtTime",
+  "kind": "method"
+ },
+ {
+  "class": "AVLayer",
+  "member": "audioEnabled",
+  "kind": "settable"
+ },
+ {
+  "class": "AVLayer",
+  "member": "blendingMode",
+  "kind": "settable"
+ },
+ {
+  "class": "AVLayer",
+  "member": "calculateTransformFromPoints",
+  "kind": "method"
+ },
+ {
+  "class": "AVLayer",
+  "member": "canSetCollapseTransformation",
+  "kind": "readonly"
+ },
+ {
+  "class": "AVLayer",
+  "member": "canSetTimeRemapEnabled",
+  "kind": "readonly"
+ },
+ {
+  "class": "AVLayer",
+  "member": "collapseTransformation",
+  "kind": "settable"
+ },
+ {
+  "class": "AVLayer",
+  "member": "compPointToSource",
+  "kind": "method"
+ },
+ {
+  "class": "AVLayer",
+  "member": "effectsActive",
+  "kind": "settable"
+ },
+ {
+  "class": "AVLayer",
+  "member": "frameBlending",
+  "kind": "readonly"
+ },
+ {
+  "class": "AVLayer",
+  "member": "frameBlendingType",
+  "kind": "settable"
+ },
+ {
+  "class": "AVLayer",
+  "member": "guideLayer",
+  "kind": "settable"
+ },
+ {
+  "class": "AVLayer",
+  "member": "hasAudio",
+  "kind": "readonly"
+ },
+ {
+  "class": "AVLayer",
+  "member": "hasTrackMatte",
+  "kind": "readonly"
+ },
+ {
+  "class": "AVLayer",
+  "member": "height",
+  "kind": "readonly"
+ },
+ {
+  "class": "AVLayer",
+  "member": "isMaterialSource",
+  "kind": "readonly"
+ },
+ {
+  "class": "AVLayer",
+  "member": "isNameFromSource",
+  "kind": "readonly"
+ },
+ {
+  "class": "AVLayer",
+  "member": "isTrackMatte",
+  "kind": "readonly"
+ },
+ {
+  "class": "AVLayer",
+  "member": "motionBlur",
+  "kind": "settable"
+ },
+ {
+  "class": "AVLayer",
+  "member": "openInViewer",
+  "kind": "method"
+ },
+ {
+  "class": "AVLayer",
+  "member": "preserveTransparency",
+  "kind": "settable"
+ },
+ {
+  "class": "AVLayer",
+  "member": "quality",
+  "kind": "settable"
+ },
+ {
+  "class": "AVLayer",
+  "member": "removeTrackMatte",
+  "kind": "method"
+ },
+ {
+  "class": "AVLayer",
+  "member": "replaceSource",
+  "kind": "method"
+ },
+ {
+  "class": "AVLayer",
+  "member": "samplingQuality",
+  "kind": "settable"
+ },
+ {
+  "class": "AVLayer",
+  "member": "setTrackMatte",
+  "kind": "method"
+ },
+ {
+  "class": "AVLayer",
+  "member": "source",
+  "kind": "readonly"
+ },
+ {
+  "class": "AVLayer",
+  "member": "sourcePointToComp",
+  "kind": "method"
+ },
+ {
+  "class": "AVLayer",
+  "member": "sourceRectAtTime",
+  "kind": "method"
+ },
+ {
+  "class": "AVLayer",
+  "member": "threeDLayer",
+  "kind": "settable"
+ },
+ {
+  "class": "AVLayer",
+  "member": "threeDPerChar",
+  "kind": "settable"
+ },
+ {
+  "class": "AVLayer",
+  "member": "timeRemapEnabled",
+  "kind": "settable"
+ },
+ {
+  "class": "AVLayer",
+  "member": "trackMatteLayer",
+  "kind": "readonly"
+ },
+ {
+  "class": "AVLayer",
+  "member": "trackMatteType",
+  "kind": "settable"
+ },
+ {
+  "class": "AVLayer",
+  "member": "width",
+  "kind": "readonly"
+ },
+ {
+  "class": "Application",
+  "member": "activate",
+  "kind": "method"
+ },
+ {
+  "class": "Application",
+  "member": "activeViewer",
+  "kind": "readonly"
+ },
+ {
+  "class": "Application",
+  "member": "addEventListener",
+  "kind": "method"
+ },
+ {
+  "class": "Application",
+  "member": "annotationHasContent",
+  "kind": "readonly"
+ },
+ {
+  "class": "Application",
+  "member": "annotationToolEnabled",
+  "kind": "readonly"
+ },
+ {
+  "class": "Application",
+  "member": "annotationToolSelected",
+  "kind": "readonly"
+ },
+ {
+  "class": "Application",
+  "member": "appName",
+  "kind": "readonly"
+ },
+ {
+  "class": "Application",
+  "member": "areToolTipsEnabled",
+  "kind": "readonly"
+ },
+ {
+  "class": "Application",
+  "member": "availableGPUAccelTypes",
+  "kind": "readonly"
+ },
+ {
+  "class": "Application",
+  "member": "beginSuppressDialogs",
+  "kind": "method"
+ },
+ {
+  "class": "Application",
+  "member": "beginUndoGroup",
+  "kind": "method"
+ },
+ {
+  "class": "Application",
+  "member": "buildName",
+  "kind": "readonly"
+ },
+ {
+  "class": "Application",
+  "member": "buildNumber",
+  "kind": "readonly"
+ },
+ {
+  "class": "Application",
+  "member": "cancelTask",
+  "kind": "method"
+ },
+ {
+  "class": "Application",
+  "member": "cancelTimeout",
+  "kind": "method"
+ },
+ {
+  "class": "Application",
+  "member": "ccUserGuid",
+  "kind": "readonly"
+ },
+ {
+  "class": "Application",
+  "member": "disableRendering",
+  "kind": "settable"
+ },
+ {
+  "class": "Application",
+  "member": "disableScriptingProgressDialog",
+  "kind": "settable"
+ },
+ {
+  "class": "Application",
+  "member": "dispatchEvent",
+  "kind": "method"
+ },
+ {
+  "class": "Application",
+  "member": "effects",
+  "kind": "readonly"
+ },
+ {
+  "class": "Application",
+  "member": "endSuppressDialogs",
+  "kind": "method"
+ },
+ {
+  "class": "Application",
+  "member": "endUndoGroup",
+  "kind": "method"
+ },
+ {
+  "class": "Application",
+  "member": "endWatchFolder",
+  "kind": "method"
+ },
+ {
+  "class": "Application",
+  "member": "executeCommand",
+  "kind": "method"
+ },
+ {
+  "class": "Application",
+  "member": "exitAfterLaunchAndEval",
+  "kind": "settable"
+ },
+ {
+  "class": "Application",
+  "member": "exitCode",
+  "kind": "settable"
+ },
+ {
+  "class": "Application",
+  "member": "findMenuCommandId",
+  "kind": "method"
+ },
+ {
+  "class": "Application",
+  "member": "fonts",
+  "kind": "readonly"
+ },
+ {
+  "class": "Application",
+  "member": "getAllowedAppThemes",
+  "kind": "readonly"
+ },
+ {
+  "class": "Application",
+  "member": "getAppTheme",
+  "kind": "readonly"
+ },
+ {
+  "class": "Application",
+  "member": "getCCXUserJSONData",
+  "kind": "method"
+ },
+ {
+  "class": "Application",
+  "member": "getDebugDatabase",
+  "kind": "method"
+ },
+ {
+  "class": "Application",
+  "member": "getUseReducedContrast",
+  "kind": "readonly"
+ },
+ {
+  "class": "Application",
+  "member": "getenv",
+  "kind": "method"
+ },
+ {
+  "class": "Application",
+  "member": "hasDebugDatabaseValue",
+  "kind": "method"
+ },
+ {
+  "class": "Application",
+  "member": "injectPresetAnimation",
+  "kind": "method"
+ },
+ {
+  "class": "Application",
+  "member": "internalEffects",
+  "kind": "readonly"
+ },
+ {
+  "class": "Application",
+  "member": "isAnalyticsEnabled",
+  "kind": "readonly"
+ },
+ {
+  "class": "Application",
+  "member": "isBeta",
+  "kind": "readonly"
+ },
+ {
+  "class": "Application",
+  "member": "isBetaFeatureEnabled",
+  "kind": "method"
+ },
+ {
+  "class": "Application",
+  "member": "isProfessionalVersion",
+  "kind": "readonly"
+ },
+ {
+  "class": "Application",
+  "member": "isRenderEngine",
+  "kind": "readonly"
+ },
+ {
+  "class": "Application",
+  "member": "isStagingEnvironment",
+  "kind": "readonly"
+ },
+ {
+  "class": "Application",
+  "member": "isUISuppressed",
+  "kind": "readonly"
+ },
+ {
+  "class": "Application",
+  "member": "isWatchFolder",
+  "kind": "readonly"
+ },
+ {
+  "class": "Application",
+  "member": "isoLanguage",
+  "kind": "readonly"
+ },
+ {
+  "class": "Application",
+  "member": "language",
+  "kind": "readonly"
+ },
+ {
+  "class": "Application",
+  "member": "log",
+  "kind": "method"
+ },
+ {
+  "class": "Application",
+  "member": "memoryInUse",
+  "kind": "readonly"
+ },
+ {
+  "class": "Application",
+  "member": "newProject",
+  "kind": "method"
+ },
+ {
+  "class": "Application",
+  "member": "newTeamProject",
+  "kind": "method"
+ },
+ {
+  "class": "Application",
+  "member": "objectToJSON",
+  "kind": "method"
+ },
+ {
+  "class": "Application",
+  "member": "open",
+  "kind": "method"
+ },
+ {
+  "class": "Application",
+  "member": "openFast",
+  "kind": "method"
+ },
+ {
+  "class": "Application",
+  "member": "openTeamProject",
+  "kind": "method"
+ },
+ {
+  "class": "Application",
+  "member": "openTemplate",
+  "kind": "method"
+ },
+ {
+  "class": "Application",
+  "member": "parseSwatchFile",
+  "kind": "method"
+ },
+ {
+  "class": "Application",
+  "member": "pauseWatchFolder",
+  "kind": "method"
+ },
+ {
+  "class": "Application",
+  "member": "preferences",
+  "kind": "readonly"
+ },
+ {
+  "class": "Application",
+  "member": "project",
+  "kind": "readonly"
+ },
+ {
+  "class": "Application",
+  "member": "purge",
+  "kind": "method"
+ },
+ {
+  "class": "Application",
+  "member": "quit",
+  "kind": "method"
+ },
+ {
+  "class": "Application",
+  "member": "removeDebugDatabaseEntry",
+  "kind": "method"
+ },
+ {
+  "class": "Application",
+  "member": "removeEventListener",
+  "kind": "method"
+ },
+ {
+  "class": "Application",
+  "member": "reportErrorOnMissingFrame",
+  "kind": "settable"
+ },
+ {
+  "class": "Application",
+  "member": "restart",
+  "kind": "method"
+ },
+ {
+  "class": "Application",
+  "member": "saveProjectOnCrash",
+  "kind": "settable"
+ },
+ {
+  "class": "Application",
+  "member": "scheduleTask",
+  "kind": "method"
+ },
+ {
+  "class": "Application",
+  "member": "setAnnotationBrush",
+  "kind": "method"
+ },
+ {
+  "class": "Application",
+  "member": "setDebugDatabase",
+  "kind": "method"
+ },
+ {
+  "class": "Application",
+  "member": "setExtensionPersistent",
+  "kind": "method"
+ },
+ {
+  "class": "Application",
+  "member": "setMemoryUsageLimits",
+  "kind": "method"
+ },
+ {
+  "class": "Application",
+  "member": "setMultiFrameRenderingConfig",
+  "kind": "method"
+ },
+ {
+  "class": "Application",
+  "member": "setSavePreferencesOnQuit",
+  "kind": "method"
+ },
+ {
+  "class": "Application",
+  "member": "setTimeout",
+  "kind": "method"
+ },
+ {
+  "class": "Application",
+  "member": "settings",
+  "kind": "readonly"
+ },
+ {
+  "class": "Application",
+  "member": "themeColor",
+  "kind": "method"
+ },
+ {
+  "class": "Application",
+  "member": "version",
+  "kind": "readonly"
+ },
+ {
+  "class": "Application",
+  "member": "watchFolder",
+  "kind": "method"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "allCaps",
+  "kind": "readonly"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "applyFill",
+  "kind": "settable"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "applyStroke",
+  "kind": "settable"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "autoHyphenate",
+  "kind": "settable"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "autoKernType",
+  "kind": "settable"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "autoLeading",
+  "kind": "settable"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "baselineDirection",
+  "kind": "settable"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "baselineShift",
+  "kind": "settable"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "characterEnd",
+  "kind": "readonly"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "characterStart",
+  "kind": "readonly"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "composerEngine",
+  "kind": "settable"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "digitSet",
+  "kind": "settable"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "direction",
+  "kind": "settable"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "endIndent",
+  "kind": "settable"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "everyLineComposer",
+  "kind": "settable"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "fauxBold",
+  "kind": "settable"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "fauxItalic",
+  "kind": "settable"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "fillColor",
+  "kind": "settable"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "firstLineIndent",
+  "kind": "settable"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "font",
+  "kind": "settable"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "fontBaselineOption",
+  "kind": "settable"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "fontCapsOption",
+  "kind": "settable"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "fontFamily",
+  "kind": "readonly"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "fontLocation",
+  "kind": "readonly"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "fontObject",
+  "kind": "settable"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "fontSize",
+  "kind": "settable"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "fontStyle",
+  "kind": "readonly"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "hangingRoman",
+  "kind": "settable"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "horizontalScale",
+  "kind": "settable"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "isRangeValid",
+  "kind": "readonly"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "justification",
+  "kind": "settable"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "kerning",
+  "kind": "settable"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "leading",
+  "kind": "settable"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "leadingType",
+  "kind": "settable"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "ligature",
+  "kind": "settable"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "lineJoinType",
+  "kind": "settable"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "noBreak",
+  "kind": "settable"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "pasteFrom",
+  "kind": "method"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "resetCharStyle",
+  "kind": "method"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "resetParagraphStyle",
+  "kind": "method"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "smallCaps",
+  "kind": "readonly"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "spaceAfter",
+  "kind": "settable"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "spaceBefore",
+  "kind": "settable"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "startIndent",
+  "kind": "settable"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "strokeColor",
+  "kind": "settable"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "strokeOverFill",
+  "kind": "settable"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "strokeWidth",
+  "kind": "settable"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "subscript",
+  "kind": "readonly"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "superscript",
+  "kind": "readonly"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "text",
+  "kind": "settable"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "toString",
+  "kind": "method"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "tracking",
+  "kind": "settable"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "tsume",
+  "kind": "settable"
+ },
+ {
+  "class": "CharacterRange",
+  "member": "verticalScale",
+  "kind": "settable"
+ },
+ {
+  "class": "CompItem",
+  "member": "activeCamera",
+  "kind": "readonly"
+ },
+ {
+  "class": "CompItem",
+  "member": "addGuide",
+  "kind": "method"
+ },
+ {
+  "class": "CompItem",
+  "member": "applyPreset",
+  "kind": "method"
+ },
+ {
+  "class": "CompItem",
+  "member": "bgColor",
+  "kind": "settable"
+ },
+ {
+  "class": "CompItem",
+  "member": "comment",
+  "kind": "settable"
+ },
+ {
+  "class": "CompItem",
+  "member": "counters",
+  "kind": "settable"
+ },
+ {
+  "class": "CompItem",
+  "member": "displayStartFrame",
+  "kind": "settable"
+ },
+ {
+  "class": "CompItem",
+  "member": "displayStartTime",
+  "kind": "settable"
+ },
+ {
+  "class": "CompItem",
+  "member": "draft3d",
+  "kind": "settable"
+ },
+ {
+  "class": "CompItem",
+  "member": "dropFrame",
+  "kind": "settable"
+ },
+ {
+  "class": "CompItem",
+  "member": "duplicate",
+  "kind": "method"
+ },
+ {
+  "class": "CompItem",
+  "member": "duration",
+  "kind": "settable"
+ },
+ {
+  "class": "CompItem",
+  "member": "dynamicLinkGUID",
+  "kind": "readonly"
+ },
+ {
+  "class": "CompItem",
+  "member": "exportAsMotionGraphicsTemplate",
+  "kind": "method"
+ },
+ {
+  "class": "CompItem",
+  "member": "footageMissing",
+  "kind": "readonly"
+ },
+ {
+  "class": "CompItem",
+  "member": "frameBlending",
+  "kind": "settable"
+ },
+ {
+  "class": "CompItem",
+  "member": "frameDuration",
+  "kind": "settable"
+ },
+ {
+  "class": "CompItem",
+  "member": "frameRate",
+  "kind": "settable"
+ },
+ {
+  "class": "CompItem",
+  "member": "frameTime",
+  "kind": "settable"
+ },
+ {
+  "class": "CompItem",
+  "member": "genAIFootagePathsInWorkArea",
+  "kind": "readonly"
+ },
+ {
+  "class": "CompItem",
+  "member": "getGuideAsObject",
+  "kind": "method"
+ },
+ {
+  "class": "CompItem",
+  "member": "getMotionGraphicsTemplateControllerName",
+  "kind": "method"
+ },
+ {
+  "class": "CompItem",
+  "member": "getRenderGUID",
+  "kind": "method"
+ },
+ {
+  "class": "CompItem",
+  "member": "guides",
+  "kind": "readonly"
+ },
+ {
+  "class": "CompItem",
+  "member": "hasAudio",
+  "kind": "readonly"
+ },
+ {
+  "class": "CompItem",
+  "member": "hasVideo",
+  "kind": "readonly"
+ },
+ {
+  "class": "CompItem",
+  "member": "height",
+  "kind": "settable"
+ },
+ {
+  "class": "CompItem",
+  "member": "hideShyLayers",
+  "kind": "settable"
+ },
+ {
+  "class": "CompItem",
+  "member": "id",
+  "kind": "readonly"
+ },
+ {
+  "class": "CompItem",
+  "member": "isMediaReplacementCompatible",
+  "kind": "readonly"
+ },
+ {
+  "class": "CompItem",
+  "member": "label",
+  "kind": "settable"
+ },
+ {
+  "class": "CompItem",
+  "member": "layer",
+  "kind": "method"
+ },
+ {
+  "class": "CompItem",
+  "member": "layers",
+  "kind": "readonly"
+ },
+ {
+  "class": "CompItem",
+  "member": "markerProperty",
+  "kind": "readonly"
+ },
+ {
+  "class": "CompItem",
+  "member": "motionBlur",
+  "kind": "settable"
+ },
+ {
+  "class": "CompItem",
+  "member": "motionBlurAdaptiveSampleLimit",
+  "kind": "settable"
+ },
+ {
+  "class": "CompItem",
+  "member": "motionBlurSamplesPerFrame",
+  "kind": "settable"
+ },
+ {
+  "class": "CompItem",
+  "member": "motionGraphicsTemplateControllerCount",
+  "kind": "readonly"
+ },
+ {
+  "class": "CompItem",
+  "member": "motionGraphicsTemplateName",
+  "kind": "settable"
+ },
+ {
+  "class": "CompItem",
+  "member": "name",
+  "kind": "settable"
+ },
+ {
+  "class": "CompItem",
+  "member": "numLayers",
+  "kind": "readonly"
+ },
+ {
+  "class": "CompItem",
+  "member": "openInEssentialGraphics",
+  "kind": "method"
+ },
+ {
+  "class": "CompItem",
+  "member": "openInViewer",
+  "kind": "method"
+ },
+ {
+  "class": "CompItem",
+  "member": "parentFolder",
+  "kind": "settable"
+ },
+ {
+  "class": "CompItem",
+  "member": "pixelAspect",
+  "kind": "settable"
+ },
+ {
+  "class": "CompItem",
+  "member": "preserveNestedFrameRate",
+  "kind": "settable"
+ },
+ {
+  "class": "CompItem",
+  "member": "preserveNestedResolution",
+  "kind": "settable"
+ },
+ {
+  "class": "CompItem",
+  "member": "proxySource",
+  "kind": "readonly"
+ },
+ {
+  "class": "CompItem",
+  "member": "ramPreviewTest",
+  "kind": "method"
+ },
+ {
+  "class": "CompItem",
+  "member": "remove",
+  "kind": "method"
+ },
+ {
+  "class": "CompItem",
+  "member": "removeGuide",
+  "kind": "method"
+ },
+ {
+  "class": "CompItem",
+  "member": "renderFrame",
+  "kind": "method"
+ },
+ {
+  "class": "CompItem",
+  "member": "renderer",
+  "kind": "settable"
+ },
+ {
+  "class": "CompItem",
+  "member": "renderers",
+  "kind": "readonly"
+ },
+ {
+  "class": "CompItem",
+  "member": "resolutionFactor",
+  "kind": "settable"
+ },
+ {
+  "class": "CompItem",
+  "member": "saveDraftFrameToPng",
+  "kind": "method"
+ },
+ {
+  "class": "CompItem",
+  "member": "saveFrameToPng",
+  "kind": "method"
+ },
+ {
+  "class": "CompItem",
+  "member": "savePreset",
+  "kind": "method"
+ },
+ {
+  "class": "CompItem",
+  "member": "selected",
+  "kind": "settable"
+ },
+ {
+  "class": "CompItem",
+  "member": "selectedLayers",
+  "kind": "readonly"
+ },
+ {
+  "class": "CompItem",
+  "member": "selectedProperties",
+  "kind": "readonly"
+ },
+ {
+  "class": "CompItem",
+  "member": "setGuide",
+  "kind": "method"
+ },
+ {
+  "class": "CompItem",
+  "member": "setMotionGraphicsControllerName",
+  "kind": "method"
+ },
+ {
+  "class": "CompItem",
+  "member": "setProxy",
+  "kind": "method"
+ },
+ {
+  "class": "CompItem",
+  "member": "setProxyToNone",
+  "kind": "method"
+ },
+ {
+  "class": "CompItem",
+  "member": "setProxyWithPlaceholder",
+  "kind": "method"
+ },
+ {
+  "class": "CompItem",
+  "member": "setProxyWithSequence",
+  "kind": "method"
+ },
+ {
+  "class": "CompItem",
+  "member": "setProxyWithSolid",
+  "kind": "method"
+ },
+ {
+  "class": "CompItem",
+  "member": "shutterAngle",
+  "kind": "settable"
+ },
+ {
+  "class": "CompItem",
+  "member": "shutterPhase",
+  "kind": "settable"
+ },
+ {
+  "class": "CompItem",
+  "member": "time",
+  "kind": "settable"
+ },
+ {
+  "class": "CompItem",
+  "member": "typeName",
+  "kind": "readonly"
+ },
+ {
+  "class": "CompItem",
+  "member": "useProxy",
+  "kind": "settable"
+ },
+ {
+  "class": "CompItem",
+  "member": "usedIn",
+  "kind": "readonly"
+ },
+ {
+  "class": "CompItem",
+  "member": "width",
+  "kind": "settable"
+ },
+ {
+  "class": "CompItem",
+  "member": "workAreaDuration",
+  "kind": "settable"
+ },
+ {
+  "class": "CompItem",
+  "member": "workAreaStart",
+  "kind": "settable"
+ },
+ {
+  "class": "ComposedLineRange",
+  "member": "characterEnd",
+  "kind": "readonly"
+ },
+ {
+  "class": "ComposedLineRange",
+  "member": "characterRange",
+  "kind": "method"
+ },
+ {
+  "class": "ComposedLineRange",
+  "member": "characterStart",
+  "kind": "readonly"
+ },
+ {
+  "class": "ComposedLineRange",
+  "member": "isRangeValid",
+  "kind": "readonly"
+ },
+ {
+  "class": "ComposedLineRange",
+  "member": "toString",
+  "kind": "method"
+ },
+ {
+  "class": "DeferredCall",
+  "member": "duration",
+  "kind": "readonly"
+ },
+ {
+  "class": "DeferredCall",
+  "member": "onComplete",
+  "kind": "method"
+ },
+ {
+  "class": "DeferredCall",
+  "member": "onError",
+  "kind": "method"
+ },
+ {
+  "class": "DeferredCall",
+  "member": "wait",
+  "kind": "method"
+ },
+ {
+  "class": "FileSource",
+  "member": "alphaMode",
+  "kind": "settable"
+ },
+ {
+  "class": "FileSource",
+  "member": "conformFrameRate",
+  "kind": "settable"
+ },
+ {
+  "class": "FileSource",
+  "member": "displayFrameRate",
+  "kind": "readonly"
+ },
+ {
+  "class": "FileSource",
+  "member": "fieldSeparationType",
+  "kind": "settable"
+ },
+ {
+  "class": "FileSource",
+  "member": "file",
+  "kind": "readonly"
+ },
+ {
+  "class": "FileSource",
+  "member": "guessAlphaMode",
+  "kind": "method"
+ },
+ {
+  "class": "FileSource",
+  "member": "guessPulldown",
+  "kind": "method"
+ },
+ {
+  "class": "FileSource",
+  "member": "hasAlpha",
+  "kind": "readonly"
+ },
+ {
+  "class": "FileSource",
+  "member": "highQualityFieldSeparation",
+  "kind": "settable"
+ },
+ {
+  "class": "FileSource",
+  "member": "invertAlpha",
+  "kind": "settable"
+ },
+ {
+  "class": "FileSource",
+  "member": "isStill",
+  "kind": "readonly"
+ },
+ {
+  "class": "FileSource",
+  "member": "loop",
+  "kind": "settable"
+ },
+ {
+  "class": "FileSource",
+  "member": "missingFootagePath",
+  "kind": "readonly"
+ },
+ {
+  "class": "FileSource",
+  "member": "nativeFrameRate",
+  "kind": "readonly"
+ },
+ {
+  "class": "FileSource",
+  "member": "premulColor",
+  "kind": "settable"
+ },
+ {
+  "class": "FileSource",
+  "member": "reload",
+  "kind": "method"
+ },
+ {
+  "class": "FileSource",
+  "member": "removePulldown",
+  "kind": "settable"
+ },
+ {
+  "class": "FolderItem",
+  "member": "addGuide",
+  "kind": "method"
+ },
+ {
+  "class": "FolderItem",
+  "member": "comment",
+  "kind": "settable"
+ },
+ {
+  "class": "FolderItem",
+  "member": "dynamicLinkGUID",
+  "kind": "readonly"
+ },
+ {
+  "class": "FolderItem",
+  "member": "getGuideAsObject",
+  "kind": "method"
+ },
+ {
+  "class": "FolderItem",
+  "member": "guides",
+  "kind": "readonly"
+ },
+ {
+  "class": "FolderItem",
+  "member": "id",
+  "kind": "readonly"
+ },
+ {
+  "class": "FolderItem",
+  "member": "item",
+  "kind": "method"
+ },
+ {
+  "class": "FolderItem",
+  "member": "items",
+  "kind": "readonly"
+ },
+ {
+  "class": "FolderItem",
+  "member": "label",
+  "kind": "settable"
+ },
+ {
+  "class": "FolderItem",
+  "member": "name",
+  "kind": "settable"
+ },
+ {
+  "class": "FolderItem",
+  "member": "numItems",
+  "kind": "readonly"
+ },
+ {
+  "class": "FolderItem",
+  "member": "parentFolder",
+  "kind": "settable"
+ },
+ {
+  "class": "FolderItem",
+  "member": "remove",
+  "kind": "method"
+ },
+ {
+  "class": "FolderItem",
+  "member": "removeGuide",
+  "kind": "method"
+ },
+ {
+  "class": "FolderItem",
+  "member": "selected",
+  "kind": "settable"
+ },
+ {
+  "class": "FolderItem",
+  "member": "setGuide",
+  "kind": "method"
+ },
+ {
+  "class": "FolderItem",
+  "member": "typeName",
+  "kind": "readonly"
+ },
+ {
+  "class": "Font",
+  "member": "designAxesData",
+  "kind": "readonly"
+ },
+ {
+  "class": "Font",
+  "member": "designVector",
+  "kind": "readonly"
+ },
+ {
+  "class": "Font",
+  "member": "designVectorIsDefault",
+  "kind": "readonly"
+ },
+ {
+  "class": "Font",
+  "member": "familyName",
+  "kind": "readonly"
+ },
+ {
+  "class": "Font",
+  "member": "familyPrefix",
+  "kind": "readonly"
+ },
+ {
+  "class": "Font",
+  "member": "fontID",
+  "kind": "readonly"
+ },
+ {
+  "class": "Font",
+  "member": "fullName",
+  "kind": "readonly"
+ },
+ {
+  "class": "Font",
+  "member": "hasDesignAxes",
+  "kind": "readonly"
+ },
+ {
+  "class": "Font",
+  "member": "hasGlyphsFor",
+  "kind": "method"
+ },
+ {
+  "class": "Font",
+  "member": "hasSameDict",
+  "kind": "method"
+ },
+ {
+  "class": "Font",
+  "member": "isFromAdobeFonts",
+  "kind": "readonly"
+ },
+ {
+  "class": "Font",
+  "member": "isSubstitute",
+  "kind": "readonly"
+ },
+ {
+  "class": "Font",
+  "member": "location",
+  "kind": "readonly"
+ },
+ {
+  "class": "Font",
+  "member": "nativeFamilyName",
+  "kind": "readonly"
+ },
+ {
+  "class": "Font",
+  "member": "nativeFullName",
+  "kind": "readonly"
+ },
+ {
+  "class": "Font",
+  "member": "nativeStyleName",
+  "kind": "readonly"
+ },
+ {
+  "class": "Font",
+  "member": "otherFontsWithSameDict",
+  "kind": "readonly"
+ },
+ {
+  "class": "Font",
+  "member": "postScriptName",
+  "kind": "readonly"
+ },
+ {
+  "class": "Font",
+  "member": "postScriptNameForDesignVector",
+  "kind": "method"
+ },
+ {
+  "class": "Font",
+  "member": "styleName",
+  "kind": "readonly"
+ },
+ {
+  "class": "Font",
+  "member": "technology",
+  "kind": "readonly"
+ },
+ {
+  "class": "Font",
+  "member": "type",
+  "kind": "readonly"
+ },
+ {
+  "class": "Font",
+  "member": "version",
+  "kind": "readonly"
+ },
+ {
+  "class": "Font",
+  "member": "writingScripts",
+  "kind": "readonly"
+ },
+ {
+  "class": "Fonts",
+  "member": "allFonts",
+  "kind": "readonly"
+ },
+ {
+  "class": "Fonts",
+  "member": "favoriteFontFamilyList",
+  "kind": "settable"
+ },
+ {
+  "class": "Fonts",
+  "member": "fontServerRevision",
+  "kind": "readonly"
+ },
+ {
+  "class": "Fonts",
+  "member": "fontsDuplicateByPostScriptName",
+  "kind": "readonly"
+ },
+ {
+  "class": "Fonts",
+  "member": "fontsWithDefaultDesignAxes",
+  "kind": "readonly"
+ },
+ {
+  "class": "Fonts",
+  "member": "freezeSyncSubstitutedFonts",
+  "kind": "settable"
+ },
+ {
+  "class": "Fonts",
+  "member": "getCTScriptForString",
+  "kind": "method"
+ },
+ {
+  "class": "Fonts",
+  "member": "getDefaultFontForCTScript",
+  "kind": "method"
+ },
+ {
+  "class": "Fonts",
+  "member": "getFontByID",
+  "kind": "method"
+ },
+ {
+  "class": "Fonts",
+  "member": "getFontsByFamilyNameAndStyleName",
+  "kind": "method"
+ },
+ {
+  "class": "Fonts",
+  "member": "getFontsByPostScriptName",
+  "kind": "method"
+ },
+ {
+  "class": "Fonts",
+  "member": "missingOrSubstitutedFonts",
+  "kind": "readonly"
+ },
+ {
+  "class": "Fonts",
+  "member": "mruFontFamilyList",
+  "kind": "settable"
+ },
+ {
+  "class": "Fonts",
+  "member": "pollForAndPushNonSystemFontFoldersChanges",
+  "kind": "method"
+ },
+ {
+  "class": "Fonts",
+  "member": "setDefaultFontForCTScript",
+  "kind": "method"
+ },
+ {
+  "class": "Fonts",
+  "member": "substitutedFontReplacementMatchPolicy",
+  "kind": "settable"
+ },
+ {
+  "class": "FootageItem",
+  "member": "addGuide",
+  "kind": "method"
+ },
+ {
+  "class": "FootageItem",
+  "member": "comment",
+  "kind": "settable"
+ },
+ {
+  "class": "FootageItem",
+  "member": "duration",
+  "kind": "settable"
+ },
+ {
+  "class": "FootageItem",
+  "member": "dynamicLinkGUID",
+  "kind": "readonly"
+ },
+ {
+  "class": "FootageItem",
+  "member": "file",
+  "kind": "readonly"
+ },
+ {
+  "class": "FootageItem",
+  "member": "footageMissing",
+  "kind": "readonly"
+ },
+ {
+  "class": "FootageItem",
+  "member": "frameDuration",
+  "kind": "settable"
+ },
+ {
+  "class": "FootageItem",
+  "member": "frameRate",
+  "kind": "settable"
+ },
+ {
+  "class": "FootageItem",
+  "member": "frameTime",
+  "kind": "settable"
+ },
+ {
+  "class": "FootageItem",
+  "member": "getGuideAsObject",
+  "kind": "method"
+ },
+ {
+  "class": "FootageItem",
+  "member": "getRenderGUID",
+  "kind": "method"
+ },
+ {
+  "class": "FootageItem",
+  "member": "guides",
+  "kind": "readonly"
+ },
+ {
+  "class": "FootageItem",
+  "member": "hasAudio",
+  "kind": "readonly"
+ },
+ {
+  "class": "FootageItem",
+  "member": "hasVideo",
+  "kind": "readonly"
+ },
+ {
+  "class": "FootageItem",
+  "member": "height",
+  "kind": "settable"
+ },
+ {
+  "class": "FootageItem",
+  "member": "id",
+  "kind": "readonly"
+ },
+ {
+  "class": "FootageItem",
+  "member": "isMediaReplacementCompatible",
+  "kind": "readonly"
+ },
+ {
+  "class": "FootageItem",
+  "member": "label",
+  "kind": "settable"
+ },
+ {
+  "class": "FootageItem",
+  "member": "mainSource",
+  "kind": "readonly"
+ },
+ {
+  "class": "FootageItem",
+  "member": "name",
+  "kind": "settable"
+ },
+ {
+  "class": "FootageItem",
+  "member": "openInViewer",
+  "kind": "method"
+ },
+ {
+  "class": "FootageItem",
+  "member": "parentFolder",
+  "kind": "settable"
+ },
+ {
+  "class": "FootageItem",
+  "member": "pixelAspect",
+  "kind": "settable"
+ },
+ {
+  "class": "FootageItem",
+  "member": "proxySource",
+  "kind": "readonly"
+ },
+ {
+  "class": "FootageItem",
+  "member": "remove",
+  "kind": "method"
+ },
+ {
+  "class": "FootageItem",
+  "member": "removeGuide",
+  "kind": "method"
+ },
+ {
+  "class": "FootageItem",
+  "member": "replace",
+  "kind": "method"
+ },
+ {
+  "class": "FootageItem",
+  "member": "replaceWithPlaceholder",
+  "kind": "method"
+ },
+ {
+  "class": "FootageItem",
+  "member": "replaceWithSequence",
+  "kind": "method"
+ },
+ {
+  "class": "FootageItem",
+  "member": "replaceWithSolid",
+  "kind": "method"
+ },
+ {
+  "class": "FootageItem",
+  "member": "selected",
+  "kind": "settable"
+ },
+ {
+  "class": "FootageItem",
+  "member": "setGuide",
+  "kind": "method"
+ },
+ {
+  "class": "FootageItem",
+  "member": "setProxy",
+  "kind": "method"
+ },
+ {
+  "class": "FootageItem",
+  "member": "setProxyToNone",
+  "kind": "method"
+ },
+ {
+  "class": "FootageItem",
+  "member": "setProxyWithPlaceholder",
+  "kind": "method"
+ },
+ {
+  "class": "FootageItem",
+  "member": "setProxyWithSequence",
+  "kind": "method"
+ },
+ {
+  "class": "FootageItem",
+  "member": "setProxyWithSolid",
+  "kind": "method"
+ },
+ {
+  "class": "FootageItem",
+  "member": "time",
+  "kind": "settable"
+ },
+ {
+  "class": "FootageItem",
+  "member": "typeName",
+  "kind": "readonly"
+ },
+ {
+  "class": "FootageItem",
+  "member": "useProxy",
+  "kind": "settable"
+ },
+ {
+  "class": "FootageItem",
+  "member": "usedIn",
+  "kind": "readonly"
+ },
+ {
+  "class": "FootageItem",
+  "member": "width",
+  "kind": "settable"
+ },
+ {
+  "class": "GuideOptions",
+  "member": "color",
+  "kind": "settable"
+ },
+ {
+  "class": "GuideOptions",
+  "member": "orientationType",
+  "kind": "settable"
+ },
+ {
+  "class": "GuideOptions",
+  "member": "pinned",
+  "kind": "settable"
+ },
+ {
+  "class": "GuideOptions",
+  "member": "position",
+  "kind": "settable"
+ },
+ {
+  "class": "GuideOptions",
+  "member": "positionType",
+  "kind": "settable"
+ },
+ {
+  "class": "ImportOptions",
+  "member": "canImportAs",
+  "kind": "method"
+ },
+ {
+  "class": "ImportOptions",
+  "member": "file",
+  "kind": "settable"
+ },
+ {
+  "class": "ImportOptions",
+  "member": "forceAlphabetical",
+  "kind": "settable"
+ },
+ {
+  "class": "ImportOptions",
+  "member": "importAs",
+  "kind": "settable"
+ },
+ {
+  "class": "ImportOptions",
+  "member": "isFileNameNumbered",
+  "kind": "method"
+ },
+ {
+  "class": "ImportOptions",
+  "member": "rangeEnd",
+  "kind": "settable"
+ },
+ {
+  "class": "ImportOptions",
+  "member": "rangeStart",
+  "kind": "settable"
+ },
+ {
+  "class": "ImportOptions",
+  "member": "sequence",
+  "kind": "settable"
+ },
+ {
+  "class": "ItemCollection",
+  "member": "addComp",
+  "kind": "method"
+ },
+ {
+  "class": "ItemCollection",
+  "member": "addFolder",
+  "kind": "method"
+ },
+ {
+  "class": "ItemCollection",
+  "member": "itemByID",
+  "kind": "method"
+ },
+ {
+  "class": "ItemCollection",
+  "member": "length",
+  "kind": "readonly"
+ },
+ {
+  "class": "ItemCollection",
+  "member": "private_itemAtIndex",
+  "kind": "method"
+ },
+ {
+  "class": "KeyframeEase",
+  "member": "influence",
+  "kind": "settable"
+ },
+ {
+  "class": "KeyframeEase",
+  "member": "speed",
+  "kind": "settable"
+ },
+ {
+  "class": "Layer",
+  "member": "activeAtTime",
+  "kind": "method"
+ },
+ {
+  "class": "Layer",
+  "member": "addGuide",
+  "kind": "method"
+ },
+ {
+  "class": "Layer",
+  "member": "adjustmentLayer",
+  "kind": "settable"
+ },
+ {
+  "class": "Layer",
+  "member": "applyPreset",
+  "kind": "method"
+ },
+ {
+  "class": "Layer",
+  "member": "autoOrient",
+  "kind": "settable"
+ },
+ {
+  "class": "Layer",
+  "member": "comment",
+  "kind": "settable"
+ },
+ {
+  "class": "Layer",
+  "member": "containingComp",
+  "kind": "readonly"
+ },
+ {
+  "class": "Layer",
+  "member": "copyToComp",
+  "kind": "method"
+ },
+ {
+  "class": "Layer",
+  "member": "doSceneEditDetection",
+  "kind": "method"
+ },
+ {
+  "class": "Layer",
+  "member": "environmentLayer",
+  "kind": "settable"
+ },
+ {
+  "class": "Layer",
+  "member": "getGuideAsObject",
+  "kind": "method"
+ },
+ {
+  "class": "Layer",
+  "member": "getRenderGUID",
+  "kind": "method"
+ },
+ {
+  "class": "Layer",
+  "member": "guides",
+  "kind": "readonly"
+ },
+ {
+  "class": "Layer",
+  "member": "hasVideo",
+  "kind": "readonly"
+ },
+ {
+  "class": "Layer",
+  "member": "id",
+  "kind": "readonly"
+ },
+ {
+  "class": "Layer",
+  "member": "inPoint",
+  "kind": "settable"
+ },
+ {
+  "class": "Layer",
+  "member": "index",
+  "kind": "readonly"
+ },
+ {
+  "class": "Layer",
+  "member": "isNameSet",
+  "kind": "readonly"
+ },
+ {
+  "class": "Layer",
+  "member": "label",
+  "kind": "settable"
+ },
+ {
+  "class": "Layer",
+  "member": "lightSource",
+  "kind": "settable"
+ },
+ {
+  "class": "Layer",
+  "member": "lightType",
+  "kind": "settable"
+ },
+ {
+  "class": "Layer",
+  "member": "locked",
+  "kind": "settable"
+ },
+ {
+  "class": "Layer",
+  "member": "moveAfter",
+  "kind": "method"
+ },
+ {
+  "class": "Layer",
+  "member": "moveBefore",
+  "kind": "method"
+ },
+ {
+  "class": "Layer",
+  "member": "moveToBeginning",
+  "kind": "method"
+ },
+ {
+  "class": "Layer",
+  "member": "moveToEnd",
+  "kind": "method"
+ },
+ {
+  "class": "Layer",
+  "member": "nullLayer",
+  "kind": "readonly"
+ },
+ {
+  "class": "Layer",
+  "member": "outPoint",
+  "kind": "settable"
+ },
+ {
+  "class": "Layer",
+  "member": "parent",
+  "kind": "settable"
+ },
+ {
+  "class": "Layer",
+  "member": "removeGuide",
+  "kind": "method"
+ },
+ {
+  "class": "Layer",
+  "member": "savePreset",
+  "kind": "method"
+ },
+ {
+  "class": "Layer",
+  "member": "selectedProperties",
+  "kind": "readonly"
+ },
+ {
+  "class": "Layer",
+  "member": "setGuide",
+  "kind": "method"
+ },
+ {
+  "class": "Layer",
+  "member": "setParentWithJump",
+  "kind": "method"
+ },
+ {
+  "class": "Layer",
+  "member": "shy",
+  "kind": "settable"
+ },
+ {
+  "class": "Layer",
+  "member": "solo",
+  "kind": "settable"
+ },
+ {
+  "class": "Layer",
+  "member": "splitLayer",
+  "kind": "method"
+ },
+ {
+  "class": "Layer",
+  "member": "startTime",
+  "kind": "settable"
+ },
+ {
+  "class": "Layer",
+  "member": "stretch",
+  "kind": "settable"
+ },
+ {
+  "class": "Layer",
+  "member": "time",
+  "kind": "readonly"
+ },
+ {
+  "class": "LayerCollection",
+  "member": "add",
+  "kind": "method"
+ },
+ {
+  "class": "LayerCollection",
+  "member": "addBoxText",
+  "kind": "method"
+ },
+ {
+  "class": "LayerCollection",
+  "member": "addCamera",
+  "kind": "method"
+ },
+ {
+  "class": "LayerCollection",
+  "member": "addLight",
+  "kind": "method"
+ },
+ {
+  "class": "LayerCollection",
+  "member": "addNull",
+  "kind": "method"
+ },
+ {
+  "class": "LayerCollection",
+  "member": "addParametricMesh",
+  "kind": "method"
+ },
+ {
+  "class": "LayerCollection",
+  "member": "addShape",
+  "kind": "method"
+ },
+ {
+  "class": "LayerCollection",
+  "member": "addSolid",
+  "kind": "method"
+ },
+ {
+  "class": "LayerCollection",
+  "member": "addText",
+  "kind": "method"
+ },
+ {
+  "class": "LayerCollection",
+  "member": "addVerticalBoxText",
+  "kind": "method"
+ },
+ {
+  "class": "LayerCollection",
+  "member": "addVerticalText",
+  "kind": "method"
+ },
+ {
+  "class": "LayerCollection",
+  "member": "byIndex",
+  "kind": "method"
+ },
+ {
+  "class": "LayerCollection",
+  "member": "byName",
+  "kind": "method"
+ },
+ {
+  "class": "LayerCollection",
+  "member": "length",
+  "kind": "readonly"
+ },
+ {
+  "class": "LayerCollection",
+  "member": "precompose",
+  "kind": "method"
+ },
+ {
+  "class": "LayerCollection",
+  "member": "relativeTo",
+  "kind": "method"
+ },
+ {
+  "class": "MarkerValue",
+  "member": "chapter",
+  "kind": "settable"
+ },
+ {
+  "class": "MarkerValue",
+  "member": "comment",
+  "kind": "settable"
+ },
+ {
+  "class": "MarkerValue",
+  "member": "cuePointName",
+  "kind": "settable"
+ },
+ {
+  "class": "MarkerValue",
+  "member": "duration",
+  "kind": "settable"
+ },
+ {
+  "class": "MarkerValue",
+  "member": "eventCuePoint",
+  "kind": "settable"
+ },
+ {
+  "class": "MarkerValue",
+  "member": "frameTarget",
+  "kind": "settable"
+ },
+ {
+  "class": "MarkerValue",
+  "member": "getParameters",
+  "kind": "method"
+ },
+ {
+  "class": "MarkerValue",
+  "member": "label",
+  "kind": "settable"
+ },
+ {
+  "class": "MarkerValue",
+  "member": "protectedRegion",
+  "kind": "settable"
+ },
+ {
+  "class": "MarkerValue",
+  "member": "setParameters",
+  "kind": "method"
+ },
+ {
+  "class": "MarkerValue",
+  "member": "url",
+  "kind": "settable"
+ },
+ {
+  "class": "MaskPropertyGroup",
+  "member": "color",
+  "kind": "settable"
+ },
+ {
+  "class": "MaskPropertyGroup",
+  "member": "inverted",
+  "kind": "settable"
+ },
+ {
+  "class": "MaskPropertyGroup",
+  "member": "locked",
+  "kind": "settable"
+ },
+ {
+  "class": "MaskPropertyGroup",
+  "member": "maskFeatherFalloff",
+  "kind": "settable"
+ },
+ {
+  "class": "MaskPropertyGroup",
+  "member": "maskMode",
+  "kind": "settable"
+ },
+ {
+  "class": "MaskPropertyGroup",
+  "member": "maskMotionBlur",
+  "kind": "settable"
+ },
+ {
+  "class": "MaskPropertyGroup",
+  "member": "rotoBezier",
+  "kind": "settable"
+ },
+ {
+  "class": "OMCollection",
+  "member": "add",
+  "kind": "method"
+ },
+ {
+  "class": "OMCollection",
+  "member": "getByIndex",
+  "kind": "method"
+ },
+ {
+  "class": "OMCollection",
+  "member": "length",
+  "kind": "readonly"
+ },
+ {
+  "class": "OutputModule",
+  "member": "applyTemplate",
+  "kind": "method"
+ },
+ {
+  "class": "OutputModule",
+  "member": "file",
+  "kind": "settable"
+ },
+ {
+  "class": "OutputModule",
+  "member": "getSetting",
+  "kind": "method"
+ },
+ {
+  "class": "OutputModule",
+  "member": "getSettings",
+  "kind": "method"
+ },
+ {
+  "class": "OutputModule",
+  "member": "includeSourceXMP",
+  "kind": "settable"
+ },
+ {
+  "class": "OutputModule",
+  "member": "name",
+  "kind": "readonly"
+ },
+ {
+  "class": "OutputModule",
+  "member": "normalizeSettings",
+  "kind": "method"
+ },
+ {
+  "class": "OutputModule",
+  "member": "postRenderAction",
+  "kind": "settable"
+ },
+ {
+  "class": "OutputModule",
+  "member": "remove",
+  "kind": "method"
+ },
+ {
+  "class": "OutputModule",
+  "member": "saveAsTemplate",
+  "kind": "method"
+ },
+ {
+  "class": "OutputModule",
+  "member": "setSetting",
+  "kind": "method"
+ },
+ {
+  "class": "OutputModule",
+  "member": "setSettings",
+  "kind": "method"
+ },
+ {
+  "class": "OutputModule",
+  "member": "templates",
+  "kind": "readonly"
+ },
+ {
+  "class": "ParagraphRange",
+  "member": "characterEnd",
+  "kind": "readonly"
+ },
+ {
+  "class": "ParagraphRange",
+  "member": "characterRange",
+  "kind": "method"
+ },
+ {
+  "class": "ParagraphRange",
+  "member": "characterStart",
+  "kind": "readonly"
+ },
+ {
+  "class": "ParagraphRange",
+  "member": "isRangeValid",
+  "kind": "readonly"
+ },
+ {
+  "class": "ParagraphRange",
+  "member": "toString",
+  "kind": "method"
+ },
+ {
+  "class": "ParametricMeshLayer",
+  "member": "addAllMaterialOverrides",
+  "kind": "method"
+ },
+ {
+  "class": "ParametricMeshLayer",
+  "member": "canAddOrRemoveMaterialOverride",
+  "kind": "readonly"
+ },
+ {
+  "class": "ParametricMeshLayer",
+  "member": "getAvailableMaterialSources",
+  "kind": "method"
+ },
+ {
+  "class": "ParametricMeshLayer",
+  "member": "materialAssignment",
+  "kind": "readonly"
+ },
+ {
+  "class": "ParametricMeshLayer",
+  "member": "materialAssignmentCount",
+  "kind": "readonly"
+ },
+ {
+  "class": "ParametricMeshLayer",
+  "member": "parametricBevelOptions",
+  "kind": "readonly"
+ },
+ {
+  "class": "ParametricMeshLayer",
+  "member": "parametricMeshOptions",
+  "kind": "readonly"
+ },
+ {
+  "class": "ParametricMeshLayer",
+  "member": "parametricMeshType",
+  "kind": "settable"
+ },
+ {
+  "class": "Preferences",
+  "member": "deletePref",
+  "kind": "method"
+ },
+ {
+  "class": "Preferences",
+  "member": "getPrefAsBool",
+  "kind": "method"
+ },
+ {
+  "class": "Preferences",
+  "member": "getPrefAsFloat",
+  "kind": "method"
+ },
+ {
+  "class": "Preferences",
+  "member": "getPrefAsLong",
+  "kind": "method"
+ },
+ {
+  "class": "Preferences",
+  "member": "getPrefAsString",
+  "kind": "method"
+ },
+ {
+  "class": "Preferences",
+  "member": "havePref",
+  "kind": "method"
+ },
+ {
+  "class": "Preferences",
+  "member": "reload",
+  "kind": "method"
+ },
+ {
+  "class": "Preferences",
+  "member": "savePrefAsBool",
+  "kind": "method"
+ },
+ {
+  "class": "Preferences",
+  "member": "savePrefAsFloat",
+  "kind": "method"
+ },
+ {
+  "class": "Preferences",
+  "member": "savePrefAsLong",
+  "kind": "method"
+ },
+ {
+  "class": "Preferences",
+  "member": "savePrefAsString",
+  "kind": "method"
+ },
+ {
+  "class": "Preferences",
+  "member": "saveToDisk",
+  "kind": "method"
+ },
+ {
+  "class": "PreviewOptions",
+  "member": "altMode",
+  "kind": "settable"
+ },
+ {
+  "class": "PreviewOptions",
+  "member": "fullScreen",
+  "kind": "settable"
+ },
+ {
+  "class": "PreviewOptions",
+  "member": "loopMode",
+  "kind": "settable"
+ },
+ {
+  "class": "PreviewOptions",
+  "member": "playMode",
+  "kind": "settable"
+ },
+ {
+  "class": "Project",
+  "member": "activeItem",
+  "kind": "readonly"
+ },
+ {
+  "class": "Project",
+  "member": "autoFixExpressions",
+  "kind": "method"
+ },
+ {
+  "class": "Project",
+  "member": "bitsPerChannel",
+  "kind": "settable"
+ },
+ {
+  "class": "Project",
+  "member": "close",
+  "kind": "method"
+ },
+ {
+  "class": "Project",
+  "member": "closeTeamProject",
+  "kind": "method"
+ },
+ {
+  "class": "Project",
+  "member": "colorManagementSystem",
+  "kind": "settable"
+ },
+ {
+  "class": "Project",
+  "member": "compensateForSceneReferredProfiles",
+  "kind": "settable"
+ },
+ {
+  "class": "Project",
+  "member": "consolidateFootage",
+  "kind": "method"
+ },
+ {
+  "class": "Project",
+  "member": "convertTeamProjectToProject",
+  "kind": "method"
+ },
+ {
+  "class": "Project",
+  "member": "createComp",
+  "kind": "method"
+ },
+ {
+  "class": "Project",
+  "member": "dirty",
+  "kind": "readonly"
+ },
+ {
+  "class": "Project",
+  "member": "displayStartFrame",
+  "kind": "settable"
+ },
+ {
+  "class": "Project",
+  "member": "expressionEngine",
+  "kind": "settable"
+ },
+ {
+  "class": "Project",
+  "member": "feetFramesFilmType",
+  "kind": "settable"
+ },
+ {
+  "class": "Project",
+  "member": "file",
+  "kind": "readonly"
+ },
+ {
+  "class": "Project",
+  "member": "footageTimecodeDisplayStartType",
+  "kind": "settable"
+ },
+ {
+  "class": "Project",
+  "member": "framesCountType",
+  "kind": "settable"
+ },
+ {
+  "class": "Project",
+  "member": "framesUseFeetFrames",
+  "kind": "settable"
+ },
+ {
+  "class": "Project",
+  "member": "generatedContentPath",
+  "kind": "settable"
+ },
+ {
+  "class": "Project",
+  "member": "generatedContentUsedFallback",
+  "kind": "readonly"
+ },
+ {
+  "class": "Project",
+  "member": "gpuAccelType",
+  "kind": "settable"
+ },
+ {
+  "class": "Project",
+  "member": "importFile",
+  "kind": "method"
+ },
+ {
+  "class": "Project",
+  "member": "importFileWithDialog",
+  "kind": "method"
+ },
+ {
+  "class": "Project",
+  "member": "importPlaceholder",
+  "kind": "method"
+ },
+ {
+  "class": "Project",
+  "member": "isAnyTeamProjectOpen",
+  "kind": "method"
+ },
+ {
+  "class": "Project",
+  "member": "isLoggedInToTeamProject",
+  "kind": "method"
+ },
+ {
+  "class": "Project",
+  "member": "isResolveCommandEnabled",
+  "kind": "method"
+ },
+ {
+  "class": "Project",
+  "member": "isShareCommandEnabled",
+  "kind": "method"
+ },
+ {
+  "class": "Project",
+  "member": "isSyncCommandEnabled",
+  "kind": "method"
+ },
+ {
+  "class": "Project",
+  "member": "isTeamProjectEnabled",
+  "kind": "method"
+ },
+ {
+  "class": "Project",
+  "member": "isTeamProjectOpen",
+  "kind": "method"
+ },
+ {
+  "class": "Project",
+  "member": "item",
+  "kind": "method"
+ },
+ {
+  "class": "Project",
+  "member": "itemByID",
+  "kind": "method"
+ },
+ {
+  "class": "Project",
+  "member": "items",
+  "kind": "readonly"
+ },
+ {
+  "class": "Project",
+  "member": "layerByID",
+  "kind": "method"
+ },
+ {
+  "class": "Project",
+  "member": "linearBlending",
+  "kind": "settable"
+ },
+ {
+  "class": "Project",
+  "member": "linearizeWorkingSpace",
+  "kind": "settable"
+ },
+ {
+  "class": "Project",
+  "member": "listColorProfiles",
+  "kind": "method"
+ },
+ {
+  "class": "Project",
+  "member": "listTeamProjects",
+  "kind": "method"
+ },
+ {
+  "class": "Project",
+  "member": "lutInterpolationMethod",
+  "kind": "settable"
+ },
+ {
+  "class": "Project",
+  "member": "newTeamProject",
+  "kind": "method"
+ },
+ {
+  "class": "Project",
+  "member": "numItems",
+  "kind": "readonly"
+ },
+ {
+  "class": "Project",
+  "member": "ocioConfigurationFile",
+  "kind": "settable"
+ },
+ {
+  "class": "Project",
+  "member": "openTeamProject",
+  "kind": "method"
+ },
+ {
+  "class": "Project",
+  "member": "placeAsset",
+  "kind": "method"
+ },
+ {
+  "class": "Project",
+  "member": "queryGeneratedContentLocationNoDialog",
+  "kind": "method"
+ },
+ {
+  "class": "Project",
+  "member": "reduceProject",
+  "kind": "method"
+ },
+ {
+  "class": "Project",
+  "member": "removeUnusedFootage",
+  "kind": "method"
+ },
+ {
+  "class": "Project",
+  "member": "renderQueue",
+  "kind": "readonly"
+ },
+ {
+  "class": "Project",
+  "member": "replaceFont",
+  "kind": "method"
+ },
+ {
+  "class": "Project",
+  "member": "resolveConflict",
+  "kind": "method"
+ },
+ {
+  "class": "Project",
+  "member": "revision",
+  "kind": "readonly"
+ },
+ {
+  "class": "Project",
+  "member": "rootFolder",
+  "kind": "readonly"
+ },
+ {
+  "class": "Project",
+  "member": "save",
+  "kind": "method"
+ },
+ {
+  "class": "Project",
+  "member": "saveWithDialog",
+  "kind": "method"
+ },
+ {
+  "class": "Project",
+  "member": "selection",
+  "kind": "readonly"
+ },
+ {
+  "class": "Project",
+  "member": "serializeToXML",
+  "kind": "method"
+ },
+ {
+  "class": "Project",
+  "member": "setDefaultImportFolder",
+  "kind": "method"
+ },
+ {
+  "class": "Project",
+  "member": "shareTeamProject",
+  "kind": "method"
+ },
+ {
+  "class": "Project",
+  "member": "showWindow",
+  "kind": "method"
+ },
+ {
+  "class": "Project",
+  "member": "stockScratchDiskPath",
+  "kind": "settable"
+ },
+ {
+  "class": "Project",
+  "member": "syncTeamProject",
+  "kind": "method"
+ },
+ {
+  "class": "Project",
+  "member": "telemetryGuid",
+  "kind": "readonly"
+ },
+ {
+  "class": "Project",
+  "member": "textSelection",
+  "kind": "readonly"
+ },
+ {
+  "class": "Project",
+  "member": "timeDisplayType",
+  "kind": "settable"
+ },
+ {
+  "class": "Project",
+  "member": "toolType",
+  "kind": "settable"
+ },
+ {
+  "class": "Project",
+  "member": "transparencyGridThumbnails",
+  "kind": "settable"
+ },
+ {
+  "class": "Project",
+  "member": "usedFonts",
+  "kind": "readonly"
+ },
+ {
+  "class": "Project",
+  "member": "workingGamma",
+  "kind": "settable"
+ },
+ {
+  "class": "Project",
+  "member": "workingSpace",
+  "kind": "settable"
+ },
+ {
+  "class": "Project",
+  "member": "xmpPacket",
+  "kind": "settable"
+ },
+ {
+  "class": "Property",
+  "member": "LayerInputStageType",
+  "kind": "readonly"
+ },
+ {
+  "class": "Property",
+  "member": "active",
+  "kind": "readonly"
+ },
+ {
+  "class": "Property",
+  "member": "addKey",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "addToMotionGraphicsTemplate",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "addToMotionGraphicsTemplateAs",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "alternateSource",
+  "kind": "readonly"
+ },
+ {
+  "class": "Property",
+  "member": "canAddToMotionGraphicsTemplate",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "canSetAlternateSource",
+  "kind": "readonly"
+ },
+ {
+  "class": "Property",
+  "member": "canSetEnabled",
+  "kind": "readonly"
+ },
+ {
+  "class": "Property",
+  "member": "canSetExpression",
+  "kind": "readonly"
+ },
+ {
+  "class": "Property",
+  "member": "canVaryOverTime",
+  "kind": "readonly"
+ },
+ {
+  "class": "Property",
+  "member": "dimensionsSeparated",
+  "kind": "settable"
+ },
+ {
+  "class": "Property",
+  "member": "duplicate",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "elided",
+  "kind": "readonly"
+ },
+ {
+  "class": "Property",
+  "member": "enabled",
+  "kind": "settable"
+ },
+ {
+  "class": "Property",
+  "member": "essentialPropertySource",
+  "kind": "readonly"
+ },
+ {
+  "class": "Property",
+  "member": "expression",
+  "kind": "settable"
+ },
+ {
+  "class": "Property",
+  "member": "expressionEnabled",
+  "kind": "settable"
+ },
+ {
+  "class": "Property",
+  "member": "expressionError",
+  "kind": "readonly"
+ },
+ {
+  "class": "Property",
+  "member": "getInputStageCycleSafeLimit",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "getSeparationFollower",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "hasMax",
+  "kind": "readonly"
+ },
+ {
+  "class": "Property",
+  "member": "hasMin",
+  "kind": "readonly"
+ },
+ {
+  "class": "Property",
+  "member": "inputLayerAndStage",
+  "kind": "readonly"
+ },
+ {
+  "class": "Property",
+  "member": "isDropdownEffect",
+  "kind": "readonly"
+ },
+ {
+  "class": "Property",
+  "member": "isEffect",
+  "kind": "readonly"
+ },
+ {
+  "class": "Property",
+  "member": "isInterpolationTypeValid",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "isMask",
+  "kind": "readonly"
+ },
+ {
+  "class": "Property",
+  "member": "isMissing",
+  "kind": "readonly"
+ },
+ {
+  "class": "Property",
+  "member": "isModified",
+  "kind": "readonly"
+ },
+ {
+  "class": "Property",
+  "member": "isPseudoEffect",
+  "kind": "readonly"
+ },
+ {
+  "class": "Property",
+  "member": "isSeparationFollower",
+  "kind": "readonly"
+ },
+ {
+  "class": "Property",
+  "member": "isSeparationLeader",
+  "kind": "readonly"
+ },
+ {
+  "class": "Property",
+  "member": "isSpatial",
+  "kind": "readonly"
+ },
+ {
+  "class": "Property",
+  "member": "isTimeVarying",
+  "kind": "readonly"
+ },
+ {
+  "class": "Property",
+  "member": "keyInInterpolationType",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "keyInSpatialTangent",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "keyInTemporalEase",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "keyLabel",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "keyOutInterpolationType",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "keyOutSpatialTangent",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "keyOutTemporalEase",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "keyRoving",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "keySelected",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "keySpatialAutoBezier",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "keySpatialContinuous",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "keyTemporalAutoBezier",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "keyTemporalContinuous",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "keyTime",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "keyValue",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "layerInputStage",
+  "kind": "readonly"
+ },
+ {
+  "class": "Property",
+  "member": "matchName",
+  "kind": "readonly"
+ },
+ {
+  "class": "Property",
+  "member": "maxValue",
+  "kind": "readonly"
+ },
+ {
+  "class": "Property",
+  "member": "mediaReplacementScaleMode",
+  "kind": "readonly"
+ },
+ {
+  "class": "Property",
+  "member": "minValue",
+  "kind": "readonly"
+ },
+ {
+  "class": "Property",
+  "member": "moveTo",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "name",
+  "kind": "settable"
+ },
+ {
+  "class": "Property",
+  "member": "nearestKeyIndex",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "numKeys",
+  "kind": "readonly"
+ },
+ {
+  "class": "Property",
+  "member": "parentProperty",
+  "kind": "readonly"
+ },
+ {
+  "class": "Property",
+  "member": "pluginGPUCompatibility",
+  "kind": "readonly"
+ },
+ {
+  "class": "Property",
+  "member": "propertyDepth",
+  "kind": "readonly"
+ },
+ {
+  "class": "Property",
+  "member": "propertyGroup",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "propertyIndex",
+  "kind": "readonly"
+ },
+ {
+  "class": "Property",
+  "member": "propertyParameters",
+  "kind": "readonly"
+ },
+ {
+  "class": "Property",
+  "member": "propertyType",
+  "kind": "readonly"
+ },
+ {
+  "class": "Property",
+  "member": "propertyValueType",
+  "kind": "readonly"
+ },
+ {
+  "class": "Property",
+  "member": "remove",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "removeKey",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "selected",
+  "kind": "settable"
+ },
+ {
+  "class": "Property",
+  "member": "selectedKeys",
+  "kind": "readonly"
+ },
+ {
+  "class": "Property",
+  "member": "separationDimension",
+  "kind": "readonly"
+ },
+ {
+  "class": "Property",
+  "member": "separationLeader",
+  "kind": "readonly"
+ },
+ {
+  "class": "Property",
+  "member": "setAlternateSource",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "setInputLayerAndStage",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "setInterpolationTypeAtKey",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "setLabelAtKey",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "setLayerInputStage",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "setPropertyParameters",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "setRovingAtKey",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "setSelectedAtKey",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "setSpatialAutoBezierAtKey",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "setSpatialContinuousAtKey",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "setSpatialTangentsAtKey",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "setTemporalAutoBezierAtKey",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "setTemporalContinuousAtKey",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "setTemporalEaseAtKey",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "setValue",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "setValueAtKey",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "setValueAtTime",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "setValuesAtTimes",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "unitsText",
+  "kind": "readonly"
+ },
+ {
+  "class": "Property",
+  "member": "value",
+  "kind": "readonly"
+ },
+ {
+  "class": "Property",
+  "member": "valueAtTime",
+  "kind": "method"
+ },
+ {
+  "class": "Property",
+  "member": "valueText",
+  "kind": "readonly"
+ },
+ {
+  "class": "PropertyGroup",
+  "member": "active",
+  "kind": "readonly"
+ },
+ {
+  "class": "PropertyGroup",
+  "member": "addProperty",
+  "kind": "method"
+ },
+ {
+  "class": "PropertyGroup",
+  "member": "addToMotionGraphicsTemplate",
+  "kind": "method"
+ },
+ {
+  "class": "PropertyGroup",
+  "member": "addToMotionGraphicsTemplateAs",
+  "kind": "method"
+ },
+ {
+  "class": "PropertyGroup",
+  "member": "addVariableFontAxis",
+  "kind": "method"
+ },
+ {
+  "class": "PropertyGroup",
+  "member": "canAddProperty",
+  "kind": "method"
+ },
+ {
+  "class": "PropertyGroup",
+  "member": "canAddToMotionGraphicsTemplate",
+  "kind": "method"
+ },
+ {
+  "class": "PropertyGroup",
+  "member": "canSetEnabled",
+  "kind": "readonly"
+ },
+ {
+  "class": "PropertyGroup",
+  "member": "duplicate",
+  "kind": "method"
+ },
+ {
+  "class": "PropertyGroup",
+  "member": "elided",
+  "kind": "readonly"
+ },
+ {
+  "class": "PropertyGroup",
+  "member": "enabled",
+  "kind": "settable"
+ },
+ {
+  "class": "PropertyGroup",
+  "member": "isEffect",
+  "kind": "readonly"
+ },
+ {
+  "class": "PropertyGroup",
+  "member": "isMask",
+  "kind": "readonly"
+ },
+ {
+  "class": "PropertyGroup",
+  "member": "isMissing",
+  "kind": "readonly"
+ },
+ {
+  "class": "PropertyGroup",
+  "member": "isModified",
+  "kind": "readonly"
+ },
+ {
+  "class": "PropertyGroup",
+  "member": "isPseudoEffect",
+  "kind": "readonly"
+ },
+ {
+  "class": "PropertyGroup",
+  "member": "matchName",
+  "kind": "readonly"
+ },
+ {
+  "class": "PropertyGroup",
+  "member": "moveTo",
+  "kind": "method"
+ },
+ {
+  "class": "PropertyGroup",
+  "member": "name",
+  "kind": "settable"
+ },
+ {
+  "class": "PropertyGroup",
+  "member": "numProperties",
+  "kind": "readonly"
+ },
+ {
+  "class": "PropertyGroup",
+  "member": "parentProperty",
+  "kind": "readonly"
+ },
+ {
+  "class": "PropertyGroup",
+  "member": "pluginGPUCompatibility",
+  "kind": "readonly"
+ },
+ {
+  "class": "PropertyGroup",
+  "member": "property",
+  "kind": "method"
+ },
+ {
+  "class": "PropertyGroup",
+  "member": "propertyDepth",
+  "kind": "readonly"
+ },
+ {
+  "class": "PropertyGroup",
+  "member": "propertyGroup",
+  "kind": "method"
+ },
+ {
+  "class": "PropertyGroup",
+  "member": "propertyIndex",
+  "kind": "readonly"
+ },
+ {
+  "class": "PropertyGroup",
+  "member": "propertyType",
+  "kind": "readonly"
+ },
+ {
+  "class": "PropertyGroup",
+  "member": "remove",
+  "kind": "method"
+ },
+ {
+  "class": "PropertyGroup",
+  "member": "selected",
+  "kind": "settable"
+ },
+ {
+  "class": "RQItemCollection",
+  "member": "add",
+  "kind": "method"
+ },
+ {
+  "class": "RQItemCollection",
+  "member": "getByIndex",
+  "kind": "method"
+ },
+ {
+  "class": "RQItemCollection",
+  "member": "length",
+  "kind": "readonly"
+ },
+ {
+  "class": "RenderQueue",
+  "member": "canQueueInAME",
+  "kind": "readonly"
+ },
+ {
+  "class": "RenderQueue",
+  "member": "firstError",
+  "kind": "readonly"
+ },
+ {
+  "class": "RenderQueue",
+  "member": "item",
+  "kind": "method"
+ },
+ {
+  "class": "RenderQueue",
+  "member": "items",
+  "kind": "readonly"
+ },
+ {
+  "class": "RenderQueue",
+  "member": "lastError",
+  "kind": "readonly"
+ },
+ {
+  "class": "RenderQueue",
+  "member": "numItems",
+  "kind": "readonly"
+ },
+ {
+  "class": "RenderQueue",
+  "member": "pauseRendering",
+  "kind": "method"
+ },
+ {
+  "class": "RenderQueue",
+  "member": "queueInAME",
+  "kind": "method"
+ },
+ {
+  "class": "RenderQueue",
+  "member": "queueNotify",
+  "kind": "settable"
+ },
+ {
+  "class": "RenderQueue",
+  "member": "render",
+  "kind": "method"
+ },
+ {
+  "class": "RenderQueue",
+  "member": "renderAsync",
+  "kind": "method"
+ },
+ {
+  "class": "RenderQueue",
+  "member": "rendering",
+  "kind": "readonly"
+ },
+ {
+  "class": "RenderQueue",
+  "member": "showWindow",
+  "kind": "method"
+ },
+ {
+  "class": "RenderQueue",
+  "member": "stopRendering",
+  "kind": "method"
+ },
+ {
+  "class": "RenderQueueItem",
+  "member": "applyTemplate",
+  "kind": "method"
+ },
+ {
+  "class": "RenderQueueItem",
+  "member": "comment",
+  "kind": "settable"
+ },
+ {
+  "class": "RenderQueueItem",
+  "member": "comp",
+  "kind": "readonly"
+ },
+ {
+  "class": "RenderQueueItem",
+  "member": "duplicate",
+  "kind": "method"
+ },
+ {
+  "class": "RenderQueueItem",
+  "member": "elapsedSeconds",
+  "kind": "readonly"
+ },
+ {
+  "class": "RenderQueueItem",
+  "member": "getSetting",
+  "kind": "method"
+ },
+ {
+  "class": "RenderQueueItem",
+  "member": "getSettings",
+  "kind": "method"
+ },
+ {
+  "class": "RenderQueueItem",
+  "member": "logType",
+  "kind": "settable"
+ },
+ {
+  "class": "RenderQueueItem",
+  "member": "numOutputModules",
+  "kind": "readonly"
+ },
+ {
+  "class": "RenderQueueItem",
+  "member": "onComplete",
+  "kind": "method"
+ },
+ {
+  "class": "RenderQueueItem",
+  "member": "onReorder",
+  "kind": "method"
+ },
+ {
+  "class": "RenderQueueItem",
+  "member": "onStatus",
+  "kind": "method"
+ },
+ {
+  "class": "RenderQueueItem",
+  "member": "outputModule",
+  "kind": "method"
+ },
+ {
+  "class": "RenderQueueItem",
+  "member": "outputModules",
+  "kind": "readonly"
+ },
+ {
+  "class": "RenderQueueItem",
+  "member": "queueItemNotify",
+  "kind": "settable"
+ },
+ {
+  "class": "RenderQueueItem",
+  "member": "remove",
+  "kind": "method"
+ },
+ {
+  "class": "RenderQueueItem",
+  "member": "render",
+  "kind": "settable"
+ },
+ {
+  "class": "RenderQueueItem",
+  "member": "saveAsTemplate",
+  "kind": "method"
+ },
+ {
+  "class": "RenderQueueItem",
+  "member": "setSetting",
+  "kind": "method"
+ },
+ {
+  "class": "RenderQueueItem",
+  "member": "setSettings",
+  "kind": "method"
+ },
+ {
+  "class": "RenderQueueItem",
+  "member": "skipFrames",
+  "kind": "settable"
+ },
+ {
+  "class": "RenderQueueItem",
+  "member": "startTime",
+  "kind": "readonly"
+ },
+ {
+  "class": "RenderQueueItem",
+  "member": "status",
+  "kind": "readonly"
+ },
+ {
+  "class": "RenderQueueItem",
+  "member": "templates",
+  "kind": "readonly"
+ },
+ {
+  "class": "RenderQueueItem",
+  "member": "timeSpanDuration",
+  "kind": "settable"
+ },
+ {
+  "class": "RenderQueueItem",
+  "member": "timeSpanStart",
+  "kind": "settable"
+ },
+ {
+  "class": "Settings",
+  "member": "getSetting",
+  "kind": "method"
+ },
+ {
+  "class": "Settings",
+  "member": "haveSetting",
+  "kind": "method"
+ },
+ {
+  "class": "Settings",
+  "member": "saveSetting",
+  "kind": "method"
+ },
+ {
+  "class": "Shape",
+  "member": "closed",
+  "kind": "settable"
+ },
+ {
+  "class": "Shape",
+  "member": "featherInterps",
+  "kind": "settable"
+ },
+ {
+  "class": "Shape",
+  "member": "featherRadii",
+  "kind": "settable"
+ },
+ {
+  "class": "Shape",
+  "member": "featherRelCornerAngles",
+  "kind": "settable"
+ },
+ {
+  "class": "Shape",
+  "member": "featherRelSegLocs",
+  "kind": "settable"
+ },
+ {
+  "class": "Shape",
+  "member": "featherSegLocs",
+  "kind": "settable"
+ },
+ {
+  "class": "Shape",
+  "member": "featherTensions",
+  "kind": "settable"
+ },
+ {
+  "class": "Shape",
+  "member": "featherTypes",
+  "kind": "settable"
+ },
+ {
+  "class": "Shape",
+  "member": "inTangents",
+  "kind": "settable"
+ },
+ {
+  "class": "Shape",
+  "member": "outTangents",
+  "kind": "settable"
+ },
+ {
+  "class": "Shape",
+  "member": "vertices",
+  "kind": "settable"
+ },
+ {
+  "class": "ShapeLayer",
+  "member": "addAllMaterialOverrides",
+  "kind": "method"
+ },
+ {
+  "class": "ShapeLayer",
+  "member": "canAddOrRemoveMaterialOverride",
+  "kind": "readonly"
+ },
+ {
+  "class": "ShapeLayer",
+  "member": "getAvailableMaterialSources",
+  "kind": "method"
+ },
+ {
+  "class": "ShapeLayer",
+  "member": "materialAssignment",
+  "kind": "readonly"
+ },
+ {
+  "class": "ShapeLayer",
+  "member": "materialAssignmentCount",
+  "kind": "readonly"
+ },
+ {
+  "class": "SolidSource",
+  "member": "color",
+  "kind": "settable"
+ },
+ {
+  "class": "TextDocument",
+  "member": "allCaps",
+  "kind": "readonly"
+ },
+ {
+  "class": "TextDocument",
+  "member": "applyFill",
+  "kind": "settable"
+ },
+ {
+  "class": "TextDocument",
+  "member": "applyStroke",
+  "kind": "settable"
+ },
+ {
+  "class": "TextDocument",
+  "member": "autoHyphenate",
+  "kind": "settable"
+ },
+ {
+  "class": "TextDocument",
+  "member": "autoKernType",
+  "kind": "settable"
+ },
+ {
+  "class": "TextDocument",
+  "member": "autoLeading",
+  "kind": "settable"
+ },
+ {
+  "class": "TextDocument",
+  "member": "baselineDirection",
+  "kind": "settable"
+ },
+ {
+  "class": "TextDocument",
+  "member": "baselineLocs",
+  "kind": "readonly"
+ },
+ {
+  "class": "TextDocument",
+  "member": "baselineShift",
+  "kind": "settable"
+ },
+ {
+  "class": "TextDocument",
+  "member": "boxAutoFitPolicy",
+  "kind": "settable"
+ },
+ {
+  "class": "TextDocument",
+  "member": "boxFirstBaselineAlignment",
+  "kind": "settable"
+ },
+ {
+  "class": "TextDocument",
+  "member": "boxFirstBaselineAlignmentMinimum",
+  "kind": "settable"
+ },
+ {
+  "class": "TextDocument",
+  "member": "boxInsetSpacing",
+  "kind": "settable"
+ },
+ {
+  "class": "TextDocument",
+  "member": "boxOverflow",
+  "kind": "readonly"
+ },
+ {
+  "class": "TextDocument",
+  "member": "boxText",
+  "kind": "readonly"
+ },
+ {
+  "class": "TextDocument",
+  "member": "boxTextPos",
+  "kind": "settable"
+ },
+ {
+  "class": "TextDocument",
+  "member": "boxTextSize",
+  "kind": "settable"
+ },
+ {
+  "class": "TextDocument",
+  "member": "boxVerticalAlignment",
+  "kind": "settable"
+ },
+ {
+  "class": "TextDocument",
+  "member": "characterRange",
+  "kind": "method"
+ },
+ {
+  "class": "TextDocument",
+  "member": "composedLineCharacterIndexesAt",
+  "kind": "method"
+ },
+ {
+  "class": "TextDocument",
+  "member": "composedLineCount",
+  "kind": "readonly"
+ },
+ {
+  "class": "TextDocument",
+  "member": "composedLineRange",
+  "kind": "method"
+ },
+ {
+  "class": "TextDocument",
+  "member": "composerEngine",
+  "kind": "settable"
+ },
+ {
+  "class": "TextDocument",
+  "member": "digitSet",
+  "kind": "settable"
+ },
+ {
+  "class": "TextDocument",
+  "member": "direction",
+  "kind": "settable"
+ },
+ {
+  "class": "TextDocument",
+  "member": "endIndent",
+  "kind": "settable"
+ },
+ {
+  "class": "TextDocument",
+  "member": "everyLineComposer",
+  "kind": "settable"
+ },
+ {
+  "class": "TextDocument",
+  "member": "fauxBold",
+  "kind": "readonly"
+ },
+ {
+  "class": "TextDocument",
+  "member": "fauxItalic",
+  "kind": "readonly"
+ },
+ {
+  "class": "TextDocument",
+  "member": "fillColor",
+  "kind": "settable"
+ },
+ {
+  "class": "TextDocument",
+  "member": "firstLineIndent",
+  "kind": "settable"
+ },
+ {
+  "class": "TextDocument",
+  "member": "font",
+  "kind": "settable"
+ },
+ {
+  "class": "TextDocument",
+  "member": "fontBaselineOption",
+  "kind": "settable"
+ },
+ {
+  "class": "TextDocument",
+  "member": "fontCapsOption",
+  "kind": "settable"
+ },
+ {
+  "class": "TextDocument",
+  "member": "fontFamily",
+  "kind": "readonly"
+ },
+ {
+  "class": "TextDocument",
+  "member": "fontLocation",
+  "kind": "readonly"
+ },
+ {
+  "class": "TextDocument",
+  "member": "fontObject",
+  "kind": "settable"
+ },
+ {
+  "class": "TextDocument",
+  "member": "fontSize",
+  "kind": "settable"
+ },
+ {
+  "class": "TextDocument",
+  "member": "fontStyle",
+  "kind": "readonly"
+ },
+ {
+  "class": "TextDocument",
+  "member": "hangingRoman",
+  "kind": "settable"
+ },
+ {
+  "class": "TextDocument",
+  "member": "horizontalScale",
+  "kind": "settable"
+ },
+ {
+  "class": "TextDocument",
+  "member": "justification",
+  "kind": "settable"
+ },
+ {
+  "class": "TextDocument",
+  "member": "kerning",
+  "kind": "settable"
+ },
+ {
+  "class": "TextDocument",
+  "member": "leading",
+  "kind": "settable"
+ },
+ {
+  "class": "TextDocument",
+  "member": "leadingType",
+  "kind": "settable"
+ },
+ {
+  "class": "TextDocument",
+  "member": "ligature",
+  "kind": "settable"
+ },
+ {
+  "class": "TextDocument",
+  "member": "lineJoinType",
+  "kind": "settable"
+ },
+ {
+  "class": "TextDocument",
+  "member": "lineOrientation",
+  "kind": "settable"
+ },
+ {
+  "class": "TextDocument",
+  "member": "noBreak",
+  "kind": "settable"
+ },
+ {
+  "class": "TextDocument",
+  "member": "paragraphCharacterIndexesAt",
+  "kind": "method"
+ },
+ {
+  "class": "TextDocument",
+  "member": "paragraphCount",
+  "kind": "readonly"
+ },
+ {
+  "class": "TextDocument",
+  "member": "paragraphRange",
+  "kind": "method"
+ },
+ {
+  "class": "TextDocument",
+  "member": "pointText",
+  "kind": "readonly"
+ },
+ {
+  "class": "TextDocument",
+  "member": "resetCharStyle",
+  "kind": "method"
+ },
+ {
+  "class": "TextDocument",
+  "member": "resetParagraphStyle",
+  "kind": "method"
+ },
+ {
+  "class": "TextDocument",
+  "member": "smallCaps",
+  "kind": "readonly"
+ },
+ {
+  "class": "TextDocument",
+  "member": "spaceAfter",
+  "kind": "settable"
+ },
+ {
+  "class": "TextDocument",
+  "member": "spaceBefore",
+  "kind": "settable"
+ },
+ {
+  "class": "TextDocument",
+  "member": "startIndent",
+  "kind": "settable"
+ },
+ {
+  "class": "TextDocument",
+  "member": "strokeColor",
+  "kind": "settable"
+ },
+ {
+  "class": "TextDocument",
+  "member": "strokeOverFill",
+  "kind": "settable"
+ },
+ {
+  "class": "TextDocument",
+  "member": "strokeWidth",
+  "kind": "settable"
+ },
+ {
+  "class": "TextDocument",
+  "member": "subscript",
+  "kind": "readonly"
+ },
+ {
+  "class": "TextDocument",
+  "member": "superscript",
+  "kind": "readonly"
+ },
+ {
+  "class": "TextDocument",
+  "member": "text",
+  "kind": "settable"
+ },
+ {
+  "class": "TextDocument",
+  "member": "toString",
+  "kind": "method"
+ },
+ {
+  "class": "TextDocument",
+  "member": "tracking",
+  "kind": "settable"
+ },
+ {
+  "class": "TextDocument",
+  "member": "tsume",
+  "kind": "settable"
+ },
+ {
+  "class": "TextDocument",
+  "member": "verticalScale",
+  "kind": "settable"
+ },
+ {
+  "class": "TextLayer",
+  "member": "addAllMaterialOverrides",
+  "kind": "method"
+ },
+ {
+  "class": "TextLayer",
+  "member": "canAddOrRemoveMaterialOverride",
+  "kind": "readonly"
+ },
+ {
+  "class": "TextLayer",
+  "member": "getAvailableMaterialSources",
+  "kind": "method"
+ },
+ {
+  "class": "TextLayer",
+  "member": "materialAssignment",
+  "kind": "readonly"
+ },
+ {
+  "class": "TextLayer",
+  "member": "materialAssignmentCount",
+  "kind": "readonly"
+ },
+ {
+  "class": "ThreeDModelLayer",
+  "member": "addAllMaterialOverrides",
+  "kind": "method"
+ },
+ {
+  "class": "ThreeDModelLayer",
+  "member": "canAddOrRemoveMaterialOverride",
+  "kind": "readonly"
+ },
+ {
+  "class": "ThreeDModelLayer",
+  "member": "getAvailableMaterialSources",
+  "kind": "method"
+ },
+ {
+  "class": "ThreeDModelLayer",
+  "member": "materialAssignment",
+  "kind": "readonly"
+ },
+ {
+  "class": "ThreeDModelLayer",
+  "member": "materialAssignmentCount",
+  "kind": "readonly"
+ },
+ {
+  "class": "View",
+  "member": "active",
+  "kind": "readonly"
+ },
+ {
+  "class": "View",
+  "member": "onSync",
+  "kind": "method"
+ },
+ {
+  "class": "View",
+  "member": "options",
+  "kind": "readonly"
+ },
+ {
+  "class": "View",
+  "member": "saveBlittedImageToPng",
+  "kind": "method"
+ },
+ {
+  "class": "View",
+  "member": "setActive",
+  "kind": "method"
+ },
+ {
+  "class": "View",
+  "member": "startPlayback",
+  "kind": "method"
+ },
+ {
+  "class": "View",
+  "member": "stopPlayback",
+  "kind": "method"
+ },
+ {
+  "class": "ViewOptions",
+  "member": "channels",
+  "kind": "settable"
+ },
+ {
+  "class": "ViewOptions",
+  "member": "checkerboards",
+  "kind": "settable"
+ },
+ {
+  "class": "ViewOptions",
+  "member": "exposure",
+  "kind": "settable"
+ },
+ {
+  "class": "ViewOptions",
+  "member": "fastPreview",
+  "kind": "settable"
+ },
+ {
+  "class": "ViewOptions",
+  "member": "guidesLocked",
+  "kind": "settable"
+ },
+ {
+  "class": "ViewOptions",
+  "member": "guidesSnap",
+  "kind": "settable"
+ },
+ {
+  "class": "ViewOptions",
+  "member": "guidesVisibility",
+  "kind": "settable"
+ },
+ {
+  "class": "ViewOptions",
+  "member": "rulers",
+  "kind": "settable"
+ },
+ {
+  "class": "ViewOptions",
+  "member": "zoom",
+  "kind": "settable"
+ },
+ {
+  "class": "Viewer",
+  "member": "active",
+  "kind": "readonly"
+ },
+ {
+  "class": "Viewer",
+  "member": "activeViewIndex",
+  "kind": "settable"
+ },
+ {
+  "class": "Viewer",
+  "member": "maximized",
+  "kind": "settable"
+ },
+ {
+  "class": "Viewer",
+  "member": "numViews",
+  "kind": "readonly"
+ },
+ {
+  "class": "Viewer",
+  "member": "setActive",
+  "kind": "method"
+ },
+ {
+  "class": "Viewer",
+  "member": "type",
+  "kind": "readonly"
+ },
+ {
+  "class": "Viewer",
+  "member": "views",
+  "kind": "readonly"
+ }
+]

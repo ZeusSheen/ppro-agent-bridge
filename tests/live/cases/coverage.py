@@ -331,7 +331,7 @@ def register(case, u):
               "first). Its Promise resolved true; the Events panel itself cannot be read over UXP (look there for it).")
     def case_event_message(run):
         name = "app.event_message"
-        op = [{"op": "app.event_message", "message": f"{run.label}: Agent Bridge live test (information)"}]
+        op = [{"op": "app.event_message", "message": f"{run.label}: Video Agent Bridge live test (information)"}]
         try:
             dry = run.ops.apply_ops(run.rpc, ops=op, dry_run=True)
             run.check(f"{name}: dry run", dry.get("dryRun") is True and dry.get("notUndoable") == ["app.event_message"],

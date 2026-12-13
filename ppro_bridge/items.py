@@ -133,7 +133,7 @@ def require_panel(rpc, actions, *, min_protocol: int = 1) -> dict:
         if protocol < min_protocol:
             why.append(f"speaks protocol {protocol}, this command needs {min_protocol}")
         raise BridgeError(f"The loaded panel ({info.get('plugin')}) {' and '.join(why)}. This CLI is {VERSION}: "
-                          f"load/reload the Agent Bridge {VERSION} panel in UXP Developer Tool.",
+                          f"load/reload the Video Agent Bridge {VERSION} panel in UXP Developer Tool.",
                           code="PANEL_OUTDATED", outcome="not_committed",
                           data={"missing": missing, "panelProtocol": protocol, "needProtocol": min_protocol})
     return info

@@ -1,5 +1,5 @@
 @echo off
-rem Set up the Premiere Agent Bridge on this machine. Opens the setup window - python -m ppro_bridge.setup_ui -
+rem Set up the Video Agent Bridge on this machine. Opens the setup window - python -m ppro_bridge.setup_ui -
 rem which checks Python, the Python packages, Premiere, UXP Developer Tool and developer mode, and runs the
 rem fixes from buttons. Without Python 3.10 or newer it opens ppro_bridge\setup_ui.html, which explains how
 rem to install it.
@@ -10,7 +10,7 @@ rem No labels or goto: cmd's label search is unreliable in a batch file with LF 
 chcp 65001 >nul
 rem Never run a python.exe from the current folder (cmd looks there before PATH): RA-3.
 set "NoDefaultCurrentDirectoryInExePath=1"
-title Premiere Agent Bridge setup
+title Video Agent Bridge setup
 cd /d "%~dp0"
 set "PAB_PYTHON=python"
 set "PYW="

@@ -2408,7 +2408,7 @@ function createMocks(options) {
     const META_XMP_XML = '<x:xmpmeta xmlns:x="adobe:ns:meta/">\n' +
       ' <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">\n' +
       '  <rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:xmp="http://ns.adobe.com/xap/1.0/" ' +
-      'xmlns:xmpDM="http://ns.adobe.com/xmp/1.0/DynamicMedia/" xmp:CreatorTool="Agent Bridge harness">\n' +
+      'xmlns:xmpDM="http://ns.adobe.com/xmp/1.0/DynamicMedia/" xmp:CreatorTool="Video Agent Bridge harness">\n' +
       "   <dc:title>\n" +
       "    <rdf:Alt>\n" +
       '     <rdf:li xml:lang="x-default">{name}</rdf:li>\n' +

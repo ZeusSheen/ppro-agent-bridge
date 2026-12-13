@@ -29,6 +29,7 @@ from pathlib import Path
 from . import paths
 
 SPEC_PATH = Path(__file__).resolve().with_name("actions.json")
+AE_SPEC_PATH = Path(__file__).resolve().with_name("actions_ae.json")  # 0.9: the After Effects panel's actions (ae.*)
 
 
 # An apply_ops op's evidence names the live case (tests/live/uxp_live.py) that ran it: "pending live: <case>" (not
@@ -54,11 +55,29 @@ def _actions() -> dict:
 
 
 @lru_cache(maxsize=1)
+def load_ae() -> dict:
+    """actions_ae.json: the After Effects panel's actions (all named ae.*) and the CLI's `ae` commands."""
+    return json.loads(AE_SPEC_PATH.read_text(encoding="utf-8"))
+
+
+@lru_cache(maxsize=1)
+def _ae_actions() -> dict:
+    return {a["name"]: a for a in load_ae()["actions"]}
+
+
+def ae_action_names() -> list[str]:
+    return [a["name"] for a in load_ae()["actions"]]
+
+
+@lru_cache(maxsize=1)
 def _commands() -> dict:
     return {c["name"]: c for c in load()["commands"]}
 
 
 def action(name: str) -> dict | None:
+    """An action of either panel: "ae.*" names are the After Effects panel's (actions_ae.json)."""
+    if isinstance(name, str) and name.startswith("ae."):
+        return _ae_actions().get(name)
     return _actions().get(name)
 
 

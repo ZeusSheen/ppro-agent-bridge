@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 "use strict";
 /*
- * Node harness for the Agent Bridge panel (node built-ins only).
+ * Node harness for the Video Agent Bridge panel (node built-ins only).
  *
  *   node tests/panel/harness.js <command> [--bundle PATH]      request JSON on stdin
  *
@@ -164,7 +164,8 @@ function brokerWebSocket(mode, mocks) {
           this.readyState = StubWebSocket.CLOSED;
           if (this.onerror) this.onerror({});
           if (this.onclose) {
-            this.onclose(mode === "refusing" ? { code: 4409, reason: "A live Agent Bridge panel is already connected" }
+            this.onclose(mode === "refusing"
+              ? { code: 4409, reason: "A live Video Agent Bridge panel is already connected" }
               : { code: 1006, reason: "" });
           }
         }

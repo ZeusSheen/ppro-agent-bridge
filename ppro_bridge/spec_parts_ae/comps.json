@@ -1,0 +1,222 @@
+{
+ "apply_ops": {
+  "comp.create": {
+   "doc": "A new composition in the project's root folder (ItemCollection#addComp).",
+   "properties": {
+    "name": {
+     "type": "string",
+     "required": true,
+     "doc": "The new comp's name"
+    },
+    "width": {
+     "type": "integer",
+     "minimum": 4,
+     "maximum": 30000,
+     "required": true
+    },
+    "height": {
+     "type": "integer",
+     "minimum": 4,
+     "maximum": 30000,
+     "required": true
+    },
+    "pixelAspect": {
+     "type": "number",
+     "minimum": 0.01,
+     "maximum": 100,
+     "default": 1
+    },
+    "durationSeconds": {
+     "type": "number",
+     "minimum": 0.01,
+     "maximum": 10800,
+     "required": true
+    },
+    "frameRate": {
+     "type": "number",
+     "minimum": 1,
+     "maximum": 999,
+     "required": true
+    }
+   },
+   "readBack": "a comp with that name that was not there before: id, size, duration, frame rate",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  },
+  "comp.set": {
+   "doc": "Set a composition's settings; enum-free (renderer: one of the comp's renderers).",
+   "properties": {
+    "itemId": {
+     "type": "integer",
+     "required": true,
+     "minimum": 1,
+     "doc": "The item's id (ae inspect lists them)"
+    },
+    "props": {
+     "type": "object",
+     "required": true,
+     "properties": {
+      "name": {
+       "type": "string"
+      },
+      "comment": {
+       "type": "string"
+      },
+      "label": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 16
+      },
+      "selected": {
+       "type": "boolean"
+      },
+      "width": {
+       "type": "integer",
+       "minimum": 4,
+       "maximum": 30000
+      },
+      "height": {
+       "type": "integer",
+       "minimum": 4,
+       "maximum": 30000
+      },
+      "pixelAspect": {
+       "type": "number",
+       "minimum": 0.01,
+       "maximum": 100
+      },
+      "duration": {
+       "type": "number",
+       "minimum": 0.01,
+       "maximum": 10800
+      },
+      "frameRate": {
+       "type": "number",
+       "minimum": 1,
+       "maximum": 999
+      },
+      "bgColor": {
+       "type": "array",
+       "minItems": 3,
+       "maxItems": 3,
+       "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+       }
+      },
+      "displayStartTime": {
+       "type": "number"
+      },
+      "displayStartFrame": {
+       "type": "integer"
+      },
+      "dropFrame": {
+       "type": "boolean"
+      },
+      "draft3d": {
+       "type": "boolean"
+      },
+      "frameBlending": {
+       "type": "boolean"
+      },
+      "hideShyLayers": {
+       "type": "boolean"
+      },
+      "motionBlur": {
+       "type": "boolean"
+      },
+      "motionBlurAdaptiveSampleLimit": {
+       "type": "integer",
+       "minimum": 16,
+       "maximum": 256
+      },
+      "motionBlurSamplesPerFrame": {
+       "type": "integer",
+       "minimum": 2,
+       "maximum": 64
+      },
+      "motionGraphicsTemplateName": {
+       "type": "string"
+      },
+      "preserveNestedFrameRate": {
+       "type": "boolean"
+      },
+      "preserveNestedResolution": {
+       "type": "boolean"
+      },
+      "renderer": {
+       "type": "string"
+      },
+      "resolutionFactor": {
+       "type": "array",
+       "minItems": 2,
+       "maxItems": 2,
+       "items": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 99
+       }
+      },
+      "shutterAngle": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 720
+      },
+      "shutterPhase": {
+       "type": "number",
+       "minimum": -360,
+       "maximum": 360
+      },
+      "time": {
+       "type": "number",
+       "minimum": 0,
+       "doc": "The current-time indicator"
+      },
+      "workAreaStart": {
+       "type": "number",
+       "minimum": 0
+      },
+      "workAreaDuration": {
+       "type": "number",
+       "minimum": 0
+      },
+      "useProxy": {
+       "type": "boolean"
+      }
+     }
+    }
+   },
+   "readBack": "every setting given",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  },
+  "comp.duplicate": {
+   "doc": "Duplicate a composition (CompItem#duplicate).",
+   "properties": {
+    "itemId": {
+     "type": "integer",
+     "required": true,
+     "minimum": 1,
+     "doc": "The item's id (ae inspect lists them)"
+    },
+    "name": {
+     "type": "string"
+    }
+   },
+   "readBack": "the new comp (another id)",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  }
+ },
+ "query": {
+  "comp": {
+   "doc": "A composition's settings, its renderers, and whether it has audio / video or missing footage.",
+   "properties": {
+    "itemId": {
+     "type": "integer",
+     "required": true,
+     "minimum": 1,
+     "doc": "The item's id (ae inspect lists them)"
+    }
+   }
+  }
+ }
+}

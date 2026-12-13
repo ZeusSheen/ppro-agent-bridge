@@ -1,35 +1,39 @@
-# Premiere Pro Agent Bridge
+# Video Agent Bridge
+
+**for Adobe Premiere and After Effects** (formerly Premiere Agent Bridge)
 
 A minimal, auditable bridge that lets an AI agent (or any script) drive a live
-Adobe Premiere Pro session for **transcript-driven, closed-loop video editing** —
-built entirely on Premiere's official UXP APIs (GA since 25.6), with fully local
+Adobe Premiere (Premiere Pro) session for **transcript-driven, closed-loop video editing**, and After Effects
+next to it — built entirely on Adobe's official UXP APIs (in Premiere since 25.6), with fully local
 Whisper transcription.
 
-> **Status: experimental (v0.8.1).** Tested on Premiere Pro 27.1 / Windows 11
+> **Status: experimental (v0.9.0).** Tested on Premiere Pro 27.1 / Windows 11
 > (earlier releases also ran on 26.x). macOS is not supported yet.
 > 50 panel actions plus 84 whitelisted ops and 35 reads in one generic layer, all checked
 > against one action spec, plus a Python library and CLI on top (edit plans, contact sheets,
 > effect-preserving clip swaps, razor-free cuts, a listening report). Every callable method of
 > Premiere 27.1's UXP API (build 72) is either used and passed live, or excluded with a reason.
+> New in 0.9: **After Effects (Beta) 27.1** through the same broker and CLI (`ppro.py ae`): 10 actions,
+> 88 whitelisted ops and 24 reads.
 
 ## Get started in 3 steps
 
-1. **Download** `ppro-agent-bridge-v0.8.1.zip` from
+1. **Download** `ppro-agent-bridge-v0.9.0.zip` from
    [Releases](../../releases), right-click it and choose
-   **Extract All**. (New in 0.7: `PremiereAgentBridge-Setup-0.8.1.exe` on the same page installs
+   **Extract All**. (New in 0.7: `VideoAgentBridge-Setup-0.9.0.exe` on the same page installs
    everything, Python included, without admin rights — see [Install & run](#install--run).)
-2. **Install:** in the extracted folder, double-click **`1 Install Premiere Agent Bridge.bat`**.
-   A window checks your computer, fixes what is missing and puts a **Premiere Agent Bridge**
+2. **Install:** in the extracted folder, double-click **`1 Install Video Agent Bridge.bat`**.
+   A window checks your computer, fixes what is missing and puts a **Video Agent Bridge**
    shortcut on your desktop and in the Start menu.
-3. **Start and edit:** double-click that shortcut (or **`2 Start Premiere Agent Bridge.bat`**),
-   open Premiere Pro and its panel (`Window → UXP Plugins → Agent Bridge`). The panel tells you
+3. **Start and edit:** double-click that shortcut (or **`2 Start Video Agent Bridge.bat`**),
+   open Premiere Pro and its panel (`Window → UXP Plugins → Video Agent Bridge`). The panel tells you
    what to send your AI helper (Claude Code or Codex).
 
 **中文：** 1. 从 Releases 下载 zip，右键「全部解压缩」（0.7 起也可以直接运行同一页的安装程序
-`PremiereAgentBridge-Setup-0.8.1.exe`，自带 Python，不要管理员权限；还没有代码签名，Windows 提示时点「更多信息 → 仍要运行」）。2. 双击 `1 Install Premiere Agent Bridge.bat`：
-它会检查电脑、补齐缺的东西，并在桌面和开始菜单放一个 **Premiere Agent Bridge** 快捷方式。
-3. 双击这个快捷方式（或 `2 Start Premiere Agent Bridge.bat`），打开 Premiere 和面板
-（窗口 → UXP 增效工具 → Agent Bridge），面板会告诉你该对 AI 助手说什么。
+`VideoAgentBridge-Setup-0.9.0.exe`，自带 Python，不要管理员权限；还没有代码签名，Windows 提示时点「更多信息 → 仍要运行」）。2. 双击 `1 Install Video Agent Bridge.bat`：
+它会检查电脑、补齐缺的东西，并在桌面和开始菜单放一个 **Video Agent Bridge** 快捷方式。
+3. 双击这个快捷方式（或 `2 Start Video Agent Bridge.bat`），打开 Premiere 和面板
+（窗口 → UXP 增效工具 → Video Agent Bridge），面板会告诉你该对 AI 助手说什么。
 
 From a git clone, the same two steps are `setup_bridge.bat` and `start_bridge.bat` in the
 repository root; details are under [Install & run](#install--run).
@@ -71,6 +75,10 @@ plugin/                   UXP panel inside Premiere (whitelisted executor)
 Premiere Pro project      every write is a named entry in Undo history
 ```
 
+After Effects (0.9) has a plugin of its own, `plugin_ae/`, that dials the same broker; a request says which app it is
+for, and each app has its own queue.
+
+
 - `ppro_bridge/` — the Python package: transport, item resolution, edit plans,
   clip swaps, transcripts, one function per CLI command (`ops`), and
   `actions.json`, the action spec. `cli/*.py` are thin wrappers, so
@@ -90,6 +98,8 @@ Premiere Pro project      every write is a named entry in Undo history
 - **Windows** (macOS untested: Premiere restricts plain-HTTP connections there)
 - Adobe **UXP Developer Tool** (install via Creative Cloud)
 - Python **3.10+**, `pip install -r requirements.txt`
+- Optional, for the `ae` commands: After Effects (Beta) **27.1+**, the first with the UXP API they need; tested on
+  27.1 build 71
 - Optional, for local transcription: `pip install faster-whisper`
   (GPU: also `pip install nvidia-cublas-cu12 nvidia-cudnn-cu12` — the CLI puts
   their DLLs on the search path automatically)
@@ -98,8 +108,8 @@ Premiere Pro project      every write is a named entry in Undo history
 
 ## Install & run
 
-> **Installer (new in 0.7).** `PremiereAgentBridge-Setup-<version>.exe` does what the zip's two `.bat`
-> files do: a per-user install without admin rights into `%LOCALAPPDATA%\Programs\Premiere Agent Bridge`, with its own
+> **Installer (new in 0.7).** `VideoAgentBridge-Setup-<version>.exe` does what the zip's two `.bat`
+> files do: a per-user install without admin rights into `%LOCALAPPDATA%\Programs\Video Agent Bridge`, with its own
 > Python (python.org's embeddable 3.14 and pinned wheels, every file checked by SHA-256 at build time), Start menu
 > and optional desktop shortcuts, optional start at login, an English / Simplified Chinese wizard, the setup window
 > after install, and an uninstaller in Settings > Apps that keeps `%USERPROFILE%\.ppro-agent-bridge` unless you say
@@ -108,14 +118,14 @@ Premiere Pro project      every write is a named entry in Undo history
 > the whole test suite under the bundled Python first. It is not code-signed yet (`installer/SIGNING.md`): Windows
 > SmartScreen says "Windows protected your PC" — **More info → Run anyway** — and the zip stays. `start_bridge.bat`
 > and `setup_bridge.bat` use the bundled `python\python.exe` when it is there, else the Python on PATH as before.
-> Moving from the zip to the installer: the installer takes over the zip's "Premiere Agent Bridge" shortcuts (same
-> name), and uninstalling it removes them; run the zip's `setup_bridge.bat` again to get them back.
+> Moving from the zip to the installer: the installer takes over the zip's "Video Agent Bridge" shortcuts (same
+> name; "Premiere Agent Bridge", the name up to 0.8.1, too), and uninstalling it removes them; run the zip's `setup_bridge.bat` again to get them back.
 
 1. Once: double-click **`setup_bridge.bat`**. The setup opens in its own window
    (Edge app mode: no address bar or tabs) and goes through the machine step by
    step: Python, the Python packages, Premiere (at least the panel manifest's
    minimum, 26.3), UXP Developer Tool and developer mode, then the optional
-   ffmpeg, Pillow and faster-whisper, and last a **Premiere Agent Bridge**
+   ffmpeg, Pillow and faster-whisper, and last a **Video Agent Bridge**
    shortcut with the bridge's icon on the desktop and in the Start menu (type the
    name in Start to find it), starting the bridge with Windows and starting it now. Fixes are buttons, and it checks again
    whenever you come back to the window. Without Python it opens a page that
@@ -132,7 +142,7 @@ Premiere Pro project      every write is a named entry in Undo history
    connection and can load any folder into Premiere, so it should not stay open;
    the loaded panel keeps running without it). A UXP Developer Tool you opened
    yourself is used and left open. Open the panel in Premiere via
-   `Window → UXP Plugins → Agent Bridge`; the status dot turns green when it is
+   `Window → UXP Plugins → Video Agent Bridge`; the status dot turns green when it is
    connected to the broker. While no broker runs, the panel shows a **Start
    bridge** button that opens `start_bridge.bat` for you (UXP asks once whether it
    may). Closing the panel does not disconnect it: on 27.1 its code keeps running.
@@ -318,6 +328,23 @@ anything changes. `fingerprint` (get_sequence's) pins the timeline itself: the p
 refuses a write that is not a dry run with `PRECONDITION_FAILED` once the timeline
 has changed.
 
+## After Effects (0.9)
+
+Start the bridge with **`start_bridge_ae.bat`** in place of `start_bridge.bat` (or set the environment variable
+`PPRO_LOAD_AE=1`): the plugin in `plugin_ae/` is then loaded into every After Effects that starts, the way the panel is
+loaded into Premiere, with the same UXP Developer Tool. It has no panel of its own. Then:
+
+```
+python cli/ppro.py ae ping
+python cli/ppro.py ae inspect
+python cli/ppro.py ae apply_ops --json ops.json --dry-run
+```
+
+Comps, layers, text, properties and keyframes, effects, masks and shapes, markers, guides, footage and the render
+queue, each write in one undo step and read back. `manual/after-effects.md` is the guide, `manual/ae-reference.md` lists
+every op. It is off by default because most After Effects installs are older than 27.1, and the bridge would start UXP
+Developer Tool for nothing each time one opens.
+
 ## MCP server
 
 `python -m ppro_bridge.mcp` serves every CLI command as an MCP tool over stdio, on the official MCP
@@ -346,7 +373,7 @@ unless the call says `confirm: true`; the pairing token never appears in a reply
 
 ## Listening, razor-free cuts and captions
 
-UXP gives a panel no way to play or meter audio and, on 27.1, no razor. The bridge
+UXP gives a panel no way to meter audio and, before 27.1 build 72, no razor. The bridge
 works around both without leaving Premiere's own edit model:
 
 - **Listening** — `review_cuts` rebuilds the dialogue track from the source files
@@ -571,44 +598,81 @@ and Reload the panel in UXP Developer Tool.
 
 ## Known limitations
 
-- Same-named project items with different media must be addressed by bin path
-  (`"CN/title.mov"`); the bridge refuses to guess.
-- No speaker diarization in the Whisper path (single speaker stamped).
-- Speed-remapped clips are deliberately unsupported (v1 fails loudly rather
-  than drifting silently); keyframes on speed-changed clips only in media time.
-- Some older Premiere builds (26.x) were reported to import transcripts as an empty
-  shell (`TRANSCRIPT_NOT_IMPORTED`; 27.1 imports correctly), and importing over an
-  existing transcript was reported to delete it. Import by hand in the Text panel
-  when that happens.
-- Premiere 27.1.0 (builds 17 and 21) has no native razor (`capabilities.razor` is false);
-  `split_clip` / `cut_range` split by clone + trim instead (more undo steps than a
-  razor cut). Build 72 added one: `razor` and `split_clip` use it when the panel reports
-  it (passed live on build 72); `cut_range` still clones. Markers do not move with
-  `cut_range`.
-- Timelines cut with `split_clip` / `cut_range` of bridge 0.4.0 to 0.5.1 can hold pieces that Premiere 27.1 renders silent or blank although every read looks right (B1, a clip moved past another on its track; fixed in 0.6.0). Find them with `review_cuts --render` and `export_frames`; SKILL.md "Cutting without a razor" says how to repair them.
-- The listening report's shadow mix ignores clip/track volume, effects and other
-  tracks (`--render` hears Premiere's real mix). It hears sound, not meaning: a
-  breath counts as sound, and picture problems show only in the lint. It also needs
-  each clip's media file: Enhance Speech results and other generated items have no
-  media path, so the shadow mix refuses with `NO_MEDIA` — use `--render` there.
-- Speech-to-Text jobs are tracked by the panel and lost when it reloads.
-- UXP cannot add tracks, change speed, link/unlink clips or create captions; the
-  bridge refuses rather than working around these silently. Audio transitions are not
-  reachable at all, and neither is Enhance Audio (27.1): `select_items` selects the clips,
-  the user flips its toggle in the Properties panel once.
-- Frame export inherits a known Adobe double-extension quirk; the CLI resolves
-  the real filename automatically (`resolvedPath`).
-- Placed media is not auto-scaled: a 4K clip in an HD-wide sequence lands as a
-  2× crop. Use `set_scale --fit/--fill` (or `"scale"` in a plan).
-- Premiere 27.1 rejects `importFiles` without a real target bin; the bridge passes
-  the root bin (or the named `--bin`).
-- The `.ccx` package is built and checked offline only: Creative Cloud's installer
-  on the test machine knows Premiere 26.5.2 but not the 27.1 Beta, so no install has
-  been tried yet.
-- Windows only; tested on Premiere 27.1 on one machine. Expect edges.
+Checked against the code and the live tests on 12 Dec 2026.
+
+**What Premiere's UXP API does not offer**
+
+- No call adds a track to a sequence, links or unlinks clips, creates captions or adds an audio transition. The bridge
+  says so instead of working around it. Caption items can be read (`query --what captions.items`), not written.
+- Enhance Audio cannot be added: select the clips with `select_items` and flip its toggle in the Properties panel.
+  Once it is on, `set_params` writes its levels.
+- The Timeline selection ops (`selection.set` / `remove` / `clear`) are off in a release: one crashed Premiere 27.1
+  build 72. `select_items` uses another form of the call, which worked on that build.
+- Four more ops are off in a release because they failed or were never proved live: `export.sequence_area`,
+  `scene.detect_edits`, `project.import_ae_comps` and `mediacache.purge`.
+
+**Cutting and speed**
+
+- A clip's speed can be set (`clip.set_speed`, since 0.8). `split_clip`, `cut_range` and the edge tools refuse a clip
+  that is not at 100 %, and its keyframes are given in media time: cut first, then change the speed.
+- The native razor needs Premiere 27.1 build 72 or later. `razor` and `split_clip` use it there; on older builds
+  `split_clip` clones and trims instead (more undo steps). `cut_range` always clones and trims, and sequence markers do
+  not move with it.
+- Timelines cut with bridge 0.4.0 to 0.5.1 can hold pieces that render silent or blank although every read looks right
+  (fixed in 0.6.0). Find them with `review_cuts --render` and `export_frames`; `manual/cutting.md` says how to repair
+  them.
+- Placed media is not scaled to the frame: a 4K clip in an HD-wide sequence lands as a 2x crop. Use `set_scale --fit` /
+  `--fill` or `"scale"` in a plan; `item.set_scale_to_frame` does it for every later placement of an item.
+
+**Transcripts and listening**
+
+- Whisper transcripts carry one speaker: there is no diarization.
+- Some Premiere 26.x builds were reported to import a transcript as an empty shell (`TRANSCRIPT_NOT_IMPORTED`) or to
+  delete the one that was there; 27.1 imports correctly.
+- A running Speech-to-Text job is forgotten when the panel reloads.
+- `review_cuts` without `--render` rebuilds the sound from the source files: no volume, effects, other tracks or
+  speed-changed clips, and `NO_MEDIA` for items without a media file (Enhance Speech results). `--render` listens to
+  Premiere's own mix. Either way it measures sound, not meaning: a breath counts as sound.
+
+**After Effects (0.9)**
+
+- Tested on one Beta build (27.1 build 71). No playback: starting and stopping a preview over the API crashes that
+  build, so press Space yourself. A .mogrt cannot be exported (the call made no file) and the Essential
+  Graphics panel is not opened. 63 API members whose signatures Adobe has not published and the 3D material members are
+  left out; `tests/live/ae_coverage.json` gives every reason.
+
+**Setup**
+
+- Windows only, and tested on one machine with Premiere 27.1 (builds 17 to 72). On the 27.2 Beta (build 3) only the live
+  smoke test has run: 64 checks passed and one failed, the same with 0.8.1: a subclip placed whole has the right
+  length, but its in point reads 0 instead of the subclip's own, so check its picture.
+- The `.ccx` package is built and checked offline; installing it has not been tried. Creative Cloud's installer lists
+  the released Premiere, not the Beta, so on the Beta the panel is loaded with UXP Developer Tool.
+- Project items that share a name but not their media must be addressed by bin path (`"CN/title.mov"`); the bridge
+  refuses to guess.
 
 ## Changelog
 
+- **0.9.0** — **New name: Video Agent Bridge** (was Premiere Agent Bridge). The repository, the zip, `ppro.py`, the
+  plugin ids and `%USERPROFILE%\.ppro-agent-bridge` keep their names; new shortcuts take the place of the old ones,
+  and an installer upgrade stays in its folder. **After Effects.** The bridge now drives After Effects (Beta) 27.1 as well, through Adobe's UXP API and
+  without ExtendScript: `ppro.py ae` (one MCP tool, `ae`) with `ping`, `inspect`, `query` (24 reads), `apply_ops` (88
+  ops), `frame`, `save_project`, `render`, `render_pause`, `render_stop` and `purge`. The ops cover comps, layers, text,
+  properties, keyframes and expressions, effects, masks and shapes, markers, guides, footage and project items, the
+  render queue with its settings, and the viewers. One request is one undo step; its ops run in order, each is planned
+  against the project as the ones before it left it and read back right after it runs, and a failure part-way reports
+  which ops ran. **Handles:** `"as": "name"` on an op that makes something lets later ops of the same request use it
+  (`layerRef`, `compRef`, ...), so one request can build and wire a whole comp. `ae render` starts only when the request
+  names exactly the queued items and refuses an existing output file; `ae render_stop` answers once After Effects has
+  stopped and is never held back by the broker's write limit. The 87 ops in the live suite
+  (`tests/live/ae_live.py`) passed on After Effects; the 88th changes a preference and was run on its own. Start the
+  bridge with the new **`start_bridge_ae.bat`** to load the After Effects plugin; `start_bridge.bat` is as before.
+  Measured coverage: of 870 API members, 655 are named in the plugin's code and 215 are left out, each with its reason.
+  **Playback is left out:** starting and stopping a preview over the API crashed After Effects (five crashes in 86
+  rounds on a 12-layer comp; none in 250 rounds of the same steps without playback). The loaders now try an app that
+  does not connect (it waits at a start-up dialog, say) three times instead of once, for Premiere too.
+  `manual/after-effects.md` and `manual/ae-reference.md` are new. **Nothing changes for Premiere:** its panel is 0.8.1's
+  with a new version number.
 - **0.8.1** — **Encoder paths with backslashes.** On Windows the panel now hands Premiere's encoder every
   drive-letter path (preset, output, input file) with backslashes, for `export.encode_file`, `export.encode_item`,
   `export.sequence_area` and `export_sequence` / `export_video`. Measured on Premiere 27.1 build 72: a preset path
@@ -689,7 +753,7 @@ and Reload the panel in UXP Developer Tool.
   service takes a connection from any web page, and the panel keeps running without it (live: open 9.3 s). The
   FLAC→WAV conversion, the start scripts, the Start bridge button's `launcher.json`, the setup window's
   commands, the update check, MCP redaction, the problem report and the token file's ACL were hardened, and the
-  release workflow pins every action to a commit SHA. **Installer:** `PremiereAgentBridge-Setup-<version>.exe`
+  release workflow pins every action to a commit SHA. **Installer:** `VideoAgentBridge-Setup-<version>.exe`
   (Inno Setup, English and Simplified Chinese wizard): a per-user install without admin rights, with its own
   Python (python.org's embeddable 3.14.10, pip 26.3 and pinned wheels, every file checked by SHA-256 when it is
   built, always run isolated with `-I`), Start menu and optional desktop shortcuts, optional start at login and
@@ -993,6 +1057,8 @@ and [SVG Spinners](https://github.com/n3r4zzurr0/svg-spinners) by Utkarsh Verma,
 both MIT-licensed and found via [movin.design/icons](https://movin.design/icons);
 see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 This project is not affiliated with or endorsed by Adobe, OpenAI, or Anthropic.
+Adobe, After Effects and Premiere are either registered trademarks or trademarks of Adobe in the United States
+and/or other countries.
 
 ## License
 

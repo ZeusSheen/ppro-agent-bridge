@@ -225,7 +225,7 @@ class FakeOpsTest(FakeCase):
         self.assertNotIn("notUndoable", data)
         self.assertEqual([r["before"] for r in data["results"]],
                          [{"present": True, "value": ""}, {"present": True, "value": "interview.mp4"},
-                          {"present": True, "value": "Agent Bridge harness"}, {"present": True, "value": ""},
+                          {"present": True, "value": "Video Agent Bridge harness"}, {"present": True, "value": ""},
                           {"present": False, "value": None}])
         self.assertNotIn("readBack", data["results"][0])
 
@@ -240,7 +240,7 @@ class FakeOpsTest(FakeCase):
         self.assertEqual(self.field("interview.mp4", "project", COMMENT)["value"], "a <b> & c")
         self.assertIn("a &lt;b&gt; &amp; c", self.meta("interview.mp4", "project")["xml"])
         self.assertEqual(self.field("EN/title.mov", "xmp", "xmp:CreatorTool")["value"], 'say "hi"')
-        self.assertEqual(self.field("CN/title.mov", "xmp", "xmp:CreatorTool")["value"], "Agent Bridge harness")
+        self.assertEqual(self.field("CN/title.mov", "xmp", "xmp:CreatorTool")["value"], "Video Agent Bridge harness")
         row = self.ok("query", {"what": "properties.value", "key": "pab.k"})["entries"][0]
         self.assertEqual(row, {"key": "pab.k", "present": True, "value": "12", "asBool": None, "asFloat": 12.0,
                                "asInt": 12})
@@ -346,7 +346,8 @@ class FakeReadsTest(FakeCase):
                          (True, True, 2, False, None))
         self.assertEqual(proj["length"], len(proj["xml"]))
         self.assertEqual([(f["name"], f["kind"], f["value"]) for f in xmp["fields"]],
-                         [("xmp:CreatorTool", "attribute", "Agent Bridge harness"), ("dc:title", "alt", "title.mov"),
+                         [("xmp:CreatorTool", "attribute", "Video Agent Bridge harness"),
+                          ("dc:title", "alt", "title.mov"),
                           ("dc:format", "text", "video/mp4"), ("xmpDM:logComment", "text", ""),
                           ("xmpDM:Tracks", "struct", None)])
         self.assertEqual((cols["format"], len(cols["columns"]), cols["form"]), ("json", 2, "project"))

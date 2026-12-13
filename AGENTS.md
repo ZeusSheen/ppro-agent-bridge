@@ -1,9 +1,9 @@
-# Agent instructions: Premiere Pro Agent Bridge
+# Agent instructions: Video Agent Bridge
 
 This file follows the AGENTS.md convention (read by Codex and other coding agents).
 Claude Code users: the same content is packaged as a skill at `.claude/skills/ppro-bridge/SKILL.md` and is loaded automatically.
 
-# Premiere Pro Agent Bridge (v0.8.1)
+# Video Agent Bridge (v0.9.0)
 
 Control a live Premiere Pro session via CLI. Architecture: `python ppro.py <action>`
 → local broker (localhost:8017) → UXP panel inside Premiere. Every command prints
@@ -30,7 +30,7 @@ service accepts any connection and can load any folder into Premiere, so do not
 ask the user to keep it open.
 Closing the panel does not stop the bridge: on 27.1 its code keeps running while it
 is closed (82 s closed, every ping answered, same `loadedAt`), and reopening it
-(Window → UXP Plugins → Agent Bridge) shows the same page, no reload. Untested: a
+(Window → UXP Plugins → Video Agent Bridge) shows the same page, no reload. Untested: a
 .ccx install after a Premiere restart with the panel closed may not load it until it
 is opened. While the panel has no broker it shows a **Start bridge** button, the same as the
 double-click: on the first click UXP asks the user to allow it, then the panel opens
@@ -64,7 +64,7 @@ need to know what happened earlier in a session.
 One panel at a time: while a panel is connected, the broker refuses a second one
 (another Premiere window, Premiere (Beta), a second copy of the panel).
 The CLI keeps working through the first one — `get_project` shows which project
-that is. The refused panel's status line reads `Refused: A live Agent Bridge panel
+that is. The refused panel's status line reads `Refused: A live Video Agent Bridge panel
 is already connected — retrying in N s`, and the audit log gets `{"event":
 "refused", "reason": "live_panel"}`. If the user meant the refused one, ask them to
 quit the other Premiere, or unload that panel in UXP Developer Tool (closing it is not
@@ -184,6 +184,7 @@ Never assume 1920×1080 or a frame rate.
 | `python ppro.py apply_preset --track V2 (--at s \| --from s --to s [--mode inside\|overlap]) --preset "name" [--file f.prfpset] [--locale zh_CN] [--dry-run] [--label "text"] [--expect-seq NAME]` | Apply an effect preset by translating it to `set_params` (one request per clip, keyframes in clip time per the preset's anchoring); what UXP cannot write is skipped and reported; verified (see "Effect presets" (manual/effects.md)) |
 | `python ppro.py apply_ops --json ops.json [--label "text"] [--dry-run] [--expect-seq NAME]` | Several whitelisted small writes (`ops`: markers, clip name / disabled, a static param value, sequence in / out and playhead, track and bin names) in ONE transaction and one undo step; each op read back (see "Generic operations" (manual/generic-ops.md)) |
 | `python ppro.py query --what clips\|clip\|markers\|bins\|sequence [--track V1] [--at s] [--from s --to s] [--bin path] [--max-keyframes n]` | Whitelisted reads by name: clips on tracks, one clip's components and params, markers, bins and items, the sequence's settings, in / out and player position |
+| `python ppro.py ae ACTION [--what READ] [--params JSON] [--json ops.json] [--dry-run] [--confirm-caution] [--project NAME]` | After Effects: `ping`, `inspect`, `query`, `apply_ops` (one undo step, each op read back), `frame`, `save_project`, `render`, `render_stop`; read `manual/after-effects.md` first |
 
 Track indices are 0-based (0 = V1) and must exist — the bridge never adds a track.
 `--mode overwrite` (default) replaces what's under it; `insert` pushes content
@@ -274,6 +275,8 @@ one of its commands in a session; this file keeps only what every session needs.
 | `manual/color.md` | a skin-tone match or softening with Lumetri over `set_params` |
 | `manual/generic-ops.md` | `apply_ops`, `query` |
 | `manual/ops-reference.md` | every op and read added in 0.8 (tracks, sequences, clips, items, metadata, effects, project, export, events): params, undo or not, cautions (generated) |
+| `manual/after-effects.md` | `ae` (After Effects: comps, layers, text, keys, effects, masks, markers, the render queue) |
+| `manual/ae-reference.md` | every `ae apply_ops` op and `ae query` read: params, cautions (generated; search it for the op) |
 | `manual/rendering.md` | `list_presets`, `export_video`, `export_aaf`, `export_xml` |
 | `manual/mcp.md` | running the bridge as an MCP server (`python -m ppro_bridge.mcp`) |
 

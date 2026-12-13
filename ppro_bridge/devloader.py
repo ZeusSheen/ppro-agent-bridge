@@ -1,4 +1,4 @@
-"""Load the Agent Bridge panel into Premiere with no clicks: UXP Developer Tool runs minimized, this drives it.
+"""Load the Video Agent Bridge panel into Premiere with no clicks: UXP Developer Tool runs minimized, this drives it.
 
 Why UXP Developer Tool (UDT) still has to run: with UXP developer mode on, Premiere connects to UDT's developer
 service on ws://127.0.0.1:14001 only after UDT announces that port through Adobe's own IPC (Vulcan, a closed native
@@ -22,7 +22,8 @@ pings over 15 s after UDT's processes were killed, same loadedAt). So `watch()`:
   - when UDT is not running and a Premiere process it has not handled appears (Adobe Premiere Pro.exe or
     Adobe Premiere Pro (Beta).exe, polled every PREMIERE_POLL seconds without UDT), starts UDT minimized, waits for
     that Premiere to connect, loads the panel, waits until the broker sees it answering (ANSWER_WAIT), and closes
-    UDT again (its process tree); after a failed load too. A Premiere that quits and starts again is a new process:
+    UDT again (its process tree); after a failed load too. A Premiere that does not connect (it waits at a start-up
+    dialog, say) gets CONNECT_TRIES such windows, then nothing until it or the bridge is restarted. A Premiere that quits and starts again is a new process:
     it gets a load the same way. The "did not load the panel" cases (no_load_reason) start no UDT at all.
   - when UDT is already running (the user opened it), keeps a connection and loads into every Premiere that connects,
     as before, and never closes it; also with --no-start (start=False), which never starts UDT.
@@ -68,6 +69,9 @@ LOAD_GRACE = 6.0
 PREMIERE_POLL = 3.0          # s between two looks at the process list while UDT is not running
 UDT_START_WAIT = 60.0        # s for a UDT we started to open its service
 PREMIERE_CONNECT_WAIT = 120.0  # s for Premiere (maybe still starting up) to connect to that UDT
+CONNECT_TRIES = 3            # windows of that length for one process: an app that waits at a start-up dialog (After Effects
+                             # after a crash: repair options, then recover the auto-save) connects only once it is answered
+CONNECT_RETRY = 30.0         # s without UDT between two of them
 ANSWER_WAIT = 20.0           # s after the load for the broker to see the panel answering, before UDT is closed
 STARTUP_GRACE = 20.0         # s a Premiere that started after the broker gets for its own panel (an installed one) to
                              # connect before UDT is started for it (its process appears long before its UXP is up)
@@ -76,6 +80,8 @@ PLUGIN_DIR = Path(__file__).resolve().parent.parent / "plugin"
 UDT_ENV = "PPRO_UDT_EXE"
 UDT_EXE = "Adobe UXP Developer Tools.exe"
 PREMIERE_IMAGES = ("adobe premiere pro.exe", "adobe premiere pro (beta).exe")
+AE_IMAGES = ("afterfx.exe", "afterfx (beta).exe")
+AE_PLUGIN_DIR = Path(__file__).resolve().parent.parent / "plugin_ae"
 _NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 log = logging.getLogger("devloader")
@@ -176,26 +182,51 @@ def stop_udt(proc) -> str | None:
 def premiere_pids(run=subprocess.run) -> set[int] | None:
     """The PIDs of the running Premieres (Adobe Premiere Pro.exe, Adobe Premiere Pro (Beta).exe), from tasklist (no
     admin rights; image names are not translated); None when the list cannot be read (not Windows, tasklist failed)."""
+    return app_pids(PREMIERE_IMAGES, "Adobe Premiere Pro*", run)
+
+
+def ae_pids(run=subprocess.run) -> set[int] | None:
+    """The PIDs of the running After Effects (AfterFX.exe, AfterFX (Beta).exe), like premiere_pids."""
+    return app_pids(AE_IMAGES, "AfterFX*", run)
+
+
+def app_pids(images, pattern, run=subprocess.run) -> set[int] | None:
     if os.name != "nt":
         return None
     try:
-        out = run(["tasklist", "/FO", "CSV", "/NH", "/FI", "IMAGENAME eq Adobe Premiere Pro*"], capture_output=True,
+        out = run(["tasklist", "/FO", "CSV", "/NH", "/FI", f"IMAGENAME eq {pattern}"], capture_output=True,
                   text=True, errors="replace", timeout=10, creationflags=_NO_WINDOW).stdout or ""
     except (OSError, subprocess.SubprocessError):
         return None
-    return parse_tasklist(out)
+    return parse_tasklist(out, images)
 
 
-def parse_tasklist(text: str) -> set[int]:
-    """Premiere PIDs in `tasklist /FO CSV /NH` output (image name, PID, ...); other rows and the "INFO: ..." line are
-    ignored."""
+def parse_tasklist(text: str, images=PREMIERE_IMAGES) -> set[int]:
+    """The PIDs of `images` (default Premiere's) in `tasklist /FO CSV /NH` output (image name, PID, ...); other rows
+    and the "INFO: ..." line are ignored."""
     import csv
     import io
     pids = set()
     for row in csv.reader(io.StringIO(text or "")):
-        if len(row) > 1 and row[0].strip().lower() in PREMIERE_IMAGES and row[1].strip().isdigit():
+        if len(row) > 1 and row[0].strip().lower() in images and row[1].strip().isdigit():
             pids.add(int(row[1].strip()))
     return pids
+
+
+def is_after_effects(app: dict) -> bool:
+    return str((app or {}).get("appId") or "").upper().startswith(("AEFT", "AFTEREFFECTS"))
+
+
+class Host:
+    """What the loader needs to know about an app (0.9: Premiere, After Effects): its process images and the
+    tasklist pattern that finds them, how UDT names it (is_app), its plugin folder and the files its code hash covers."""
+
+    def __init__(self, name, label, images, pattern, is_app, plugin_dir, fixed):
+        self.name, self.label, self.images, self.pattern = name, label, images, pattern
+        self.is_app, self.plugin_dir, self.fixed = is_app, plugin_dir, fixed
+
+    def pids(self, run=subprocess.run):
+        return app_pids(self.images, self.pattern, run)
 
 
 def plugin_id(plugin_dir) -> str | None:
@@ -207,6 +238,12 @@ def plugin_id(plugin_dir) -> str | None:
 
 def is_premiere(app: dict) -> bool:
     return str((app or {}).get("appId") or "").upper().startswith(("PPRO", "PREMIEREPRO"))
+
+
+PREMIERE_HOST = Host("premierepro", "Premiere", PREMIERE_IMAGES, "Adobe Premiere Pro*", is_premiere, PLUGIN_DIR,
+                     panelhash.FIXED_FILES)
+AE_HOST = Host("aftereffects", "After Effects", AE_IMAGES, "AfterFX*", is_after_effects, AE_PLUGIN_DIR,
+               panelhash.AE_FIXED_FILES)
 
 
 def load_message(plugin_dir) -> dict:
@@ -223,8 +260,9 @@ def load_message(plugin_dir) -> dict:
 class _Session:
     """One connection to UDT's /socket/cli: tracks the connected Premieres and loads the panel into them."""
 
-    def __init__(self, ws, plugin_dir, on_event):
+    def __init__(self, ws, plugin_dir, on_event, is_app=None):
         self.ws, self.plugin_dir, self.on_event = ws, Path(plugin_dir).resolve(), on_event
+        self.is_app = is_app or is_premiere
         self.apps, self.pending, self.rid = {}, {}, 0
         self.complete = asyncio.Event()
 
@@ -266,7 +304,7 @@ class _Session:
                 app = msg.get("app") or {}
                 self.on_event({"event": "app", "state": "connected", "app": app.get("appId"),
                                "appVersion": app.get("appVersion")})
-                if is_premiere(app):
+                if self.is_app(app):
                     self.apps[msg.get("id")] = app
                     if on_app is not None:
                         on_app(msg.get("id"), app)
@@ -277,13 +315,13 @@ class _Session:
                 self.complete.set()
 
 
-async def no_load_reason(panel_state, plugin_dir, grace=None) -> str | None:
+async def no_load_reason(panel_state, plugin_dir, grace=None, fixed=None) -> str | None:
     """Why not to load the panel now, or None to load. `panel_state()` (the broker's) returns None without a connected
     panel, else {"busy": bool, "codeHash": str | None, "packaged": bool}; a panel that is reconnecting is waited for
     up to `grace` seconds (LOAD_GRACE)."""
     grace = LOAD_GRACE if grace is None else grace
     deadline = time.monotonic() + grace
-    want = panelhash.code_hash(plugin_dir)
+    want = panelhash.code_hash(plugin_dir, fixed=fixed or panelhash.FIXED_FILES)
     while True:
         try:
             state = await asyncio.wait_for(panel_state(), max(grace, 1.0))
@@ -295,7 +333,7 @@ async def no_load_reason(panel_state, plugin_dir, grace=None) -> str | None:
             if state.get("busy"):
                 return "the panel connected to the broker is busy with a request"
             if state.get("packaged"):
-                return "an installed (packaged) Agent Bridge panel is connected to the broker"
+                return "an installed (packaged) Video Agent Bridge panel is connected to the broker"
             if want and state.get("codeHash") == want:
                 return "the panel connected to the broker already runs this code"
             if state.get("codeHash"):
@@ -345,12 +383,12 @@ async def _wait_for(check, seconds: float, stop: asyncio.Event, every: float = 0
     return False
 
 
-async def _panel_answers(panel_state, plugin_dir, stop) -> bool:
+async def _panel_answers(panel_state, plugin_dir, stop, fixed=None) -> bool:
     """The broker sees a panel running this folder's code (or, when the code cannot be hashed, any panel) within
     ANSWER_WAIT; True at once without the broker's view (devloader on its own)."""
     if panel_state is None:
         return True
-    want = panelhash.code_hash(plugin_dir)
+    want = panelhash.code_hash(plugin_dir, fixed=fixed or panelhash.FIXED_FILES)
 
     async def answering():
         try:
@@ -362,9 +400,10 @@ async def _panel_answers(panel_state, plugin_dir, stop) -> bool:
     return await _wait_for(answering, ANSWER_WAIT, stop, every=0.5)
 
 
-async def _load_with_own_udt(exe, plugin_dir, port, on_event, stop, panel_state) -> bool:
+async def _load_with_own_udt(exe, plugin_dir, port, on_event, stop, panel_state, host=None, left=0) -> bool | None:
     """Start UDT, wait for Premiere to connect to it, load the panel into every Premiere there (unless no_load_reason
-    says not to), wait until the panel answers, then close UDT - whatever happened. True when a load worked."""
+    says not to), wait until the panel answers, then close UDT - whatever happened. True when a load worked; None when
+    the app never connected (watch() may try again; `left`: how many more times it will, for the message)."""
     import websockets
     on_event({"event": "udt", "state": "starting", "exe": str(exe)})
     try:
@@ -383,19 +422,24 @@ async def _load_with_own_udt(exe, plugin_dir, port, on_event, stop, panel_state)
             return False
         async with websockets.connect(f"ws://{HOST}:{port}/socket/cli", open_timeout=5) as ws:
             on_event({"event": "udt", "state": "connected"})
-            session = _Session(ws, plugin_dir, on_event)
+            session = _Session(ws, plugin_dir, on_event, host.is_app if host else None)
             pump = asyncio.get_running_loop().create_task(session.pump())
             try:
                 if not await _wait_for(lambda: bool(session.apps), PREMIERE_CONNECT_WAIT, stop):
                     if not stop.is_set():
-                        why = "Premiere did not connect to it"
-                        on_event({"event": "load", "ok": False, "app": "premierepro", "appVersion": "",
-                                  "error": f"Premiere did not connect to UXP Developer Tool within "
-                                           f"{PREMIERE_CONNECT_WAIT:g} s (is UXP developer mode on?)"})
-                    return False
+                        label = host.label if host else "Premiere"
+                        why = f"{label} did not connect to it"
+                        on_event({"event": "load", "ok": False, "app": host.name if host else "premierepro", "appVersion": "",
+                                  "error": f"{label} did not connect to UXP Developer Tool within "
+                                           f"{PREMIERE_CONNECT_WAIT:g} s (is UXP developer mode on? is {label} waiting at a "
+                                           "dialog?); " + (f"trying again in {CONNECT_RETRY:g} s" if left else
+                                                           f"not trying again for this {label}: restart the bridge once "
+                                                           "it is past its start-up dialogs")})
+                    return None
                 await _sleep_or_stop(stop, 1.0)  # a second Premiere (the Beta) announced with the first
                 for client_id, app in list(session.apps.items()):
-                    reason = await no_load_reason(panel_state, plugin_dir) if panel_state is not None else None
+                    reason = (await no_load_reason(panel_state, plugin_dir, fixed=host.fixed if host else None)
+                              if panel_state is not None else None)
                     if reason:
                         on_event({"event": "load", "skipped": True, "reason": reason, "app": app.get("appId"),
                                   "appVersion": app.get("appVersion")})
@@ -404,7 +448,7 @@ async def _load_with_own_udt(exe, plugin_dir, port, on_event, stop, panel_state)
                     if (await session.load(client_id, app)).get("ok"):
                         loaded = True
                 if loaded:
-                    answered = await _panel_answers(panel_state, plugin_dir, stop)
+                    answered = await _panel_answers(panel_state, plugin_dir, stop, host.fixed if host else None)
                     why = ("the panel is loaded and answering" if answered else
                            f"the panel is loaded (the broker did not see it answer within {ANSWER_WAIT:g} s)")
             finally:
@@ -434,18 +478,23 @@ async def _close_own_udt(proc, port, on_event, why):
 
 
 async def watch(plugin_dir=PLUGIN_DIR, port=DEFAULT_PORT, start=True, on_event=None, stop: asyncio.Event = None,
-                panel_state=None, processes=None):
+                panel_state=None, processes=None, host=None, lock=None):
     """Load the panel into every Premiere, with UXP Developer Tool running only while it loads (module doc). Runs until
     `stop` is set. panel_state: the broker's async view of its panel (see no_load_reason); without it every Premiere
-    gets a load. processes(): the running Premieres' PIDs, or None when that cannot be told (default premiere_pids)."""
+    gets a load. processes(): the running Premieres' PIDs, or None when that cannot be told (default premiere_pids).
+    host (0.9): AE_HOST loads plugin_ae into After Effects the same way; lock: an asyncio.Lock shared by two watchers
+    (Premiere and After Effects), so one UDT start at a time (the other follows that UDT while it runs)."""
     import websockets
     on_event = on_event or (lambda e: None)
     stop = stop or asyncio.Event()
-    processes = premiere_pids if processes is None else processes
+    processes = (host.pids if host else premiere_pids) if processes is None else processes
+    fixed = host.fixed if host else None
+    lock = lock or asyncio.Lock()
     handled: set[int] = set()  # Premiere processes that got their load (or did not need one)
     said = None                # the last "not-needed" / "missing" said, so a retry does not say it again
     initial = None             # Premieres running when the bridge starts: their panel would reconnect within seconds
     unread = False             # the process list failed to read (said once, until it reads again)
+    missed: dict[int, int] = {}  # process -> how often it did not connect to a UDT started for it (CONNECT_TRIES)
     while not stop.is_set():
         pids = await asyncio.to_thread(processes) if start else None
         if start and pids is None and PROCESS_LIST_EXPECTED:  # never the old way on a passing failure (RA-5)
@@ -456,7 +505,7 @@ async def watch(plugin_dir=PLUGIN_DIR, port=DEFAULT_PORT, start=True, on_event=N
             continue
         unread = False
         if pids is not None and await _up(port):  # a UDT the bridge did not start (the user's): follow, never close
-            await _follow(plugin_dir, port, False, on_event, stop, panel_state, until_gone=True)
+            await _follow(plugin_dir, port, False, on_event, stop, panel_state, until_gone=True, host=host)
             handled |= await asyncio.to_thread(processes) or set()  # what that UDT saw needs nothing more from us
             await _sleep_or_stop(stop, RETRY_SECONDS)
             continue
@@ -468,7 +517,7 @@ async def watch(plugin_dir=PLUGIN_DIR, port=DEFAULT_PORT, start=True, on_event=N
                 await _sleep_or_stop(stop, PREMIERE_POLL)
                 continue
             grace = LOAD_GRACE if new <= initial else STARTUP_GRACE
-            reason = await no_load_reason(panel_state, plugin_dir, grace) if panel_state is not None else None
+            reason = await no_load_reason(panel_state, plugin_dir, grace, fixed) if panel_state is not None else None
             exe = None if reason else find_udt()
             if reason or exe is None:
                 event = ({"event": "udt", "state": "not-needed", "reason": reason} if reason else
@@ -479,14 +528,23 @@ async def watch(plugin_dir=PLUGIN_DIR, port=DEFAULT_PORT, start=True, on_event=N
                 handled |= new
                 continue
             said = None
-            await _load_with_own_udt(exe, plugin_dir, port, on_event, stop, panel_state)
+            async with lock:
+                if await _up(port):  # the other watcher started UDT meanwhile: follow it on the next turn
+                    continue
+                tries = 1 + min(missed.get(pid, 0) for pid in new)
+                left = 0 if developer_mode() is False else max(0, CONNECT_TRIES - tries)  # off: it never connects
+                loaded = await _load_with_own_udt(exe, plugin_dir, port, on_event, stop, panel_state, host, left)
+            if loaded is None and left:
+                missed = {pid: tries for pid in new}
+                await _sleep_or_stop(stop, CONNECT_RETRY)
+                continue
             handled |= new
             continue
         # --no-start (never start UDT), or a system with no process list at all (the old way: start UDT when down, keep it)
-        await _follow(plugin_dir, port, start, on_event, stop, panel_state, until_gone=False)
+        await _follow(plugin_dir, port, start, on_event, stop, panel_state, until_gone=False, host=host)
 
 
-async def _follow(plugin_dir, port, start, on_event, stop, panel_state, until_gone=False):
+async def _follow(plugin_dir, port, start, on_event, stop, panel_state, until_gone=False, host=None):
     """One connection to a UDT that runs anyway, and a load into every Premiere that connects; the bridge never closes
     that UDT. `start`: start UDT when its service is down (only where no process list can be read). `until_gone`:
     return once that UDT's service goes away (the user closed it), else retry until `stop`."""
@@ -500,7 +558,7 @@ async def _follow(plugin_dir, port, start, on_event, stop, panel_state, until_go
             ws = None
             reason = None
             if start and not started_udt and panel_state is not None:
-                reason = await no_load_reason(panel_state, plugin_dir)
+                reason = await no_load_reason(panel_state, plugin_dir, fixed=host.fixed if host else None)
                 if reason and not said_not_needed:
                     on_event({"event": "udt", "state": "not-needed", "reason": reason})
                 said_not_needed = bool(reason)
@@ -524,11 +582,12 @@ async def _follow(plugin_dir, port, start, on_event, stop, panel_state, until_go
         try:
             async with ws:
                 on_event({"event": "udt", "state": "connected"})
-                session = _Session(ws, plugin_dir, on_event)
+                session = _Session(ws, plugin_dir, on_event, host.is_app if host else None)
                 loading = set()
 
                 async def load_unless_live(client_id, app):
-                    reason = await no_load_reason(panel_state, plugin_dir) if panel_state is not None else None
+                    reason = (await no_load_reason(panel_state, plugin_dir, fixed=host.fixed if host else None)
+                              if panel_state is not None else None)
                     if reason:
                         on_event({"event": "load", "skipped": True, "reason": reason, "app": app.get("appId"),
                                   "appVersion": app.get("appVersion")})
@@ -567,7 +626,7 @@ def describe(event: dict) -> str:
         if event.get("skipped"):
             return f"Did not load the panel into {event.get('app')} {event.get('appVersion')}: {event.get('reason')}."
         if event.get("ok"):
-            return f"Loaded the Agent Bridge panel into {event.get('app')} {event.get('appVersion')}."
+            return f"Loaded the Video Agent Bridge panel into {event.get('app')} {event.get('appVersion')}."
         return f"Could not load the panel into {event.get('app')} {event.get('appVersion')}: {event.get('error')}"
     if kind == "app" and state in ("connected", "disconnected"):
         return f"{event.get('app')} {event.get('appVersion') or ''} {state} (UXP Developer Tool).".replace("  ", " ")
@@ -576,7 +635,7 @@ def describe(event: dict) -> str:
                 "closed": f"Closed the UXP Developer Tool the bridge started ({event.get('reason')}).",
                 "still-running": f"Could not close the UXP Developer Tool the bridge started ({event.get('error')}): "
                                  "close it by hand.",
-                "connected": "Connected to UXP Developer Tool's service; waiting for Premiere.",
+                "connected": "Connected to UXP Developer Tool's service; waiting for the app.",
                 "disconnected": "UXP Developer Tool's service went away; retrying.",
                 "missing": f"Cannot load the panel: {event.get('error')}.",
                 "not-needed": f"Not starting UXP Developer Tool: {event.get('reason')}.",

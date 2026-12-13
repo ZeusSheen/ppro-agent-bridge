@@ -27,8 +27,8 @@ module.exports = function (deps) {
   const HINT = "To start it by hand, double-click start_bridge.bat in the bridge folder.";
   // The consent dialog's text (openPath's developerText), in the host's UI language as UXP asks.
   const REASON = {
-    en: "Agent Bridge starts its broker: a console window opens. Keep it open while you edit.",
-    zh: "Agent Bridge 将启动 broker：会打开一个命令行窗口，编辑期间请保持打开。",
+    en: "Video Agent Bridge starts its broker: a console window opens. Keep it open while you edit.",
+    zh: "Video Agent Bridge 将启动 broker：会打开一个命令行窗口，编辑期间请保持打开。",
   };
 
   /* ---------- paths (Windows and POSIX spellings; UXP gives native paths) ---------- */

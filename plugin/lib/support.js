@@ -142,7 +142,7 @@ module.exports = function (deps) {
     const i = info && typeof info === "object" ? info : {};
     const b = i.build && typeof i.build === "object" ? i.build : {};
     const h = i.hostInfo && typeof i.hostInfo === "object" ? i.hostInfo : {};
-    const lines = ["### Premiere Agent Bridge problem report (from the panel)", ""];
+    const lines = ["### Video Agent Bridge problem report (from the panel)", ""];
     lines.push(`- Panel ${isVersion(i.version) ? i.version : "?"} (protocol ${word(i.protocol, 4)}, ${word(i.modules, 10)}, `
       + `${b.dev === true ? "dev" : "release"} build${b.packaged === true ? ", installed as .ccx" : ""})`);
     lines.push(`- Premiere ${word(h.version, 20)} (build ${word(h.buildNumber, 20)}, ${word(h.uiLocale, 12)})`);

@@ -1,0 +1,609 @@
+{
+ "apply_ops": {
+  "marker.add": {
+   "doc": "Add a marker at a time on a comp (markerProperty) or, with layerId, on a layer: comment, duration, label, chapter, URL, frame target, cue point; refused where a marker is already (marker.set).",
+   "properties": {
+    "compId": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "comp": {
+     "type": "string"
+    },
+    "layerId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "A layer's markers instead of the comp's"
+    },
+    "atSeconds": {
+     "type": "number",
+     "required": true,
+     "minimum": 0
+    },
+    "params": {
+     "type": "object",
+     "doc": "Cue point parameters (MarkerValue#setParameters): name -> string"
+    },
+    "comment": {
+     "type": "string"
+    },
+    "duration": {
+     "type": "number",
+     "minimum": 0
+    },
+    "label": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 16
+    },
+    "chapter": {
+     "type": "string"
+    },
+    "url": {
+     "type": "string"
+    },
+    "frameTarget": {
+     "type": "string"
+    },
+    "cuePointName": {
+     "type": "string"
+    },
+    "eventCuePoint": {
+     "type": "boolean"
+    },
+    "protectedRegion": {
+     "type": "boolean"
+    }
+   },
+   "readBack": "the marker read at that time",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12",
+   "requireOneOf": [
+    [
+     "compId",
+     "comp",
+     "layerId"
+    ]
+   ]
+  },
+  "marker.set": {
+   "doc": "Change the marker at a time (within half a frame): any of its fields, cue point parameters.",
+   "properties": {
+    "compId": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "comp": {
+     "type": "string"
+    },
+    "layerId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "A layer's markers instead of the comp's"
+    },
+    "atSeconds": {
+     "type": "number",
+     "required": true,
+     "minimum": 0
+    },
+    "params": {
+     "type": "object",
+     "doc": "Cue point parameters (MarkerValue#setParameters): name -> string"
+    },
+    "props": {
+     "type": "object",
+     "required": true,
+     "properties": {
+      "comment": {
+       "type": "string"
+      },
+      "duration": {
+       "type": "number",
+       "minimum": 0
+      },
+      "label": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 16
+      },
+      "chapter": {
+       "type": "string"
+      },
+      "url": {
+       "type": "string"
+      },
+      "frameTarget": {
+       "type": "string"
+      },
+      "cuePointName": {
+       "type": "string"
+      },
+      "eventCuePoint": {
+       "type": "boolean"
+      },
+      "protectedRegion": {
+       "type": "boolean"
+      }
+     }
+    }
+   },
+   "readBack": "every field given",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12",
+   "requireOneOf": [
+    [
+     "compId",
+     "comp",
+     "layerId"
+    ]
+   ]
+  },
+  "marker.remove": {
+   "doc": "Remove the marker at a time.",
+   "properties": {
+    "compId": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "comp": {
+     "type": "string"
+    },
+    "layerId": {
+     "type": "integer",
+     "minimum": 1,
+     "doc": "A layer's markers instead of the comp's"
+    },
+    "atSeconds": {
+     "type": "number",
+     "required": true,
+     "minimum": 0
+    }
+   },
+   "readBack": "no marker there",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12",
+   "requireOneOf": [
+    [
+     "compId",
+     "comp",
+     "layerId"
+    ]
+   ],
+   "removes": true
+  },
+  "guide.add": {
+   "doc": "Add a guide to a comp (CompItem#addGuide with a GuideOptions).",
+   "properties": {
+    "compId": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "comp": {
+     "type": "string"
+    },
+    "orientation": {
+     "type": "string",
+     "required": true,
+     "enum": [
+      "HORIZONTAL",
+      "VERTICAL"
+     ]
+    },
+    "position": {
+     "type": "number",
+     "required": true
+    },
+    "positionType": {
+     "type": "string",
+     "enum": [
+      "PERCENTAGE",
+      "PIXEL"
+     ]
+    },
+    "color": {
+     "type": "array",
+     "minItems": 3,
+     "maxItems": 3,
+     "items": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     }
+    },
+    "pinned": {
+     "type": "boolean"
+    }
+   },
+   "readBack": "one guide more, at the position",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12",
+   "requireOneOf": [
+    [
+     "compId",
+     "comp"
+    ]
+   ]
+  },
+  "guide.set": {
+   "doc": "Move a guide (CompItem#setGuide; 0-based index, ae query guides).",
+   "properties": {
+    "compId": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "comp": {
+     "type": "string"
+    },
+    "index": {
+     "type": "integer",
+     "required": true,
+     "minimum": 0
+    },
+    "position": {
+     "type": "number",
+     "required": true
+    }
+   },
+   "readBack": "its position",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12",
+   "requireOneOf": [
+    [
+     "compId",
+     "comp"
+    ]
+   ]
+  },
+  "guide.remove": {
+   "doc": "Remove a guide (0-based index).",
+   "properties": {
+    "compId": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "comp": {
+     "type": "string"
+    },
+    "index": {
+     "type": "integer",
+     "required": true,
+     "minimum": 0
+    }
+   },
+   "readBack": "one guide fewer",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12",
+   "requireOneOf": [
+    [
+     "compId",
+     "comp"
+    ]
+   ],
+   "removes": true
+  },
+  "rq.add": {
+   "doc": "Add a comp to the render queue (RQItemCollection#add); its output goes where After Effects' default output module puts it until om.set_file.",
+   "properties": {
+    "compId": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "comp": {
+     "type": "string"
+    }
+   },
+   "readBack": "the new last item is that comp",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12",
+   "requireOneOf": [
+    [
+     "compId",
+     "comp"
+    ]
+   ]
+  },
+  "rq.set": {
+   "doc": "Set a render queue item: render (QUEUED or not), skipFrames, time span, comment, log type, notify.",
+   "properties": {
+    "rqIndex": {
+     "type": "integer",
+     "required": true,
+     "minimum": 1
+    },
+    "props": {
+     "type": "object",
+     "required": true,
+     "properties": {
+      "render": {
+       "type": "boolean"
+      },
+      "skipFrames": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "timeSpanStart": {
+       "type": "number"
+      },
+      "timeSpanDuration": {
+       "type": "number",
+       "minimum": 0
+      },
+      "comment": {
+       "type": "string"
+      },
+      "queueItemNotify": {
+       "type": "boolean"
+      },
+      "logType": {
+       "type": "string",
+       "enum": [
+        "ERRORS_AND_PER_FRAME_INFO",
+        "ERRORS_AND_SETTINGS",
+        "ERRORS_ONLY"
+       ]
+      }
+     }
+    }
+   },
+   "readBack": "every setting given",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  },
+  "rq.apply_template": {
+   "doc": "Apply a render settings template by name (ae query render_queue lists them).",
+   "properties": {
+    "rqIndex": {
+     "type": "integer",
+     "required": true,
+     "minimum": 1
+    },
+    "template": {
+     "type": "string",
+     "required": true
+    }
+   },
+   "readBack": "applied without error",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  },
+  "rq.duplicate": {
+   "doc": "Duplicate a render queue item.",
+   "properties": {
+    "rqIndex": {
+     "type": "integer",
+     "required": true,
+     "minimum": 1
+    }
+   },
+   "readBack": "one item more",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  },
+  "rq.remove": {
+   "doc": "Remove a render queue item.",
+   "properties": {
+    "rqIndex": {
+     "type": "integer",
+     "required": true,
+     "minimum": 1
+    }
+   },
+   "readBack": "one item fewer",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12",
+   "removes": true
+  },
+  "om.add": {
+   "doc": "Add an output module to an item.",
+   "properties": {
+    "rqIndex": {
+     "type": "integer",
+     "required": true,
+     "minimum": 1
+    }
+   },
+   "readBack": "one module more",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  },
+  "om.remove": {
+   "doc": "Remove an output module (an item keeps at least one).",
+   "properties": {
+    "rqIndex": {
+     "type": "integer",
+     "required": true,
+     "minimum": 1
+    },
+    "omIndex": {
+     "type": "integer",
+     "required": true,
+     "minimum": 1
+    }
+   },
+   "readBack": "one module fewer",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12",
+   "removes": true
+  },
+  "om.apply_template": {
+   "doc": "Apply an output module template by name (e.g. a format and codec preset; ae query render_queue lists them).",
+   "properties": {
+    "rqIndex": {
+     "type": "integer",
+     "required": true,
+     "minimum": 1
+    },
+    "omIndex": {
+     "type": "integer",
+     "required": true,
+     "minimum": 1
+    },
+    "template": {
+     "type": "string",
+     "required": true
+    }
+   },
+   "readBack": "applied without error",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  },
+  "om.set_file": {
+   "doc": "Set where an output module writes (OutputModule#file); After Effects may change the extension to the format's.",
+   "properties": {
+    "rqIndex": {
+     "type": "integer",
+     "required": true,
+     "minimum": 1
+    },
+    "omIndex": {
+     "type": "integer",
+     "required": true,
+     "minimum": 1
+    },
+    "path": {
+     "type": "string",
+     "required": true,
+     "localPath": true
+    }
+   },
+   "readBack": "the file, ignoring the extension",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  },
+  "om.set": {
+   "doc": "Set an output module's post-render action and source XMP.",
+   "properties": {
+    "rqIndex": {
+     "type": "integer",
+     "required": true,
+     "minimum": 1
+    },
+    "omIndex": {
+     "type": "integer",
+     "required": true,
+     "minimum": 1
+    },
+    "props": {
+     "type": "object",
+     "required": true,
+     "properties": {
+      "includeSourceXMP": {
+       "type": "boolean"
+      },
+      "postRenderAction": {
+       "type": "string",
+       "enum": [
+        "IMPORT",
+        "IMPORT_AND_REPLACE_USAGE",
+        "NONE",
+        "SET_PROXY"
+       ]
+      }
+     }
+    }
+   },
+   "readBack": "every setting given",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  },
+  "rq.set_settings": {
+   "doc": "Set render settings of a queue item by name (RenderQueueItem#setSettings), e.g. {\"Quality\": \"Best\", \"Resolution\": \"Half\"}.",
+   "properties": {
+    "rqIndex": {
+     "type": "integer",
+     "required": true,
+     "minimum": 1
+    },
+    "settings": {
+     "type": "object",
+     "required": true,
+     "doc": "Setting name -> value, as ae query rq_settings lists them (format STRING_SETTABLE)"
+    }
+   },
+   "readBack": "every setting given, as After Effects reports it",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  },
+  "om.set_settings": {
+   "doc": "Set output module settings by name (OutputModule#setSettings), e.g. {\"Format\": \"QuickTime\", \"Video Output\": {\"Channels\": \"RGB + Alpha\"}}.",
+   "properties": {
+    "rqIndex": {
+     "type": "integer",
+     "required": true,
+     "minimum": 1
+    },
+    "omIndex": {
+     "type": "integer",
+     "required": true,
+     "minimum": 1
+    },
+    "settings": {
+     "type": "object",
+     "required": true,
+     "doc": "Setting name -> value, as ae query rq_settings lists them (format STRING_SETTABLE)"
+    }
+   },
+   "readBack": "every setting given, as After Effects reports it",
+   "evidence": "live: tests/live/ae_live.py, aftereffects 27.1x71 on 2026-12-12"
+  }
+ },
+ "query": {
+  "markers": {
+   "doc": "A comp's (or, with layerId, a layer's) markers: time, every field, cue point parameters.",
+   "properties": {
+    "compId": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "comp": {
+     "type": "string"
+    },
+    "layerId": {
+     "type": "integer",
+     "minimum": 1
+    }
+   },
+   "requireOneOf": [
+    [
+     "compId",
+     "comp",
+     "layerId"
+    ]
+   ]
+  },
+  "guides": {
+   "doc": "A comp's guides: 0-based index, orientation, position, position type.",
+   "properties": {
+    "compId": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "comp": {
+     "type": "string"
+    }
+   },
+   "requireOneOf": [
+    [
+     "compId",
+     "comp"
+    ]
+   ]
+  },
+  "render_queue": {
+   "doc": "The render queue: each item's comp, status, settings, templates and output modules (file, templates, post-render action).",
+   "properties": {}
+  },
+  "render_status": {
+   "doc": "Whether After Effects is rendering, the ae.render jobs of this session (running / done / failed) and the queue's last error.",
+   "properties": {}
+  },
+  "rq_settings": {
+   "doc": "A queue item's render settings, or with omIndex an output module's settings (getSettings). STRING_SETTABLE (default): the ones setSettings takes now, with their current values (the set changes with state: with Output Audio Off the audio settings are not settable); STRING: every setting as text.",
+   "properties": {
+    "rqIndex": {
+     "type": "integer",
+     "required": true,
+     "minimum": 1
+    },
+    "omIndex": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "format": {
+     "type": "string",
+     "enum": [
+      "STRING",
+      "STRING_SETTABLE",
+      "NUMBER",
+      "NUMBER_SETTABLE",
+      "SPEC"
+     ],
+     "default": "STRING_SETTABLE"
+    }
+   }
+  }
+ }
+}

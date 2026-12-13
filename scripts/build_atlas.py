@@ -343,7 +343,7 @@ def marks(spec: dict, cases: dict, links: dict, evidence: dict, excluded: dict, 
 # the tree's root, not a domain. A leaf no rule takes stops the build.
 DOMAINS = ("Project", "Bins & items", "Sequences", "Tracks", "Clips & timing", "Effects, keyframes & presets",
            "Transitions", "Graphics: MOGRT & captions", "Audio", "Markers & metadata", "Transcripts",
-           "Export & Media Encoder", "App, workspace & Source Monitor", "Events")
+           "Export & Media Encoder", "App, workspace & Source Monitor", "Events", "After Effects (0.9)")
 ROOT_ACTIONS = ("apply_ops", "query")
 ACTION_DOMAIN = {
     "Project": ["get_project", "open_project", "save_project"],
@@ -363,6 +363,7 @@ ACTION_DOMAIN = {
     "Export & Media Encoder": ["export_frame", "export_frames", "export_otio", "export_xml", "export_aaf",
                                "export_video", "list_presets"],
     "App, workspace & Source Monitor": ["ping", "probe_api"],
+    "After Effects (0.9)": ["ae"],
 }
 LEAF_RULES = (
     (r"op:item\.set_metadata_field$", "Markers & metadata"),
@@ -845,7 +846,7 @@ def render(root: Path = REPO) -> str:
     cov = ev["coverage"]
     n_cmd, n_ops, n_reads = len(spec["commands"]), len(spec["ops"]), len(spec["reads"])
     tally = {m: sum(1 for v in mk.values() if v == m) for m in (OK, RISKY, OFF, OPEN)}
-    description = (f"Map of everything the Premiere Pro agent bridge can do ({n_cmd} CLI actions, {n_ops} apply_ops "
+    description = (f"Map of everything the Video Agent Bridge can do in Premiere ({n_cmd} CLI actions, {n_ops} apply_ops "
                    f"ops, {n_reads} query reads, each marked with its live evidence) and ideas for combining them "
                    "into things nobody has built in Premiere. Load it when planning anything ambitious in Premiere, "
                    "when asked what the bridge can do, when designing a new automated edit, workflow or effect, and "

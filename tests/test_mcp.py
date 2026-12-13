@@ -37,6 +37,7 @@ ALWAYS_GATED = {"remove_items", "remove_project_items", "remove_transition", "re
                 "remove_marker", "cut_range", "extend_cut", "shift_items", "relink", "replace_clip"}
 CONDITIONALLY_GATED = {"clone_sequence", "apply_plan", "export_video", "insert_clip", "import_transcript",
                        "apply_ops",  # apply_ops: when an op removes something (marker.remove)
+                       "ae",  # After Effects apply_ops: when an op removes something or is a caution op
                        # DOC-7: every export that can replace an existing file
                        "export_aaf", "export_xml", "export_otio", "export_audio", "export_transcript"}
 
@@ -99,7 +100,7 @@ class RegistryTest(unittest.TestCase):
                 props = tool.input_schema["properties"]
                 if "label" in props:
                     self.assertIn("`label`", tool.description)
-                if command["kind"] == "write":
+                if command["kind"] == "write" and name != "ae":  # ae pins an After Effects project, no timeline
                     self.assertIn("expect_fingerprint", props)
                     self.assertIn("`expect_fingerprint`", tool.description)
                 if "expect_seq" in props:

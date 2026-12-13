@@ -683,7 +683,7 @@ class PanelMergeRefusalsTest(unittest.TestCase):
                 self.assertNotEqual(p.returncode, 0, p.stdout)
                 out = json.loads(p.stdout)  # the harness reports the load error; the panel never came up
                 self.assertIs(out["ok"], False)
-                self.assertIn("Agent Bridge ops modules: " + needle, out["error"])
+                self.assertIn("Video Agent Bridge ops modules: " + needle, out["error"])
 
 
 if __name__ == "__main__":

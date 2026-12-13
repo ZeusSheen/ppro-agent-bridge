@@ -58,7 +58,7 @@ def build(plugin_dir: Path = PLUGIN) -> str:
   function libRequire(name) {{
     var m = fromHost(name);
     if (m !== undefined) return m;
-    throw new Error("Agent Bridge bundle: lib modules must not require " + JSON.stringify(name));
+    throw new Error("Video Agent Bridge bundle: lib modules must not require " + JSON.stringify(name));
   }}
   function bundleRequire(name) {{
     if (Object.prototype.hasOwnProperty.call(definitions, name)) {{
@@ -71,7 +71,7 @@ def build(plugin_dir: Path = PLUGIN) -> str:
     }}
     var m = fromHost(name);
     if (m !== undefined) return m;
-    throw new Error("Agent Bridge bundle: cannot require " + JSON.stringify(name));
+    throw new Error("Video Agent Bridge bundle: cannot require " + JSON.stringify(name));
   }}
   bundleRequire.bundle = true;
   (function (require) {{

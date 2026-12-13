@@ -75,7 +75,8 @@ class PackageTest(unittest.TestCase):
     def test_a_package_without_data_descriptors(self):
         root = self.checkout()
         done = self.build(root)
-        self.assertEqual(done["path"], root / "dist" / f"agent-bridge-{(REPO / 'VERSION').read_text().strip()}.ccx")
+        version = (REPO / "VERSION").read_text().strip()
+        self.assertEqual(done["path"], root / "dist" / f"video-agent-bridge-{version}.ccx")
         with open(done["path"], "rb") as raw, zipfile.ZipFile(raw) as zf:
             self.assertIsNone(zf.testzip())
             self.assertEqual(zf.infolist()[0].filename, "manifest.json")
@@ -235,9 +236,10 @@ class PackageTest(unittest.TestCase):
             code = build_ccx.main([])
         self.assertEqual(code, 0)
         text = out.getvalue()
-        package = root / "dist" / ccx.package_name({"name": "Agent Bridge"}, (REPO / "VERSION").read_text().strip())
+        version = (REPO / "VERSION").read_text().strip()
+        package = root / "dist" / ccx.package_name({"name": "Video Agent Bridge"}, version)
         self.assertIn(f'"{Path("UPIA") / "upia.exe"}" /install "{package}"', text)
-        self.assertIn('/remove "Agent Bridge"', text)
+        self.assertIn('/remove "Video Agent Bridge"', text)
         self.assertIn("Premiere Pro closed", text)
         self.assertIn("Same plugin id (org.pproagentbridge.panel)", text)
         err = io.StringIO()
@@ -248,24 +250,25 @@ class PackageTest(unittest.TestCase):
 
     def test_a_test_package_with_its_own_id_and_name(self):
         root = self.checkout()
-        done = self.build(root, plugin_id="org.pproagentbridge.ccxtest", name="Agent Bridge CCX Test")
-        self.assertEqual(done["path"].name, f"agent-bridge-ccx-test-{(REPO / 'VERSION').read_text().strip()}.ccx")
-        self.assertEqual((done["id"], done["name"]), ("org.pproagentbridge.ccxtest", "Agent Bridge CCX Test"))
+        done = self.build(root, plugin_id="org.pproagentbridge.ccxtest", name="Video Agent Bridge CCX Test")
+        self.assertEqual(done["path"].name, f"video-agent-bridge-ccx-test-{(REPO / 'VERSION').read_text().strip()}.ccx")
+        self.assertEqual((done["id"], done["name"]), ("org.pproagentbridge.ccxtest", "Video Agent Bridge CCX Test"))
         with zipfile.ZipFile(done["path"]) as zf:
             manifest = json.loads(zf.read("manifest.json"))
             main_js = zf.read("main.js")
-        self.assertEqual((manifest["id"], manifest["name"]), ("org.pproagentbridge.ccxtest", "Agent Bridge CCX Test"))
-        self.assertEqual([e["label"]["default"] for e in manifest["entrypoints"]], ["Agent Bridge CCX Test"])
+        self.assertEqual((manifest["id"], manifest["name"]),
+                         ("org.pproagentbridge.ccxtest", "Video Agent Bridge CCX Test"))
+        self.assertEqual([e["label"]["default"] for e in manifest["entrypoints"]], ["Video Agent Bridge CCX Test"])
         self.assertEqual(main_js, (REPO / "plugin" / "main.js").read_bytes())  # hello still says the real plugin id
         source = json.loads((root / "plugin" / "manifest.json").read_text(encoding="utf-8"))
-        self.assertEqual(source["entrypoints"][0]["label"]["default"], "Agent Bridge")  # the repo is untouched
+        self.assertEqual(source["entrypoints"][0]["label"]["default"], "Video Agent Bridge")  # the repo is untouched
         with mock.patch.object(build_ccx, "build") as build, contextlib.redirect_stderr(io.StringIO()), \
                 self.assertRaises(SystemExit):
             build_ccx.main(["--id", "org.x"])  # --id without --name
         build.assert_not_called()
 
     def test_package_name(self):
-        self.assertEqual(ccx.package_name({"name": "Agent Bridge"}, "0.6.0"), "agent-bridge-0.6.0.ccx")
+        self.assertEqual(ccx.package_name({"name": "Video Agent Bridge"}, "0.6.0"), "video-agent-bridge-0.6.0.ccx")
         self.assertEqual(ccx.package_name({}, "1.0.0"), "plugin-1.0.0.ccx")
 
     @unittest.skipUnless(_merged(json.loads((REPO / "plugin" / "manifest.json").read_text(encoding="utf-8")))

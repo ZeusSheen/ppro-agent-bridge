@@ -1,0 +1,5672 @@
+{
+ "denominator": "ae_denominator_27.1x71.json",
+ "pairs": 870,
+ "total": {
+  "used": 655,
+  "excluded": 215,
+  "open": 0
+ },
+ "excludedBecause": {
+  "signature undocumented in Adobe's public UXP reference and not measured: not offered yet": 63,
+  "3D materials and parametric meshes": 25,
+  "a callback or event: a request is answered once, so nothing is left listening": 11,
+  "user-interface state of After Effects itself": 11,
+  "internal, debug or telemetry data": 21,
+  "changes After Effects' own settings or preferences": 17,
+  "watch folders and render-engine mode: a render farm set-up, not an edit": 5,
+  "menu commands by id: unchecked actions with no read-back": 2,
+  "starts, quits or replaces After Effects or its open project": 7,
+  "Team Projects": 17,
+  "an equivalent the plugin uses instead": 15,
+  "measured not to work over UXP on 27.1 b71": 1,
+  "withdrawn as a precaution: it opened a modal error dialog on 12 Dec, after seven runs that passed, and the crash a playback stop had left behind happened under it": 1,
+  "font administration": 11,
+  "crashes After Effects 27.1 b71: within 2 s of stopPlayback, 5 times in 86 on a 12-layer comp": 5,
+  "opens a dialog": 2,
+  "reaches the user's Media Encoder queue": 1
+ },
+ "byClass": {
+  "AVLayer": {
+   "used": 34,
+   "excluded": 2,
+   "open": 0
+  },
+  "Application": {
+   "used": 28,
+   "excluded": 51,
+   "open": 0
+  },
+  "CharacterRange": {
+   "used": 47,
+   "excluded": 7,
+   "open": 0
+  },
+  "CompItem": {
+   "used": 65,
+   "excluded": 12,
+   "open": 0
+  },
+  "ComposedLineRange": {
+   "used": 2,
+   "excluded": 3,
+   "open": 0
+  },
+  "DeferredCall": {
+   "used": 2,
+   "excluded": 2,
+   "open": 0
+  },
+  "FileSource": {
+   "used": 17,
+   "excluded": 0,
+   "open": 0
+  },
+  "FolderItem": {
+   "used": 16,
+   "excluded": 1,
+   "open": 0
+  },
+  "Font": {
+   "used": 17,
+   "excluded": 7,
+   "open": 0
+  },
+  "Fonts": {
+   "used": 4,
+   "excluded": 12,
+   "open": 0
+  },
+  "FootageItem": {
+   "used": 38,
+   "excluded": 4,
+   "open": 0
+  },
+  "GuideOptions": {
+   "used": 5,
+   "excluded": 0,
+   "open": 0
+  },
+  "ImportOptions": {
+   "used": 6,
+   "excluded": 2,
+   "open": 0
+  },
+  "ItemCollection": {
+   "used": 4,
+   "excluded": 1,
+   "open": 0
+  },
+  "KeyframeEase": {
+   "used": 2,
+   "excluded": 0,
+   "open": 0
+  },
+  "Layer": {
+   "used": 36,
+   "excluded": 4,
+   "open": 0
+  },
+  "LayerCollection": {
+   "used": 13,
+   "excluded": 3,
+   "open": 0
+  },
+  "MarkerValue": {
+   "used": 11,
+   "excluded": 0,
+   "open": 0
+  },
+  "MaskPropertyGroup": {
+   "used": 7,
+   "excluded": 0,
+   "open": 0
+  },
+  "OMCollection": {
+   "used": 2,
+   "excluded": 1,
+   "open": 0
+  },
+  "OutputModule": {
+   "used": 10,
+   "excluded": 3,
+   "open": 0
+  },
+  "ParagraphRange": {
+   "used": 2,
+   "excluded": 3,
+   "open": 0
+  },
+  "ParametricMeshLayer": {
+   "used": 0,
+   "excluded": 8,
+   "open": 0
+  },
+  "Preferences": {
+   "used": 6,
+   "excluded": 6,
+   "open": 0
+  },
+  "PreviewOptions": {
+   "used": 0,
+   "excluded": 4,
+   "open": 0
+  },
+  "Project": {
+   "used": 45,
+   "excluded": 26,
+   "open": 0
+  },
+  "Property": {
+   "used": 83,
+   "excluded": 12,
+   "open": 0
+  },
+  "PropertyGroup": {
+   "used": 28,
+   "excluded": 1,
+   "open": 0
+  },
+  "RQItemCollection": {
+   "used": 2,
+   "excluded": 1,
+   "open": 0
+  },
+  "RenderQueue": {
+   "used": 12,
+   "excluded": 2,
+   "open": 0
+  },
+  "RenderQueueItem": {
+   "used": 21,
+   "excluded": 5,
+   "open": 0
+  },
+  "Settings": {
+   "used": 2,
+   "excluded": 1,
+   "open": 0
+  },
+  "Shape": {
+   "used": 4,
+   "excluded": 7,
+   "open": 0
+  },
+  "ShapeLayer": {
+   "used": 0,
+   "excluded": 5,
+   "open": 0
+  },
+  "SolidSource": {
+   "used": 1,
+   "excluded": 0,
+   "open": 0
+  },
+  "TextDocument": {
+   "used": 64,
+   "excluded": 5,
+   "open": 0
+  },
+  "TextLayer": {
+   "used": 0,
+   "excluded": 5,
+   "open": 0
+  },
+  "ThreeDModelLayer": {
+   "used": 0,
+   "excluded": 5,
+   "open": 0
+  },
+  "View": {
+   "used": 3,
+   "excluded": 4,
+   "open": 0
+  },
+  "ViewOptions": {
+   "used": 9,
+   "excluded": 0,
+   "open": 0
+  },
+  "Viewer": {
+   "used": 7,
+   "excluded": 0,
+   "open": 0
+  }
+ },
+ "members": [
+  {
+   "class": "AVLayer",
+   "member": "audioActive",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "AVLayer",
+   "member": "audioActiveAtTime",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "AVLayer",
+   "member": "audioEnabled",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "AVLayer",
+   "member": "blendingMode",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "AVLayer",
+   "member": "calculateTransformFromPoints",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet"
+  },
+  {
+   "class": "AVLayer",
+   "member": "canSetCollapseTransformation",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "AVLayer",
+   "member": "canSetTimeRemapEnabled",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "AVLayer",
+   "member": "collapseTransformation",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "AVLayer",
+   "member": "compPointToSource",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "AVLayer",
+   "member": "effectsActive",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "AVLayer",
+   "member": "frameBlending",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "AVLayer",
+   "member": "frameBlendingType",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "AVLayer",
+   "member": "guideLayer",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "AVLayer",
+   "member": "hasAudio",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "AVLayer",
+   "member": "hasTrackMatte",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "AVLayer",
+   "member": "height",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "AVLayer",
+   "member": "isMaterialSource",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "3D materials and parametric meshes (new in 27.x, unmeasured): not offered yet"
+  },
+  {
+   "class": "AVLayer",
+   "member": "isNameFromSource",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "AVLayer",
+   "member": "isTrackMatte",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "AVLayer",
+   "member": "motionBlur",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "AVLayer",
+   "member": "openInViewer",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "AVLayer",
+   "member": "preserveTransparency",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "AVLayer",
+   "member": "quality",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "AVLayer",
+   "member": "removeTrackMatte",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "AVLayer",
+   "member": "replaceSource",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "AVLayer",
+   "member": "samplingQuality",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "AVLayer",
+   "member": "setTrackMatte",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "AVLayer",
+   "member": "source",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "AVLayer",
+   "member": "sourcePointToComp",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "AVLayer",
+   "member": "sourceRectAtTime",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "AVLayer",
+   "member": "threeDLayer",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "AVLayer",
+   "member": "threeDPerChar",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "AVLayer",
+   "member": "timeRemapEnabled",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "AVLayer",
+   "member": "trackMatteLayer",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "AVLayer",
+   "member": "trackMatteType",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "AVLayer",
+   "member": "width",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Application",
+   "member": "activate",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Application",
+   "member": "activeViewer",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Application",
+   "member": "addEventListener",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "a callback or event: a request is answered once, so nothing is left listening"
+  },
+  {
+   "class": "Application",
+   "member": "annotationHasContent",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "user-interface state of After Effects itself (theme, tooltips, annotation tools, windows)"
+  },
+  {
+   "class": "Application",
+   "member": "annotationToolEnabled",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "user-interface state of After Effects itself (theme, tooltips, annotation tools, windows)"
+  },
+  {
+   "class": "Application",
+   "member": "annotationToolSelected",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "user-interface state of After Effects itself (theme, tooltips, annotation tools, windows)"
+  },
+  {
+   "class": "Application",
+   "member": "appName",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Application",
+   "member": "areToolTipsEnabled",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "user-interface state of After Effects itself (theme, tooltips, annotation tools, windows)"
+  },
+  {
+   "class": "Application",
+   "member": "availableGPUAccelTypes",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Application",
+   "member": "beginSuppressDialogs",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Application",
+   "member": "beginUndoGroup",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Application",
+   "member": "buildName",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Application",
+   "member": "buildNumber",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Application",
+   "member": "cancelTask",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "a callback or event: a request is answered once, so nothing is left listening"
+  },
+  {
+   "class": "Application",
+   "member": "cancelTimeout",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "a callback or event: a request is answered once, so nothing is left listening"
+  },
+  {
+   "class": "Application",
+   "member": "ccUserGuid",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "internal, debug or telemetry data (no use to an edit, may identify the user)"
+  },
+  {
+   "class": "Application",
+   "member": "disableRendering",
+   "kind": "settable",
+   "status": "excluded",
+   "reason": "changes After Effects' own settings or preferences (the bridge reads them, never writes)"
+  },
+  {
+   "class": "Application",
+   "member": "disableScriptingProgressDialog",
+   "kind": "settable",
+   "status": "excluded",
+   "reason": "changes After Effects' own settings or preferences (the bridge reads them, never writes)"
+  },
+  {
+   "class": "Application",
+   "member": "dispatchEvent",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "a callback or event: a request is answered once, so nothing is left listening"
+  },
+  {
+   "class": "Application",
+   "member": "effects",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Application",
+   "member": "endSuppressDialogs",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Application",
+   "member": "endUndoGroup",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Application",
+   "member": "endWatchFolder",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "watch folders and render-engine mode: a render farm set-up, not an edit"
+  },
+  {
+   "class": "Application",
+   "member": "executeCommand",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "menu commands by id: unchecked actions with no read-back"
+  },
+  {
+   "class": "Application",
+   "member": "exitAfterLaunchAndEval",
+   "kind": "settable",
+   "status": "excluded",
+   "reason": "starts, quits or replaces After Effects or its open project (never from an agent)"
+  },
+  {
+   "class": "Application",
+   "member": "exitCode",
+   "kind": "settable",
+   "status": "excluded",
+   "reason": "starts, quits or replaces After Effects or its open project (never from an agent)"
+  },
+  {
+   "class": "Application",
+   "member": "findMenuCommandId",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "menu commands by id: unchecked actions with no read-back"
+  },
+  {
+   "class": "Application",
+   "member": "fonts",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Application",
+   "member": "getAllowedAppThemes",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "user-interface state of After Effects itself (theme, tooltips, annotation tools, windows)"
+  },
+  {
+   "class": "Application",
+   "member": "getAppTheme",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "user-interface state of After Effects itself (theme, tooltips, annotation tools, windows)"
+  },
+  {
+   "class": "Application",
+   "member": "getCCXUserJSONData",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "internal, debug or telemetry data (no use to an edit, may identify the user)"
+  },
+  {
+   "class": "Application",
+   "member": "getDebugDatabase",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "internal, debug or telemetry data (no use to an edit, may identify the user)"
+  },
+  {
+   "class": "Application",
+   "member": "getUseReducedContrast",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "user-interface state of After Effects itself (theme, tooltips, annotation tools, windows)"
+  },
+  {
+   "class": "Application",
+   "member": "getenv",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "internal, debug or telemetry data (no use to an edit, may identify the user)"
+  },
+  {
+   "class": "Application",
+   "member": "hasDebugDatabaseValue",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "internal, debug or telemetry data (no use to an edit, may identify the user)"
+  },
+  {
+   "class": "Application",
+   "member": "injectPresetAnimation",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet"
+  },
+  {
+   "class": "Application",
+   "member": "internalEffects",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "internal, debug or telemetry data (no use to an edit, may identify the user)"
+  },
+  {
+   "class": "Application",
+   "member": "isAnalyticsEnabled",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "internal, debug or telemetry data (no use to an edit, may identify the user)"
+  },
+  {
+   "class": "Application",
+   "member": "isBeta",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Application",
+   "member": "isBetaFeatureEnabled",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "internal, debug or telemetry data (no use to an edit, may identify the user)"
+  },
+  {
+   "class": "Application",
+   "member": "isProfessionalVersion",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Application",
+   "member": "isRenderEngine",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "watch folders and render-engine mode: a render farm set-up, not an edit"
+  },
+  {
+   "class": "Application",
+   "member": "isStagingEnvironment",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "internal, debug or telemetry data (no use to an edit, may identify the user)"
+  },
+  {
+   "class": "Application",
+   "member": "isUISuppressed",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Application",
+   "member": "isWatchFolder",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "watch folders and render-engine mode: a render farm set-up, not an edit"
+  },
+  {
+   "class": "Application",
+   "member": "isoLanguage",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Application",
+   "member": "language",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Application",
+   "member": "log",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "internal, debug or telemetry data (no use to an edit, may identify the user)"
+  },
+  {
+   "class": "Application",
+   "member": "memoryInUse",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Application",
+   "member": "newProject",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "starts, quits or replaces After Effects or its open project (never from an agent)"
+  },
+  {
+   "class": "Application",
+   "member": "newTeamProject",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "Team Projects (cloud collaboration): out of scope"
+  },
+  {
+   "class": "Application",
+   "member": "objectToJSON",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "internal, debug or telemetry data (no use to an edit, may identify the user)"
+  },
+  {
+   "class": "Application",
+   "member": "open",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Application",
+   "member": "openFast",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "starts, quits or replaces After Effects or its open project (never from an agent)"
+  },
+  {
+   "class": "Application",
+   "member": "openTeamProject",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "Team Projects (cloud collaboration): out of scope"
+  },
+  {
+   "class": "Application",
+   "member": "openTemplate",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "starts, quits or replaces After Effects or its open project (never from an agent)"
+  },
+  {
+   "class": "Application",
+   "member": "parseSwatchFile",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet"
+  },
+  {
+   "class": "Application",
+   "member": "pauseWatchFolder",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "watch folders and render-engine mode: a render farm set-up, not an edit"
+  },
+  {
+   "class": "Application",
+   "member": "preferences",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Application",
+   "member": "project",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Application",
+   "member": "purge",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Application",
+   "member": "quit",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Application",
+   "member": "removeDebugDatabaseEntry",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "internal, debug or telemetry data (no use to an edit, may identify the user)"
+  },
+  {
+   "class": "Application",
+   "member": "removeEventListener",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "a callback or event: a request is answered once, so nothing is left listening"
+  },
+  {
+   "class": "Application",
+   "member": "reportErrorOnMissingFrame",
+   "kind": "settable",
+   "status": "excluded",
+   "reason": "changes After Effects' own settings or preferences (the bridge reads them, never writes)"
+  },
+  {
+   "class": "Application",
+   "member": "restart",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Application",
+   "member": "saveProjectOnCrash",
+   "kind": "settable",
+   "status": "excluded",
+   "reason": "changes After Effects' own settings or preferences (the bridge reads them, never writes)"
+  },
+  {
+   "class": "Application",
+   "member": "scheduleTask",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Application",
+   "member": "setAnnotationBrush",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "user-interface state of After Effects itself (theme, tooltips, annotation tools, windows)"
+  },
+  {
+   "class": "Application",
+   "member": "setDebugDatabase",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "internal, debug or telemetry data (no use to an edit, may identify the user)"
+  },
+  {
+   "class": "Application",
+   "member": "setExtensionPersistent",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "starts, quits or replaces After Effects or its open project (never from an agent)"
+  },
+  {
+   "class": "Application",
+   "member": "setMemoryUsageLimits",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "changes After Effects' own settings or preferences (the bridge reads them, never writes)"
+  },
+  {
+   "class": "Application",
+   "member": "setMultiFrameRenderingConfig",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "changes After Effects' own settings or preferences (the bridge reads them, never writes)"
+  },
+  {
+   "class": "Application",
+   "member": "setSavePreferencesOnQuit",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "starts, quits or replaces After Effects or its open project (never from an agent)"
+  },
+  {
+   "class": "Application",
+   "member": "setTimeout",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Application",
+   "member": "settings",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Application",
+   "member": "themeColor",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "user-interface state of After Effects itself (theme, tooltips, annotation tools, windows)"
+  },
+  {
+   "class": "Application",
+   "member": "version",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Application",
+   "member": "watchFolder",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "watch folders and render-engine mode: a render farm set-up, not an edit"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "allCaps",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "applyFill",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "applyStroke",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "autoHyphenate",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "autoKernType",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "autoLeading",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "baselineDirection",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "baselineShift",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "characterEnd",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "an equivalent the plugin uses instead (ranges are given as start / end)"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "characterStart",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "an equivalent the plugin uses instead (ranges are given as start / end)"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "composerEngine",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "digitSet",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "direction",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "endIndent",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "everyLineComposer",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "fauxBold",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "fauxItalic",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "fillColor",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "firstLineIndent",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "font",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "fontBaselineOption",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "fontCapsOption",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "fontFamily",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "fontLocation",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "fontObject",
+   "kind": "settable",
+   "status": "excluded",
+   "reason": "an equivalent the plugin uses instead (fonts by PostScript name)"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "fontSize",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "fontStyle",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "hangingRoman",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "horizontalScale",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "isRangeValid",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "an equivalent the plugin uses instead (the range is checked against the text's length)"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "justification",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "kerning",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "leading",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "leadingType",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "ligature",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "lineJoinType",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "noBreak",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "pasteFrom",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "resetCharStyle",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "resetParagraphStyle",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "smallCaps",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "spaceAfter",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "spaceBefore",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "startIndent",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "strokeColor",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "strokeOverFill",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "strokeWidth",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "subscript",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "superscript",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "text",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "toString",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "tracking",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "tsume",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CharacterRange",
+   "member": "verticalScale",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "activeCamera",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "addGuide",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "applyPreset",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "bgColor",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "comment",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "counters",
+   "kind": "settable",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet"
+  },
+  {
+   "class": "CompItem",
+   "member": "displayStartFrame",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "displayStartTime",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "draft3d",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "dropFrame",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "duplicate",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "duration",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "dynamicLinkGUID",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "internal, debug or telemetry data (no use to an edit, may identify the user)"
+  },
+  {
+   "class": "CompItem",
+   "member": "exportAsMotionGraphicsTemplate",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "measured not to work over UXP on 27.1 b71 (an empty folder, then false or Timeout: export templates by hand)"
+  },
+  {
+   "class": "CompItem",
+   "member": "footageMissing",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "frameBlending",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "frameDuration",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "frameRate",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "frameTime",
+   "kind": "settable",
+   "status": "excluded",
+   "reason": "an equivalent the plugin uses instead (frameDuration)"
+  },
+  {
+   "class": "CompItem",
+   "member": "genAIFootagePathsInWorkArea",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet"
+  },
+  {
+   "class": "CompItem",
+   "member": "getGuideAsObject",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "getMotionGraphicsTemplateControllerName",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "getRenderGUID",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "internal, debug or telemetry data (no use to an edit, may identify the user)"
+  },
+  {
+   "class": "CompItem",
+   "member": "guides",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "hasAudio",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "hasVideo",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "height",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "hideShyLayers",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "id",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "isMediaReplacementCompatible",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet"
+  },
+  {
+   "class": "CompItem",
+   "member": "label",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "layer",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "layers",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "markerProperty",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "motionBlur",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "motionBlurAdaptiveSampleLimit",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "motionBlurSamplesPerFrame",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "motionGraphicsTemplateControllerCount",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "motionGraphicsTemplateName",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "name",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "numLayers",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "openInEssentialGraphics",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "withdrawn as a precaution: it opened a modal error dialog on 12 Dec, after seven runs that passed, and the crash a playback stop had left behind happened under it"
+  },
+  {
+   "class": "CompItem",
+   "member": "openInViewer",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "parentFolder",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "pixelAspect",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "preserveNestedFrameRate",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "preserveNestedResolution",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "proxySource",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "ramPreviewTest",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet"
+  },
+  {
+   "class": "CompItem",
+   "member": "remove",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "removeGuide",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "renderFrame",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet"
+  },
+  {
+   "class": "CompItem",
+   "member": "renderer",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "renderers",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "resolutionFactor",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "saveDraftFrameToPng",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet (ae.frame uses saveFrameToPng)"
+  },
+  {
+   "class": "CompItem",
+   "member": "saveFrameToPng",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "savePreset",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet"
+  },
+  {
+   "class": "CompItem",
+   "member": "selected",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "selectedLayers",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "selectedProperties",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "setGuide",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "setMotionGraphicsControllerName",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "setProxy",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "setProxyToNone",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "setProxyWithPlaceholder",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "setProxyWithSequence",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "setProxyWithSolid",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "shutterAngle",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "shutterPhase",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "time",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "typeName",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "useProxy",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "usedIn",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "width",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "workAreaDuration",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "CompItem",
+   "member": "workAreaStart",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "ComposedLineRange",
+   "member": "characterEnd",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet"
+  },
+  {
+   "class": "ComposedLineRange",
+   "member": "characterRange",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "ComposedLineRange",
+   "member": "characterStart",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet"
+  },
+  {
+   "class": "ComposedLineRange",
+   "member": "isRangeValid",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet"
+  },
+  {
+   "class": "ComposedLineRange",
+   "member": "toString",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "DeferredCall",
+   "member": "duration",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "DeferredCall",
+   "member": "onComplete",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "a callback or event: a request is answered once, so nothing is left listening (render_status reads the queue)"
+  },
+  {
+   "class": "DeferredCall",
+   "member": "onError",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "a callback or event: a request is answered once, so nothing is left listening (render_status reads the queue)"
+  },
+  {
+   "class": "DeferredCall",
+   "member": "wait",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "FileSource",
+   "member": "alphaMode",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "FileSource",
+   "member": "conformFrameRate",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "FileSource",
+   "member": "displayFrameRate",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "FileSource",
+   "member": "fieldSeparationType",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "FileSource",
+   "member": "file",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "FileSource",
+   "member": "guessAlphaMode",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "FileSource",
+   "member": "guessPulldown",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "FileSource",
+   "member": "hasAlpha",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "FileSource",
+   "member": "highQualityFieldSeparation",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "FileSource",
+   "member": "invertAlpha",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "FileSource",
+   "member": "isStill",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "FileSource",
+   "member": "loop",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "FileSource",
+   "member": "missingFootagePath",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "FileSource",
+   "member": "nativeFrameRate",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "FileSource",
+   "member": "premulColor",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "FileSource",
+   "member": "reload",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "FileSource",
+   "member": "removePulldown",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "FolderItem",
+   "member": "addGuide",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "FolderItem",
+   "member": "comment",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "FolderItem",
+   "member": "dynamicLinkGUID",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "internal, debug or telemetry data (no use to an edit, may identify the user)"
+  },
+  {
+   "class": "FolderItem",
+   "member": "getGuideAsObject",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "FolderItem",
+   "member": "guides",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "FolderItem",
+   "member": "id",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "FolderItem",
+   "member": "item",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "FolderItem",
+   "member": "items",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "FolderItem",
+   "member": "label",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "FolderItem",
+   "member": "name",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "FolderItem",
+   "member": "numItems",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "FolderItem",
+   "member": "parentFolder",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "FolderItem",
+   "member": "remove",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "FolderItem",
+   "member": "removeGuide",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "FolderItem",
+   "member": "selected",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "FolderItem",
+   "member": "setGuide",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "FolderItem",
+   "member": "typeName",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Font",
+   "member": "designAxesData",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet (variable fonts)"
+  },
+  {
+   "class": "Font",
+   "member": "designVector",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet (variable fonts)"
+  },
+  {
+   "class": "Font",
+   "member": "designVectorIsDefault",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet (variable fonts)"
+  },
+  {
+   "class": "Font",
+   "member": "familyName",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Font",
+   "member": "familyPrefix",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Font",
+   "member": "fontID",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Font",
+   "member": "fullName",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Font",
+   "member": "hasDesignAxes",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Font",
+   "member": "hasGlyphsFor",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet"
+  },
+  {
+   "class": "Font",
+   "member": "hasSameDict",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet"
+  },
+  {
+   "class": "Font",
+   "member": "isFromAdobeFonts",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Font",
+   "member": "isSubstitute",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Font",
+   "member": "location",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Font",
+   "member": "nativeFamilyName",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Font",
+   "member": "nativeFullName",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Font",
+   "member": "nativeStyleName",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Font",
+   "member": "otherFontsWithSameDict",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet"
+  },
+  {
+   "class": "Font",
+   "member": "postScriptName",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Font",
+   "member": "postScriptNameForDesignVector",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet (variable fonts)"
+  },
+  {
+   "class": "Font",
+   "member": "styleName",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Font",
+   "member": "technology",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Font",
+   "member": "type",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Font",
+   "member": "version",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Font",
+   "member": "writingScripts",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Fonts",
+   "member": "allFonts",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Fonts",
+   "member": "favoriteFontFamilyList",
+   "kind": "settable",
+   "status": "excluded",
+   "reason": "font administration (lists, defaults, sync): changes or reads the user's font setup, not a document"
+  },
+  {
+   "class": "Fonts",
+   "member": "fontServerRevision",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "font administration (lists, defaults, sync): changes or reads the user's font setup, not a document"
+  },
+  {
+   "class": "Fonts",
+   "member": "fontsDuplicateByPostScriptName",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "font administration (lists, defaults, sync): changes or reads the user's font setup, not a document"
+  },
+  {
+   "class": "Fonts",
+   "member": "fontsWithDefaultDesignAxes",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "font administration (lists, defaults, sync): changes or reads the user's font setup, not a document"
+  },
+  {
+   "class": "Fonts",
+   "member": "freezeSyncSubstitutedFonts",
+   "kind": "settable",
+   "status": "excluded",
+   "reason": "font administration (lists, defaults, sync): changes or reads the user's font setup, not a document"
+  },
+  {
+   "class": "Fonts",
+   "member": "getCTScriptForString",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "font administration (lists, defaults, sync): changes or reads the user's font setup, not a document"
+  },
+  {
+   "class": "Fonts",
+   "member": "getDefaultFontForCTScript",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "font administration (lists, defaults, sync): changes or reads the user's font setup, not a document"
+  },
+  {
+   "class": "Fonts",
+   "member": "getFontByID",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "an equivalent the plugin uses instead (fonts by PostScript name)"
+  },
+  {
+   "class": "Fonts",
+   "member": "getFontsByFamilyNameAndStyleName",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Fonts",
+   "member": "getFontsByPostScriptName",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Fonts",
+   "member": "missingOrSubstitutedFonts",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Fonts",
+   "member": "mruFontFamilyList",
+   "kind": "settable",
+   "status": "excluded",
+   "reason": "font administration (lists, defaults, sync): changes or reads the user's font setup, not a document"
+  },
+  {
+   "class": "Fonts",
+   "member": "pollForAndPushNonSystemFontFoldersChanges",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "font administration (lists, defaults, sync): changes or reads the user's font setup, not a document"
+  },
+  {
+   "class": "Fonts",
+   "member": "setDefaultFontForCTScript",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "font administration (lists, defaults, sync): changes or reads the user's font setup, not a document"
+  },
+  {
+   "class": "Fonts",
+   "member": "substitutedFontReplacementMatchPolicy",
+   "kind": "settable",
+   "status": "excluded",
+   "reason": "font administration (lists, defaults, sync): changes or reads the user's font setup, not a document"
+  },
+  {
+   "class": "FootageItem",
+   "member": "addGuide",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "FootageItem",
+   "member": "comment",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "FootageItem",
+   "member": "duration",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "FootageItem",
+   "member": "dynamicLinkGUID",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "internal, debug or telemetry data (no use to an edit, may identify the user)"
+  },
+  {
+   "class": "FootageItem",
+   "member": "file",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "FootageItem",
+   "member": "footageMissing",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "FootageItem",
+   "member": "frameDuration",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "FootageItem",
+   "member": "frameRate",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "FootageItem",
+   "member": "frameTime",
+   "kind": "settable",
+   "status": "excluded",
+   "reason": "an equivalent the plugin uses instead (frameDuration)"
+  },
+  {
+   "class": "FootageItem",
+   "member": "getGuideAsObject",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "FootageItem",
+   "member": "getRenderGUID",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "internal, debug or telemetry data (no use to an edit, may identify the user)"
+  },
+  {
+   "class": "FootageItem",
+   "member": "guides",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "FootageItem",
+   "member": "hasAudio",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "FootageItem",
+   "member": "hasVideo",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "FootageItem",
+   "member": "height",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "FootageItem",
+   "member": "id",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "FootageItem",
+   "member": "isMediaReplacementCompatible",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet"
+  },
+  {
+   "class": "FootageItem",
+   "member": "label",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "FootageItem",
+   "member": "mainSource",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "FootageItem",
+   "member": "name",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "FootageItem",
+   "member": "openInViewer",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "FootageItem",
+   "member": "parentFolder",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "FootageItem",
+   "member": "pixelAspect",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "FootageItem",
+   "member": "proxySource",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "FootageItem",
+   "member": "remove",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "FootageItem",
+   "member": "removeGuide",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "FootageItem",
+   "member": "replace",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "FootageItem",
+   "member": "replaceWithPlaceholder",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "FootageItem",
+   "member": "replaceWithSequence",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "FootageItem",
+   "member": "replaceWithSolid",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "FootageItem",
+   "member": "selected",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "FootageItem",
+   "member": "setGuide",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "FootageItem",
+   "member": "setProxy",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "FootageItem",
+   "member": "setProxyToNone",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "FootageItem",
+   "member": "setProxyWithPlaceholder",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "FootageItem",
+   "member": "setProxyWithSequence",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "FootageItem",
+   "member": "setProxyWithSolid",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "FootageItem",
+   "member": "time",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "FootageItem",
+   "member": "typeName",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "FootageItem",
+   "member": "useProxy",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "FootageItem",
+   "member": "usedIn",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "FootageItem",
+   "member": "width",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "GuideOptions",
+   "member": "color",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "GuideOptions",
+   "member": "orientationType",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "GuideOptions",
+   "member": "pinned",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "GuideOptions",
+   "member": "position",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "GuideOptions",
+   "member": "positionType",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "ImportOptions",
+   "member": "canImportAs",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "ImportOptions",
+   "member": "file",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "ImportOptions",
+   "member": "forceAlphabetical",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "ImportOptions",
+   "member": "importAs",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "ImportOptions",
+   "member": "isFileNameNumbered",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "ImportOptions",
+   "member": "rangeEnd",
+   "kind": "settable",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet (part of an image sequence)"
+  },
+  {
+   "class": "ImportOptions",
+   "member": "rangeStart",
+   "kind": "settable",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet (part of an image sequence)"
+  },
+  {
+   "class": "ImportOptions",
+   "member": "sequence",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "ItemCollection",
+   "member": "addComp",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "ItemCollection",
+   "member": "addFolder",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "ItemCollection",
+   "member": "itemByID",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "ItemCollection",
+   "member": "length",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "ItemCollection",
+   "member": "private_itemAtIndex",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "internal, debug or telemetry data (no use to an edit, may identify the user)"
+  },
+  {
+   "class": "KeyframeEase",
+   "member": "influence",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "KeyframeEase",
+   "member": "speed",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Layer",
+   "member": "activeAtTime",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Layer",
+   "member": "addGuide",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Layer",
+   "member": "adjustmentLayer",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Layer",
+   "member": "applyPreset",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Layer",
+   "member": "autoOrient",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Layer",
+   "member": "comment",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Layer",
+   "member": "containingComp",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Layer",
+   "member": "copyToComp",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Layer",
+   "member": "doSceneEditDetection",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet"
+  },
+  {
+   "class": "Layer",
+   "member": "environmentLayer",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Layer",
+   "member": "getGuideAsObject",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Layer",
+   "member": "getRenderGUID",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "internal, debug or telemetry data (no use to an edit, may identify the user)"
+  },
+  {
+   "class": "Layer",
+   "member": "guides",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Layer",
+   "member": "hasVideo",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Layer",
+   "member": "id",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Layer",
+   "member": "inPoint",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Layer",
+   "member": "index",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Layer",
+   "member": "isNameSet",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Layer",
+   "member": "label",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Layer",
+   "member": "lightSource",
+   "kind": "settable",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet"
+  },
+  {
+   "class": "Layer",
+   "member": "lightType",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Layer",
+   "member": "locked",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Layer",
+   "member": "moveAfter",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Layer",
+   "member": "moveBefore",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Layer",
+   "member": "moveToBeginning",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Layer",
+   "member": "moveToEnd",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Layer",
+   "member": "nullLayer",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Layer",
+   "member": "outPoint",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Layer",
+   "member": "parent",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Layer",
+   "member": "removeGuide",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Layer",
+   "member": "savePreset",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet"
+  },
+  {
+   "class": "Layer",
+   "member": "selectedProperties",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Layer",
+   "member": "setGuide",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Layer",
+   "member": "setParentWithJump",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Layer",
+   "member": "shy",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Layer",
+   "member": "solo",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Layer",
+   "member": "splitLayer",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Layer",
+   "member": "startTime",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Layer",
+   "member": "stretch",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Layer",
+   "member": "time",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "LayerCollection",
+   "member": "add",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "LayerCollection",
+   "member": "addBoxText",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "LayerCollection",
+   "member": "addCamera",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "LayerCollection",
+   "member": "addLight",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "LayerCollection",
+   "member": "addNull",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "LayerCollection",
+   "member": "addParametricMesh",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "3D materials and parametric meshes (new in 27.x, unmeasured): not offered yet"
+  },
+  {
+   "class": "LayerCollection",
+   "member": "addShape",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "LayerCollection",
+   "member": "addSolid",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "LayerCollection",
+   "member": "addText",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "LayerCollection",
+   "member": "addVerticalBoxText",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "LayerCollection",
+   "member": "addVerticalText",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "LayerCollection",
+   "member": "byIndex",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "an equivalent the plugin uses instead (CompItem#layer)"
+  },
+  {
+   "class": "LayerCollection",
+   "member": "byName",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "LayerCollection",
+   "member": "length",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "LayerCollection",
+   "member": "precompose",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "LayerCollection",
+   "member": "relativeTo",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet"
+  },
+  {
+   "class": "MarkerValue",
+   "member": "chapter",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "MarkerValue",
+   "member": "comment",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "MarkerValue",
+   "member": "cuePointName",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "MarkerValue",
+   "member": "duration",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "MarkerValue",
+   "member": "eventCuePoint",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "MarkerValue",
+   "member": "frameTarget",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "MarkerValue",
+   "member": "getParameters",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "MarkerValue",
+   "member": "label",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "MarkerValue",
+   "member": "protectedRegion",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "MarkerValue",
+   "member": "setParameters",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "MarkerValue",
+   "member": "url",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "MaskPropertyGroup",
+   "member": "color",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "MaskPropertyGroup",
+   "member": "inverted",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "MaskPropertyGroup",
+   "member": "locked",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "MaskPropertyGroup",
+   "member": "maskFeatherFalloff",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "MaskPropertyGroup",
+   "member": "maskMode",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "MaskPropertyGroup",
+   "member": "maskMotionBlur",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "MaskPropertyGroup",
+   "member": "rotoBezier",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "OMCollection",
+   "member": "add",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "OMCollection",
+   "member": "getByIndex",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "an equivalent the plugin uses instead (RenderQueueItem#outputModule)"
+  },
+  {
+   "class": "OMCollection",
+   "member": "length",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "OutputModule",
+   "member": "applyTemplate",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "OutputModule",
+   "member": "file",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "OutputModule",
+   "member": "getSetting",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "OutputModule",
+   "member": "getSettings",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "OutputModule",
+   "member": "includeSourceXMP",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "OutputModule",
+   "member": "name",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "OutputModule",
+   "member": "normalizeSettings",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet"
+  },
+  {
+   "class": "OutputModule",
+   "member": "postRenderAction",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "OutputModule",
+   "member": "remove",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "OutputModule",
+   "member": "saveAsTemplate",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "changes After Effects' own settings or preferences (the bridge reads them, never writes) (the template list)"
+  },
+  {
+   "class": "OutputModule",
+   "member": "setSetting",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "an equivalent the plugin uses instead (setSettings)"
+  },
+  {
+   "class": "OutputModule",
+   "member": "setSettings",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "OutputModule",
+   "member": "templates",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "ParagraphRange",
+   "member": "characterEnd",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet"
+  },
+  {
+   "class": "ParagraphRange",
+   "member": "characterRange",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "ParagraphRange",
+   "member": "characterStart",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet"
+  },
+  {
+   "class": "ParagraphRange",
+   "member": "isRangeValid",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet"
+  },
+  {
+   "class": "ParagraphRange",
+   "member": "toString",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "ParametricMeshLayer",
+   "member": "addAllMaterialOverrides",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "3D materials and parametric meshes (new in 27.x, unmeasured): not offered yet"
+  },
+  {
+   "class": "ParametricMeshLayer",
+   "member": "canAddOrRemoveMaterialOverride",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "3D materials and parametric meshes (new in 27.x, unmeasured): not offered yet"
+  },
+  {
+   "class": "ParametricMeshLayer",
+   "member": "getAvailableMaterialSources",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "3D materials and parametric meshes (new in 27.x, unmeasured): not offered yet"
+  },
+  {
+   "class": "ParametricMeshLayer",
+   "member": "materialAssignment",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "3D materials and parametric meshes (new in 27.x, unmeasured): not offered yet"
+  },
+  {
+   "class": "ParametricMeshLayer",
+   "member": "materialAssignmentCount",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "3D materials and parametric meshes (new in 27.x, unmeasured): not offered yet"
+  },
+  {
+   "class": "ParametricMeshLayer",
+   "member": "parametricBevelOptions",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "3D materials and parametric meshes (new in 27.x, unmeasured): not offered yet"
+  },
+  {
+   "class": "ParametricMeshLayer",
+   "member": "parametricMeshOptions",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "3D materials and parametric meshes (new in 27.x, unmeasured): not offered yet"
+  },
+  {
+   "class": "ParametricMeshLayer",
+   "member": "parametricMeshType",
+   "kind": "settable",
+   "status": "excluded",
+   "reason": "3D materials and parametric meshes (new in 27.x, unmeasured): not offered yet"
+  },
+  {
+   "class": "Preferences",
+   "member": "deletePref",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "changes After Effects' own settings or preferences (the bridge reads them, never writes)"
+  },
+  {
+   "class": "Preferences",
+   "member": "getPrefAsBool",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Preferences",
+   "member": "getPrefAsFloat",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Preferences",
+   "member": "getPrefAsLong",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Preferences",
+   "member": "getPrefAsString",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Preferences",
+   "member": "havePref",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Preferences",
+   "member": "reload",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Preferences",
+   "member": "savePrefAsBool",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "changes After Effects' own settings or preferences (the bridge reads them, never writes)"
+  },
+  {
+   "class": "Preferences",
+   "member": "savePrefAsFloat",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "changes After Effects' own settings or preferences (the bridge reads them, never writes)"
+  },
+  {
+   "class": "Preferences",
+   "member": "savePrefAsLong",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "changes After Effects' own settings or preferences (the bridge reads them, never writes)"
+  },
+  {
+   "class": "Preferences",
+   "member": "savePrefAsString",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "changes After Effects' own settings or preferences (the bridge reads them, never writes)"
+  },
+  {
+   "class": "Preferences",
+   "member": "saveToDisk",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "changes After Effects' own settings or preferences (the bridge reads them, never writes)"
+  },
+  {
+   "class": "PreviewOptions",
+   "member": "altMode",
+   "kind": "settable",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet"
+  },
+  {
+   "class": "PreviewOptions",
+   "member": "fullScreen",
+   "kind": "settable",
+   "status": "excluded",
+   "reason": "crashes After Effects 27.1 b71: within 2 s of stopPlayback, 5 times in 86 on a 12-layer comp (12-13 Dec 2026); preview by hand"
+  },
+  {
+   "class": "PreviewOptions",
+   "member": "loopMode",
+   "kind": "settable",
+   "status": "excluded",
+   "reason": "crashes After Effects 27.1 b71: within 2 s of stopPlayback, 5 times in 86 on a 12-layer comp (12-13 Dec 2026); preview by hand"
+  },
+  {
+   "class": "PreviewOptions",
+   "member": "playMode",
+   "kind": "settable",
+   "status": "excluded",
+   "reason": "crashes After Effects 27.1 b71: within 2 s of stopPlayback, 5 times in 86 on a 12-layer comp (12-13 Dec 2026); preview by hand"
+  },
+  {
+   "class": "Project",
+   "member": "activeItem",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Project",
+   "member": "autoFixExpressions",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Project",
+   "member": "bitsPerChannel",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Project",
+   "member": "close",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Project",
+   "member": "closeTeamProject",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "Team Projects (cloud collaboration): out of scope"
+  },
+  {
+   "class": "Project",
+   "member": "colorManagementSystem",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Project",
+   "member": "compensateForSceneReferredProfiles",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Project",
+   "member": "consolidateFootage",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Project",
+   "member": "convertTeamProjectToProject",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "Team Projects (cloud collaboration): out of scope"
+  },
+  {
+   "class": "Project",
+   "member": "createComp",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "an equivalent the plugin uses instead (ItemCollection#addComp)"
+  },
+  {
+   "class": "Project",
+   "member": "dirty",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Project",
+   "member": "displayStartFrame",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Project",
+   "member": "expressionEngine",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Project",
+   "member": "feetFramesFilmType",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Project",
+   "member": "file",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Project",
+   "member": "footageTimecodeDisplayStartType",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Project",
+   "member": "framesCountType",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Project",
+   "member": "framesUseFeetFrames",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Project",
+   "member": "generatedContentPath",
+   "kind": "settable",
+   "status": "excluded",
+   "reason": "changes After Effects' own settings or preferences (the bridge reads them, never writes)"
+  },
+  {
+   "class": "Project",
+   "member": "generatedContentUsedFallback",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet"
+  },
+  {
+   "class": "Project",
+   "member": "gpuAccelType",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Project",
+   "member": "importFile",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Project",
+   "member": "importFileWithDialog",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "opens a dialog (the bridge runs without one)"
+  },
+  {
+   "class": "Project",
+   "member": "importPlaceholder",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Project",
+   "member": "isAnyTeamProjectOpen",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "Team Projects (cloud collaboration): out of scope"
+  },
+  {
+   "class": "Project",
+   "member": "isLoggedInToTeamProject",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "Team Projects (cloud collaboration): out of scope"
+  },
+  {
+   "class": "Project",
+   "member": "isResolveCommandEnabled",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "Team Projects (cloud collaboration): out of scope"
+  },
+  {
+   "class": "Project",
+   "member": "isShareCommandEnabled",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "Team Projects (cloud collaboration): out of scope"
+  },
+  {
+   "class": "Project",
+   "member": "isSyncCommandEnabled",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "Team Projects (cloud collaboration): out of scope"
+  },
+  {
+   "class": "Project",
+   "member": "isTeamProjectEnabled",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "Team Projects (cloud collaboration): out of scope"
+  },
+  {
+   "class": "Project",
+   "member": "isTeamProjectOpen",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "Team Projects (cloud collaboration): out of scope"
+  },
+  {
+   "class": "Project",
+   "member": "item",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Project",
+   "member": "itemByID",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Project",
+   "member": "items",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Project",
+   "member": "layerByID",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Project",
+   "member": "linearBlending",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Project",
+   "member": "linearizeWorkingSpace",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Project",
+   "member": "listColorProfiles",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Project",
+   "member": "listTeamProjects",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "Team Projects (cloud collaboration): out of scope"
+  },
+  {
+   "class": "Project",
+   "member": "lutInterpolationMethod",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Project",
+   "member": "newTeamProject",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "Team Projects (cloud collaboration): out of scope"
+  },
+  {
+   "class": "Project",
+   "member": "numItems",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Project",
+   "member": "ocioConfigurationFile",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Project",
+   "member": "openTeamProject",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "Team Projects (cloud collaboration): out of scope"
+  },
+  {
+   "class": "Project",
+   "member": "placeAsset",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet"
+  },
+  {
+   "class": "Project",
+   "member": "queryGeneratedContentLocationNoDialog",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet"
+  },
+  {
+   "class": "Project",
+   "member": "reduceProject",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Project",
+   "member": "removeUnusedFootage",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Project",
+   "member": "renderQueue",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Project",
+   "member": "replaceFont",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Project",
+   "member": "resolveConflict",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "Team Projects (cloud collaboration): out of scope"
+  },
+  {
+   "class": "Project",
+   "member": "revision",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Project",
+   "member": "rootFolder",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Project",
+   "member": "save",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Project",
+   "member": "saveWithDialog",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "opens a dialog (the bridge runs without one)"
+  },
+  {
+   "class": "Project",
+   "member": "selection",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Project",
+   "member": "serializeToXML",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet"
+  },
+  {
+   "class": "Project",
+   "member": "setDefaultImportFolder",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Project",
+   "member": "shareTeamProject",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "Team Projects (cloud collaboration): out of scope"
+  },
+  {
+   "class": "Project",
+   "member": "showWindow",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "user-interface state of After Effects itself (theme, tooltips, annotation tools, windows)"
+  },
+  {
+   "class": "Project",
+   "member": "stockScratchDiskPath",
+   "kind": "settable",
+   "status": "excluded",
+   "reason": "changes After Effects' own settings or preferences (the bridge reads them, never writes)"
+  },
+  {
+   "class": "Project",
+   "member": "syncTeamProject",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "Team Projects (cloud collaboration): out of scope"
+  },
+  {
+   "class": "Project",
+   "member": "telemetryGuid",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "internal, debug or telemetry data (no use to an edit, may identify the user)"
+  },
+  {
+   "class": "Project",
+   "member": "textSelection",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Project",
+   "member": "timeDisplayType",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Project",
+   "member": "toolType",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Project",
+   "member": "transparencyGridThumbnails",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Project",
+   "member": "usedFonts",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Project",
+   "member": "workingGamma",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Project",
+   "member": "workingSpace",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Project",
+   "member": "xmpPacket",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "LayerInputStageType",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet"
+  },
+  {
+   "class": "Property",
+   "member": "active",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "addKey",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "addToMotionGraphicsTemplate",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "addToMotionGraphicsTemplateAs",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "alternateSource",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet (Essential Graphics media replacement)"
+  },
+  {
+   "class": "Property",
+   "member": "canAddToMotionGraphicsTemplate",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "canSetAlternateSource",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet (Essential Graphics media replacement)"
+  },
+  {
+   "class": "Property",
+   "member": "canSetEnabled",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "canSetExpression",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "canVaryOverTime",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "dimensionsSeparated",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "duplicate",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "elided",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "enabled",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "essentialPropertySource",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet"
+  },
+  {
+   "class": "Property",
+   "member": "expression",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "expressionEnabled",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "expressionError",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "getInputStageCycleSafeLimit",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet"
+  },
+  {
+   "class": "Property",
+   "member": "getSeparationFollower",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "hasMax",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "hasMin",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "inputLayerAndStage",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet"
+  },
+  {
+   "class": "Property",
+   "member": "isDropdownEffect",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "isEffect",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "isInterpolationTypeValid",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "isMask",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "isMissing",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "isModified",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "isPseudoEffect",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "isSeparationFollower",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "isSeparationLeader",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "isSpatial",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "isTimeVarying",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "keyInInterpolationType",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "keyInSpatialTangent",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "keyInTemporalEase",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "keyLabel",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "keyOutInterpolationType",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "keyOutSpatialTangent",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "keyOutTemporalEase",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "keyRoving",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "keySelected",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "keySpatialAutoBezier",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "keySpatialContinuous",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "keyTemporalAutoBezier",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "keyTemporalContinuous",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "keyTime",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "keyValue",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "layerInputStage",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet"
+  },
+  {
+   "class": "Property",
+   "member": "matchName",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "maxValue",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "mediaReplacementScaleMode",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet"
+  },
+  {
+   "class": "Property",
+   "member": "minValue",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "moveTo",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "name",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "nearestKeyIndex",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "an equivalent the plugin uses instead (keys are addressed by time, half a frame either way)"
+  },
+  {
+   "class": "Property",
+   "member": "numKeys",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "parentProperty",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "pluginGPUCompatibility",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "propertyDepth",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "propertyGroup",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "propertyIndex",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "propertyParameters",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "propertyType",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "propertyValueType",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "remove",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "removeKey",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "selected",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "selectedKeys",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "separationDimension",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "separationLeader",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "setAlternateSource",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet (Essential Graphics media replacement)"
+  },
+  {
+   "class": "Property",
+   "member": "setInputLayerAndStage",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet"
+  },
+  {
+   "class": "Property",
+   "member": "setInterpolationTypeAtKey",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "setLabelAtKey",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "setLayerInputStage",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet"
+  },
+  {
+   "class": "Property",
+   "member": "setPropertyParameters",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "setRovingAtKey",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "setSelectedAtKey",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "setSpatialAutoBezierAtKey",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "setSpatialContinuousAtKey",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "setSpatialTangentsAtKey",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "setTemporalAutoBezierAtKey",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "setTemporalContinuousAtKey",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "setTemporalEaseAtKey",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "setValue",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "setValueAtKey",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "setValueAtTime",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "setValuesAtTimes",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "unitsText",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "value",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "valueAtTime",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Property",
+   "member": "valueText",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "PropertyGroup",
+   "member": "active",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "PropertyGroup",
+   "member": "addProperty",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "PropertyGroup",
+   "member": "addToMotionGraphicsTemplate",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "PropertyGroup",
+   "member": "addToMotionGraphicsTemplateAs",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "PropertyGroup",
+   "member": "addVariableFontAxis",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet"
+  },
+  {
+   "class": "PropertyGroup",
+   "member": "canAddProperty",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "PropertyGroup",
+   "member": "canAddToMotionGraphicsTemplate",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "PropertyGroup",
+   "member": "canSetEnabled",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "PropertyGroup",
+   "member": "duplicate",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "PropertyGroup",
+   "member": "elided",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "PropertyGroup",
+   "member": "enabled",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "PropertyGroup",
+   "member": "isEffect",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "PropertyGroup",
+   "member": "isMask",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "PropertyGroup",
+   "member": "isMissing",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "PropertyGroup",
+   "member": "isModified",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "PropertyGroup",
+   "member": "isPseudoEffect",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "PropertyGroup",
+   "member": "matchName",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "PropertyGroup",
+   "member": "moveTo",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "PropertyGroup",
+   "member": "name",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "PropertyGroup",
+   "member": "numProperties",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "PropertyGroup",
+   "member": "parentProperty",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "PropertyGroup",
+   "member": "pluginGPUCompatibility",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "PropertyGroup",
+   "member": "property",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "PropertyGroup",
+   "member": "propertyDepth",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "PropertyGroup",
+   "member": "propertyGroup",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "PropertyGroup",
+   "member": "propertyIndex",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "PropertyGroup",
+   "member": "propertyType",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "PropertyGroup",
+   "member": "remove",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "PropertyGroup",
+   "member": "selected",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "RQItemCollection",
+   "member": "add",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "RQItemCollection",
+   "member": "getByIndex",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "an equivalent the plugin uses instead (RenderQueue#item)"
+  },
+  {
+   "class": "RQItemCollection",
+   "member": "length",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "RenderQueue",
+   "member": "canQueueInAME",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "RenderQueue",
+   "member": "firstError",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "RenderQueue",
+   "member": "item",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "RenderQueue",
+   "member": "items",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "RenderQueue",
+   "member": "lastError",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "RenderQueue",
+   "member": "numItems",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "RenderQueue",
+   "member": "pauseRendering",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "RenderQueue",
+   "member": "queueInAME",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "reaches the user's Media Encoder queue (ae.render renders in After Effects)"
+  },
+  {
+   "class": "RenderQueue",
+   "member": "queueNotify",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "RenderQueue",
+   "member": "render",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "RenderQueue",
+   "member": "renderAsync",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "RenderQueue",
+   "member": "rendering",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "RenderQueue",
+   "member": "showWindow",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "user-interface state of After Effects itself (theme, tooltips, annotation tools, windows)"
+  },
+  {
+   "class": "RenderQueue",
+   "member": "stopRendering",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "RenderQueueItem",
+   "member": "applyTemplate",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "RenderQueueItem",
+   "member": "comment",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "RenderQueueItem",
+   "member": "comp",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "RenderQueueItem",
+   "member": "duplicate",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "RenderQueueItem",
+   "member": "elapsedSeconds",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "RenderQueueItem",
+   "member": "getSetting",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "RenderQueueItem",
+   "member": "getSettings",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "RenderQueueItem",
+   "member": "logType",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "RenderQueueItem",
+   "member": "numOutputModules",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "RenderQueueItem",
+   "member": "onComplete",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "a callback or event: a request is answered once, so nothing is left listening"
+  },
+  {
+   "class": "RenderQueueItem",
+   "member": "onReorder",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "a callback or event: a request is answered once, so nothing is left listening"
+  },
+  {
+   "class": "RenderQueueItem",
+   "member": "onStatus",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "a callback or event: a request is answered once, so nothing is left listening"
+  },
+  {
+   "class": "RenderQueueItem",
+   "member": "outputModule",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "RenderQueueItem",
+   "member": "outputModules",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "RenderQueueItem",
+   "member": "queueItemNotify",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "RenderQueueItem",
+   "member": "remove",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "RenderQueueItem",
+   "member": "render",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "RenderQueueItem",
+   "member": "saveAsTemplate",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "changes After Effects' own settings or preferences (the bridge reads them, never writes) (the template list)"
+  },
+  {
+   "class": "RenderQueueItem",
+   "member": "setSetting",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "an equivalent the plugin uses instead (setSettings)"
+  },
+  {
+   "class": "RenderQueueItem",
+   "member": "setSettings",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "RenderQueueItem",
+   "member": "skipFrames",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "RenderQueueItem",
+   "member": "startTime",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "RenderQueueItem",
+   "member": "status",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "RenderQueueItem",
+   "member": "templates",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "RenderQueueItem",
+   "member": "timeSpanDuration",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "RenderQueueItem",
+   "member": "timeSpanStart",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Settings",
+   "member": "getSetting",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Settings",
+   "member": "haveSetting",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Settings",
+   "member": "saveSetting",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "changes After Effects' own settings or preferences (the bridge reads them, never writes)"
+  },
+  {
+   "class": "Shape",
+   "member": "closed",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Shape",
+   "member": "featherInterps",
+   "kind": "settable",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet (mask feather points)"
+  },
+  {
+   "class": "Shape",
+   "member": "featherRadii",
+   "kind": "settable",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet (mask feather points)"
+  },
+  {
+   "class": "Shape",
+   "member": "featherRelCornerAngles",
+   "kind": "settable",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet (mask feather points)"
+  },
+  {
+   "class": "Shape",
+   "member": "featherRelSegLocs",
+   "kind": "settable",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet (mask feather points)"
+  },
+  {
+   "class": "Shape",
+   "member": "featherSegLocs",
+   "kind": "settable",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet (mask feather points)"
+  },
+  {
+   "class": "Shape",
+   "member": "featherTensions",
+   "kind": "settable",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet (mask feather points)"
+  },
+  {
+   "class": "Shape",
+   "member": "featherTypes",
+   "kind": "settable",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet (mask feather points)"
+  },
+  {
+   "class": "Shape",
+   "member": "inTangents",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Shape",
+   "member": "outTangents",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Shape",
+   "member": "vertices",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "ShapeLayer",
+   "member": "addAllMaterialOverrides",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "3D materials and parametric meshes (new in 27.x, unmeasured): not offered yet"
+  },
+  {
+   "class": "ShapeLayer",
+   "member": "canAddOrRemoveMaterialOverride",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "3D materials and parametric meshes (new in 27.x, unmeasured): not offered yet"
+  },
+  {
+   "class": "ShapeLayer",
+   "member": "getAvailableMaterialSources",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "3D materials and parametric meshes (new in 27.x, unmeasured): not offered yet"
+  },
+  {
+   "class": "ShapeLayer",
+   "member": "materialAssignment",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "3D materials and parametric meshes (new in 27.x, unmeasured): not offered yet"
+  },
+  {
+   "class": "ShapeLayer",
+   "member": "materialAssignmentCount",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "3D materials and parametric meshes (new in 27.x, unmeasured): not offered yet"
+  },
+  {
+   "class": "SolidSource",
+   "member": "color",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "allCaps",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "applyFill",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "applyStroke",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "autoHyphenate",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "autoKernType",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "autoLeading",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "baselineDirection",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "baselineLocs",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "baselineShift",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "boxAutoFitPolicy",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "boxFirstBaselineAlignment",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "boxFirstBaselineAlignmentMinimum",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "boxInsetSpacing",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "boxOverflow",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "boxText",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "boxTextPos",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "boxTextSize",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "boxVerticalAlignment",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "characterRange",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "composedLineCharacterIndexesAt",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet"
+  },
+  {
+   "class": "TextDocument",
+   "member": "composedLineCount",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "composedLineRange",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet"
+  },
+  {
+   "class": "TextDocument",
+   "member": "composerEngine",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "digitSet",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "direction",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "endIndent",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "everyLineComposer",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "fauxBold",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "fauxItalic",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "fillColor",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "firstLineIndent",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "font",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "fontBaselineOption",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "fontCapsOption",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "fontFamily",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "fontLocation",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "fontObject",
+   "kind": "settable",
+   "status": "excluded",
+   "reason": "an equivalent the plugin uses instead (fonts by PostScript name)"
+  },
+  {
+   "class": "TextDocument",
+   "member": "fontSize",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "fontStyle",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "hangingRoman",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "horizontalScale",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "justification",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "kerning",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "leading",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "leadingType",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "ligature",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "lineJoinType",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "lineOrientation",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "noBreak",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "paragraphCharacterIndexesAt",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet"
+  },
+  {
+   "class": "TextDocument",
+   "member": "paragraphCount",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "paragraphRange",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet"
+  },
+  {
+   "class": "TextDocument",
+   "member": "pointText",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "resetCharStyle",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "resetParagraphStyle",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "smallCaps",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "spaceAfter",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "spaceBefore",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "startIndent",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "strokeColor",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "strokeOverFill",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "strokeWidth",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "subscript",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "superscript",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "text",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "toString",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "tracking",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "tsume",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "TextDocument",
+   "member": "verticalScale",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "TextLayer",
+   "member": "addAllMaterialOverrides",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "3D materials and parametric meshes (new in 27.x, unmeasured): not offered yet"
+  },
+  {
+   "class": "TextLayer",
+   "member": "canAddOrRemoveMaterialOverride",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "3D materials and parametric meshes (new in 27.x, unmeasured): not offered yet"
+  },
+  {
+   "class": "TextLayer",
+   "member": "getAvailableMaterialSources",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "3D materials and parametric meshes (new in 27.x, unmeasured): not offered yet"
+  },
+  {
+   "class": "TextLayer",
+   "member": "materialAssignment",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "3D materials and parametric meshes (new in 27.x, unmeasured): not offered yet"
+  },
+  {
+   "class": "TextLayer",
+   "member": "materialAssignmentCount",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "3D materials and parametric meshes (new in 27.x, unmeasured): not offered yet"
+  },
+  {
+   "class": "ThreeDModelLayer",
+   "member": "addAllMaterialOverrides",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "3D materials and parametric meshes (new in 27.x, unmeasured): not offered yet"
+  },
+  {
+   "class": "ThreeDModelLayer",
+   "member": "canAddOrRemoveMaterialOverride",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "3D materials and parametric meshes (new in 27.x, unmeasured): not offered yet"
+  },
+  {
+   "class": "ThreeDModelLayer",
+   "member": "getAvailableMaterialSources",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "3D materials and parametric meshes (new in 27.x, unmeasured): not offered yet"
+  },
+  {
+   "class": "ThreeDModelLayer",
+   "member": "materialAssignment",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "3D materials and parametric meshes (new in 27.x, unmeasured): not offered yet"
+  },
+  {
+   "class": "ThreeDModelLayer",
+   "member": "materialAssignmentCount",
+   "kind": "readonly",
+   "status": "excluded",
+   "reason": "3D materials and parametric meshes (new in 27.x, unmeasured): not offered yet"
+  },
+  {
+   "class": "View",
+   "member": "active",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "View",
+   "member": "onSync",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "a callback or event: a request is answered once, so nothing is left listening"
+  },
+  {
+   "class": "View",
+   "member": "options",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "View",
+   "member": "saveBlittedImageToPng",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "signature undocumented in Adobe's public UXP reference and not measured: not offered yet (needs 4 arguments; ae.frame renders frames)"
+  },
+  {
+   "class": "View",
+   "member": "setActive",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "View",
+   "member": "startPlayback",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "crashes After Effects 27.1 b71: within 2 s of stopPlayback, 5 times in 86 on a 12-layer comp (12-13 Dec 2026); preview by hand"
+  },
+  {
+   "class": "View",
+   "member": "stopPlayback",
+   "kind": "method",
+   "status": "excluded",
+   "reason": "crashes After Effects 27.1 b71: within 2 s of stopPlayback, 5 times in 86 on a 12-layer comp (12-13 Dec 2026); preview by hand"
+  },
+  {
+   "class": "ViewOptions",
+   "member": "channels",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "ViewOptions",
+   "member": "checkerboards",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "ViewOptions",
+   "member": "exposure",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "ViewOptions",
+   "member": "fastPreview",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "ViewOptions",
+   "member": "guidesLocked",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "ViewOptions",
+   "member": "guidesSnap",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "ViewOptions",
+   "member": "guidesVisibility",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "ViewOptions",
+   "member": "rulers",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "ViewOptions",
+   "member": "zoom",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Viewer",
+   "member": "active",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Viewer",
+   "member": "activeViewIndex",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Viewer",
+   "member": "maximized",
+   "kind": "settable",
+   "status": "used"
+  },
+  {
+   "class": "Viewer",
+   "member": "numViews",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Viewer",
+   "member": "setActive",
+   "kind": "method",
+   "status": "used"
+  },
+  {
+   "class": "Viewer",
+   "member": "type",
+   "kind": "readonly",
+   "status": "used"
+  },
+  {
+   "class": "Viewer",
+   "member": "views",
+   "kind": "readonly",
+   "status": "used"
+  }
+ ]
+}

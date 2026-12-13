@@ -35,10 +35,10 @@ FROZEN_SKILL_HEAD = (
     "read transcripts, export frames / contact sheets / OTIO, import media into bins, place clips or sentence-level "
     "cuts, execute a JSON edit plan (B-roll, graphics), scale clips to fit/fill, interpret footage frame rates, add "
     "timeline markers, remove clips, or assemble a rough cut / best-take edit from talking-head footage. Requires "
-    "the broker running and the Agent Bridge UXP panel loaded in Premiere.\n"
+    "the broker running and the Video Agent Bridge UXP panel loaded in Premiere.\n"
     "---\n"
     "\n"
-    "# Premiere Pro Agent Bridge (v0.3.3)\n"
+    "# Video Agent Bridge (v0.3.3)\n"
     "\n"
     "Control a live Premiere Pro session via CLI. Architecture: `python ppro.py <action>`\n"
     "\u2192 local broker (127.0.0.1:8017) \u2192 UXP panel inside Premiere. Every command prints\n"
@@ -49,13 +49,13 @@ FROZEN_SKILL_HEAD = (
     "## Preconditions (check before anything else)\n"
 )
 FROZEN_AGENTS_HEAD = (
-    "# Agent instructions: Premiere Pro Agent Bridge\n"
+    "# Agent instructions: Video Agent Bridge\n"
     "\n"
     "This file follows the AGENTS.md convention (read by Codex and other coding agents).\n"
     "Claude Code users: the same content is packaged as a skill at `.claude/skills/ppro-bridge/SKILL.md` and is "
     "loaded automatically.\n"
     "\n"
-    "# Premiere Pro Agent Bridge (v0.3.3)\n"
+    "# Video Agent Bridge (v0.3.3)\n"
     "\n"
     "Control a live Premiere Pro session via CLI. Architecture: `python ppro.py <action>`\n"
     "\u2192 local broker (127.0.0.1:8017) \u2192 UXP panel inside Premiere. Every command prints\n"
@@ -84,11 +84,11 @@ name: ppro-bridge
 description: Example skill.
 ---
 
-# Premiere Pro Agent Bridge (v0.0.1)
+# Video Agent Bridge (v0.0.1)
 
 Body text mentioning v0.0.1 stays as it is.
 """
-README = """# Premiere Pro Agent Bridge
+README = """# Video Agent Bridge
 
 > **Status: experimental (v0.0.1).** Tested on one build.
 
@@ -131,7 +131,7 @@ class AgentsRule(unittest.TestCase):
 
     def test_header_is_four_lines(self):
         self.assertEqual(sv.AGENTS_HEADER.count("\n"), 4)
-        self.assertTrue(sv.AGENTS_HEADER.startswith("# Agent instructions: Premiere Pro Agent Bridge\n\n"))
+        self.assertTrue(sv.AGENTS_HEADER.startswith("# Agent instructions: Video Agent Bridge\n\n"))
 
     def test_crlf_and_bom_are_normalised(self):
         skill = "\ufeff---\r\nname: x\r\n---\r\n\r\n# T\r\nline\r\n"

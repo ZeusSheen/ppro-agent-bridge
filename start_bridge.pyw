@@ -1,4 +1,4 @@
-"""Start the Premiere Agent Bridge for the panel's Start bridge button when UXP will not open start_bridge.bat.
+"""Start the Video Agent Bridge for the panel's Start bridge button when UXP will not open start_bridge.bat.
 
 The panel opens files with UXP's shell.openPath, which may refuse a .bat; Windows runs a .pyw with pythonw (no
 console of its own). This script opens start_bridge.bat (next to it) in a console window titled "Premiere Agent
@@ -28,7 +28,7 @@ from pathlib import Path  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 START_SCRIPT = HERE / "start_bridge.bat"
-TITLE = "Premiere Agent Bridge"
+TITLE = "Video Agent Bridge"
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 

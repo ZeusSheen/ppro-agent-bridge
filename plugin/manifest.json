@@ -1,7 +1,7 @@
 {
   "id": "org.pproagentbridge.panel",
-  "name": "Agent Bridge",
-  "version": "0.8.1",
+  "name": "Video Agent Bridge",
+  "version": "0.9.0",
   "main": "index.html",
   "host": [
     {
@@ -41,7 +41,7 @@
         "height": 420
       },
       "label": {
-        "default": "Agent Bridge"
+        "default": "Video Agent Bridge"
       }
     }
   ]

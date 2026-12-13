@@ -50,3 +50,6 @@ reports/
 !ppro_bridge/*.json
 !docs/img/*.png
 !ppro_bridge/spec_parts/*.json
+
+# a development port override for the After Effects plugin (plugin_ae/main.js devPort)
+plugin_ae/lib/devport.js

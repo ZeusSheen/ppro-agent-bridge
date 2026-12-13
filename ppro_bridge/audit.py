@@ -98,6 +98,8 @@ def request_record(msg: dict, reply: dict, *, queue_ms=None, exec_ms=None) -> di
     if kind:
         rec["kind"] = kind
     if isinstance(msg, dict):
+        if msg.get("host") not in (None, "ppro"):  # 0.9: the After Effects panel (or a refused host, shortened)
+            rec["host"] = shorten(msg["host"] if isinstance(msg["host"], str) else repr(msg["host"]))
         rec["params"] = shorten_params(msg.get("params") or {})
         if msg.get("guard"):
             rec["guard"] = shorten(msg["guard"])

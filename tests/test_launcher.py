@@ -96,7 +96,7 @@ class StartButtonTest(unittest.TestCase):
         bat = self.touch("start_bridge.bat")
         out = self.run_panel(broker="after_launch", clicks=1, waitMs=2500)  # the fast poll ticks every second
         self.assertEqual(out["openPath"], [{"path": bat, "result": "",
-                                            "developerText": "Agent Bridge starts its broker: a console window "
+                                            "developerText": "Video Agent Bridge starts its broker: a console window "
                                                              "opens. Keep it open while you edit."}])
         self.assertEqual(out["results"][0]["source"], "next to the plugin folder")
         self.assertIn("Start bridge: Windows started start_bridge.bat; waiting for the broker ...", logged(out, "ok"))

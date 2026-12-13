@@ -161,7 +161,7 @@ def launcher_bytes(start_script) -> bytes:
 
 
 def package_name(manifest: dict, version: str) -> str:
-    """agent-bridge-0.5.1.ccx: the manifest name in lowercase, runs of other characters as one hyphen."""
+    """video-agent-bridge-0.9.0.ccx: the manifest name in lowercase, runs of other characters as one hyphen."""
     slug = re.sub(r"[^a-z0-9]+", "-", str(manifest.get("name") or "plugin").lower()).strip("-") or "plugin"
     return f"{slug}-{version}.ccx"
 

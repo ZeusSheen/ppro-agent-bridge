@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Live smoke test: run the real Agent Bridge panel through its paces in a Premiere TEST project.
+"""Live smoke test: run the real Video Agent Bridge panel through its paces in a Premiere TEST project.
 
   python tests/live/live_smoke.py --media DIR [--write] [--keep] [--any-project] [--url ws://127.0.0.1:8017]
                                   [--out DIR] [--speech FILE] [--stt-language en-US] [--stt-wait 300]

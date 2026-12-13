@@ -83,6 +83,8 @@ def request_message(action: str, params: dict | None, *, timeout: float | None =
     """The request envelope: a fresh id, the action, its params and its panel timeout (the spec's unless given)."""
     timeout = spec.timeout(action) if timeout is None else timeout
     msg = {"id": _uuid4(), "action": action, "params": params or {}, "timeoutSeconds": timeout}
+    if isinstance(action, str) and action.startswith("ae."):  # 0.9: the broker routes it to the After Effects panel
+        msg["host"] = "ae"
     if guard:
         msg["guard"] = dict(guard)
     return msg

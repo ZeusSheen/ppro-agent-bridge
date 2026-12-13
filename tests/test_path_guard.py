@@ -32,11 +32,13 @@ UNC = B * 2 + HOST + B + "share" + B
 
 # Options that name a file or folder (checked), and the string options that do not.
 PATH_DESTS = {"output", "dir", "sheet", "plan", "media_root", "report", "file", "srt", "render_dir", "preset",
-              "json_file", "ops", "params", "path", "to", "words", "out_dir", "diff", "video_mixdown_preset"}
+              "json_file", "ops", "params", "path", "to", "words", "out_dir", "diff", "video_mixdown_preset",
+              "json"}  # ae --json: apply_ops' ops, inline or a file
 NON_PATH_DESTS = {"as_name", "only_name", "track", "name", "label", "expect_seq", "expect_fingerprint", "comment", "color", "match_name", "bin",
                   "only", "locale", "search", "captions", "format", "job", "item", "with_item", "atrack",
                   "skip_effects", "guid", "language", "at", "extend",
-                  "lut", "like"}  # set_input_lut: a LUT's id or name (looked up, never opened) and a project item
+                  "lut", "like",  # set_input_lut: a LUT's id or name (looked up, never opened) and a project item
+                  "what", "project", "project_prefix"}  # ae: a query's name, and the After Effects project pin
 
 SEEN = []  # every file call that named the share, while RECORDING
 RECORDING = []
@@ -131,6 +133,8 @@ class PathGuardTest(unittest.TestCase):
             ("set_params", "json_file"): ["set_params", "--track", "V1", "--at", "1", "--json", UNC + "p.json"],
             ("apply_ops", "ops"): ["apply_ops", "--json", UNC + "ops.json", "--label", "x"],
             ("query", "params"): ["query", "--what", "markers", "--params", UNC + "p.json"],
+            ("ae", "params"): ["ae", "inspect", "--params", UNC + "p.json"],
+            ("ae", "json"): ["ae", "apply_ops", "--json", UNC + "ops.json"],
             ("relink", "to"): ["relink", "--item", "x", "--to", UNC + "a.mov"],
             ("cut_range", "srt"): ["cut_range", "--from", "1", "--to", "2", "--captions", "V3", "--srt", UNC + "c.srt"],
             ("cut_range", "render_dir"): ["cut_range", "--from", "1", "--to", "2", "--dry-run", "--render-check",

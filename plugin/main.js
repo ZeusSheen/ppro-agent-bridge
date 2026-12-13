@@ -1,5 +1,5 @@
 /*
- * Agent Bridge — UXP panel for Premiere Pro (entry script; index.html loads it with <script src="main.js">)
+ * Video Agent Bridge — UXP panel for Premiere Pro (entry script; index.html loads it with <script src="main.js">)
  *
  * Role: dumb executor. Connects OUT to a local broker (UXP plugins cannot
  * listen on sockets), receives whitelisted JSON commands, runs them against
@@ -96,7 +96,7 @@ const UI = {
     note2: "Why: it tells your helper where this bridge is installed on your computer (found automatically), to read " +
       "the bridge's instructions, and to check that it can see Premiere. After that, ask for edits in your own " +
       "words, as you would ask an editor.",
-    prompt: (where) => `Help me edit in Premiere Pro with the Premiere Pro Agent Bridge ${where}. First read SKILL.md ` +
+    prompt: (where) => `Help me edit in Premiere Pro with the Video Agent Bridge ${where}. First read SKILL.md ` +
       "in that folder. Then run `python -m ppro_bridge ping` there to check that the bridge is connected, and tell " +
       "me what is on my active sequence. If something is not set up yet, tell me in plain words what to do.",
     at: (folder) => `installed at ${folder}`,
@@ -105,7 +105,7 @@ const UI = {
     report: "Copy a problem report", issues: "GitHub Issues", close: "Close",
     reportNote: "This is the whole report: versions, Premiere's version, capabilities, the connection and recent " +
       "error codes. No project names, paths or token. Click the box, press Ctrl+C, and paste it into a GitHub issue.",
-    openReason: "Agent Bridge opens a GitHub page in your browser.",
+    openReason: "Video Agent Bridge opens a GitHub page in your browser.",
     hostWorkaround: (names, error) => `Note: this Premiere build has a bug in its own plugin API (${error}). The ` +
       `panel loaded the API without ${names}, and commands work as usual; only what needs that part does not ` +
       "(clips on a caption track). Nothing to do: this note goes away once Adobe fixes the build.",
@@ -125,7 +125,7 @@ const UI = {
     step2: "2. 复制下面这段话（点一下框，再按 Ctrl+C），粘贴到 Claude Code 或 Codex 的对话框里，按回车发送：",
     note2: "为什么要发这段话：它告诉助手桥装在你电脑的哪里（面板自动找到的），让它先读桥的说明书，再确认能连上 " +
       "Premiere。之后用你自己的话提剪辑要求就行，就像跟剪辑师说话一样。",
-    prompt: (where) => `请通过${where}的 Premiere Pro Agent Bridge 帮我在 Premiere Pro 里剪辑。先读这个文件夹里的 ` +
+    prompt: (where) => `请通过${where}的 Video Agent Bridge 帮我在 Premiere Pro 里剪辑。先读这个文件夹里的 ` +
       "SKILL.md，然后在这个文件夹里运行 `python -m ppro_bridge ping`，确认桥已经连上，再告诉我当前活动序列里有什么。" +
       "如果哪里还没装好，请用大白话告诉我该怎么做。",
     at: (folder) => `安装在 ${folder} `,
@@ -134,7 +134,7 @@ const UI = {
     report: "复制问题报告", issues: "GitHub Issues", close: "关闭",
     reportNote: "这就是报告的全部内容：版本、Premiere 版本、功能、连接状态和最近的错误代码。没有项目名、路径和令牌。" +
       "点一下框里，再按 Ctrl+C，贴到 GitHub Issues 里。",
-    openReason: "Agent Bridge 将在浏览器里打开一个 GitHub 页面。",
+    openReason: "Video Agent Bridge 将在浏览器里打开一个 GitHub 页面。",
     hostWorkaround: (names, error) => `提示：这个 Premiere 版本自带的插件接口有个 bug（${error}）。面板已经跳过出错的 ` +
       `${names} 把接口加载好了，命令照常可用；只有用到这一部分的功能暂时不行（读字幕轨上的片段）。` +
       "你不用做任何事：等 Adobe 修好这个版本，这条提示就会消失。",
@@ -859,7 +859,7 @@ GLOBAL.__agentBridge = {
   lib: { core, timeline, project: projectLib, effects, capabilities, support, pairing },
 };
 
-log(`Agent Bridge ${VERSION} ready: ${dispatchable().length} commands ` +
+log(`Video Agent Bridge ${VERSION} ready: ${dispatchable().length} commands ` +
     `(protocol ${PROTOCOL}, ${MODULES}, ${build.dev === true ? "dev" : "release"} build).`);
 if (state.denied) {
   log(deniedText(), "err");

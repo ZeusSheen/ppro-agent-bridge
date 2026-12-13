@@ -1,5 +1,5 @@
 /*
- * core: shared plumbing for the Agent Bridge panel.
+ * core: shared plumbing for the Video Agent Bridge panel.
  *  - BridgeError (every error carries a code from ppro_bridge/actions.json) and the outcome rule
  *  - the spec param check, a mirror of ppro_bridge/spec.py (same rules, same problem texts; tagged variants too)
  *  - request guards, checked on the very project / sequence object a handler then uses, and the
