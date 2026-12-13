@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>更新记录：Video Agent Bridge</title>
 <meta name="description" content="Video Agent Bridge 每个版本的变化，用大白话写：新增了什么、优化了什么、修复了什么。">
-<link rel="canonical" href="https://zeussheen.github.io/ppro-agent-bridge/zh/changelog.html">
-<link rel="alternate" hreflang="en" href="https://zeussheen.github.io/ppro-agent-bridge/changelog.html">
-<link rel="alternate" hreflang="zh-Hans" href="https://zeussheen.github.io/ppro-agent-bridge/zh/changelog.html">
-<link rel="alternate" hreflang="x-default" href="https://zeussheen.github.io/ppro-agent-bridge/changelog.html">
+<link rel="canonical" href="https://zeussheen.github.io/video-agent-bridge/zh/changelog.html">
+<link rel="alternate" hreflang="en" href="https://zeussheen.github.io/video-agent-bridge/changelog.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://zeussheen.github.io/video-agent-bridge/zh/changelog.html">
+<link rel="alternate" hreflang="x-default" href="https://zeussheen.github.io/video-agent-bridge/changelog.html">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#000000">
 <meta property="og:type" content="article">
 <meta property="og:title" content="更新记录：Video Agent Bridge">
 <meta property="og:description" content="Video Agent Bridge 每个版本的变化，用大白话写：新增了什么、优化了什么、修复了什么。">
-<meta property="og:url" content="https://zeussheen.github.io/ppro-agent-bridge/zh/changelog.html">
+<meta property="og:url" content="https://zeussheen.github.io/video-agent-bridge/zh/changelog.html">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:image" content="https://zeussheen.github.io/ppro-agent-bridge/og-image.png?v=0.9.0">
+<meta property="og:image" content="https://zeussheen.github.io/video-agent-bridge/og-image.png?v=0.9.0">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256' width='256' height='256'%3E%3Cdefs%3E%3ClinearGradient id='rim' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0.55'/%3E%3Cstop offset='0.5' stop-color='%23fff' stop-opacity='0.12'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0.26'/%3E%3C/linearGradient%3E%3CclipPath id='tile'%3E%3Crect width='256' height='256' rx='56'/%3E%3C/clipPath%3E%3C/defs%3E%3Crect width='256' height='256' rx='56' fill='%2314143F'/%3E%3Cg clip-path='url(%23tile)'%3E%3Cpath d='M0 96L64 96L64 160L176 160L176 208L0 208Z' fill='%239999FF'/%3E%3Cpath d='M80 96L256 96L256 208L192 208L192 144L80 144Z' fill='%23C2C2FF'/%3E%3C/g%3E%3Cpath d='M96 32H160V64L136 88V224H120V88L96 64Z' fill='%23FF7A1A'/%3E%3Crect width='256' height='256' rx='56' fill='none' stroke='url(%23rim)' stroke-width='2'%0A        vector-effect='non-scaling-stroke' clip-path='url(%23tile)'/%3E%3C/svg%3E">
 <link rel="icon" href="../favicon.ico" sizes="16x16 24x24 32x32 48x48 64x64 128x128 256x256">
@@ -257,25 +257,24 @@ button, .btn, summary { -webkit-user-select: none; user-select: none; }
 <div class="wrap">
   <header class="top">
     <a class="brand" href="./">
-      <span class="mark" aria-hidden="true"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><linearGradient id="rim-56" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.12"/><stop offset="1" stop-color="#fff" stop-opacity="0.26"/></linearGradient><clipPath id="tile-56"><rect width="256" height="256" rx="56"/></clipPath></defs><rect width="256" height="256" rx="56" fill="#14143F"/><g clip-path="url(#tile-56)"><path d="M0 96L64 96L64 160L176 160L176 208L0 208Z" fill="#9999FF"/><path d="M80 96L256 96L256 208L192 208L192 144L80 144Z" fill="#C2C2FF"/></g><path d="M96 32H160V64L136 88V224H120V88L96 64Z" fill="#FF7A1A"/><rect width="256" height="256" rx="56" fill="none" stroke="url(#rim-56)" stroke-width="2"
-        vector-effect="non-scaling-stroke" clip-path="url(#tile-56)"/></svg></span>
+      <span class="mark" aria-hidden="true"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><linearGradient id="rim-44" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.12"/><stop offset="1" stop-color="#fff" stop-opacity="0.26"/></linearGradient><clipPath id="tile-44"><rect width="256" height="256" rx="56"/></clipPath></defs><rect width="256" height="256" rx="56" fill="#14143F"/><g clip-path="url(#tile-44)"><path d="M0 96L64 96L64 160L176 160L176 208L0 208Z" fill="#9999FF"/><path d="M80 96L256 96L256 208L192 208L192 144L80 144Z" fill="#C2C2FF"/></g><path d="M96 32H160V64L136 88V224H120V88L96 64Z" fill="#FF7A1A"/><rect width="256" height="256" rx="56" fill="none" stroke="url(#rim-44)" stroke-width="2"
+        vector-effect="non-scaling-stroke" clip-path="url(#tile-44)"/></svg></span>
       <span class="name">Video Agent Bridge</span>
     </a>
     <nav class="links" aria-label="页面导航">
-      <a class="n1" href="./#how">工作原理</a>
       <a class="n1" href="./#what">能做什么</a>
       <a class="n2" href="./#start">开始使用</a>
       <a class="n1" href="./#faq">常见问题</a>
       <a class="n3" href="docs.html">使用文档</a>
       <a class="n3" href="changelog.html" aria-current="page">更新记录</a>
-      <a class="gh" href="https://github.com/ZeusSheen/ppro-agent-bridge"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path stroke-dasharray="32" d="M12 4c1.67 0 2.61 0.4 3 0.5c0.53 -0.43 1.94 -1.5 3.5 -1.5c0.34 1 0.29 2.22 0 3c0.75 1 1 2 1 3.5c0 2.19 -0.48 3.58 -1.5 4.5c-1.02 0.92 -2.11 1.37 -3.5 1.5c0.65 0.54 0.5 1.87 0.5 2.5c0 0.73 0 3 0 3M12 4c-1.67 0 -2.61 0.4 -3 0.5c-0.53 -0.43 -1.94 -1.5 -3.5 -1.5c-0.34 1 -0.29 2.22 0 3c-0.75 1 -1 2 -1 3.5c0 2.19 0.48 3.58 1.5 4.5c1.02 0.92 2.11 1.37 3.5 1.5c-0.65 0.54 -0.5 1.87 -0.5 2.5c0 0.73 0 3 0 3"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.6s" values="32;0"/></path><path stroke-dasharray="10" stroke-dashoffset="10" d="M9 19c-1.41 0 -2.84 -0.56 -3.69 -1.19c-0.84 -0.63 -1.09 -1.66 -2.31 -2.31"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.7s" dur="0.2s" to="0"/></path></g></svg></span>GitHub</a>
+      <a class="gh" href="https://github.com/ZeusSheen/video-agent-bridge"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path stroke-dasharray="32" d="M12 4c1.67 0 2.61 0.4 3 0.5c0.53 -0.43 1.94 -1.5 3.5 -1.5c0.34 1 0.29 2.22 0 3c0.75 1 1 2 1 3.5c0 2.19 -0.48 3.58 -1.5 4.5c-1.02 0.92 -2.11 1.37 -3.5 1.5c0.65 0.54 0.5 1.87 0.5 2.5c0 0.73 0 3 0 3M12 4c-1.67 0 -2.61 0.4 -3 0.5c-0.53 -0.43 -1.94 -1.5 -3.5 -1.5c-0.34 1 -0.29 2.22 0 3c-0.75 1 -1 2 -1 3.5c0 2.19 0.48 3.58 1.5 4.5c1.02 0.92 2.11 1.37 3.5 1.5c-0.65 0.54 -0.5 1.87 -0.5 2.5c0 0.73 0 3 0 3"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.6s" values="32;0"/></path><path stroke-dasharray="10" stroke-dashoffset="10" d="M9 19c-1.41 0 -2.84 -0.56 -3.69 -1.19c-0.84 -0.63 -1.09 -1.66 -2.31 -2.31"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.7s" dur="0.2s" to="0"/></path></g></svg></span>GitHub</a>
       <a class="lang" href="../changelog.html" hreflang="en" lang="en" data-lang="en">English</a>
     </nav>
   </header>
   <main class="page">
     <div class="page-head">
       <h1>更新记录</h1>
-      <p class="lead">每个版本用大白话写，最新的在最上面。完整的技术版更新日志在 <a href="https://github.com/ZeusSheen/ppro-agent-bridge#changelog">GitHub 上的 README</a> 里。</p>
+      <p class="lead">每个版本用大白话写，最新的在最上面。完整的技术版更新日志在 <a href="https://github.com/ZeusSheen/video-agent-bridge#changelog">GitHub 上的 README</a> 里。</p>
     </div>
     <nav aria-label="版本"><ul class="versions"><li><a href="#v0-9-0">0.9.0</a></li><li><a href="#v0-8-1">0.8.1</a></li><li><a href="#v0-8-0">0.8.0</a></li><li><a href="#v0-7-3">0.7.3</a></li><li><a href="#v0-7-2">0.7.2</a></li><li><a href="#v0-7-1">0.7.1</a></li><li><a href="#v0-7-0">0.7.0</a></li><li><a href="#v0-6-0">0.6.0</a></li><li><a href="#v0-5-1">0.5.1</a></li><li><a href="#v0-5-0">0.5.0</a></li><li><a href="#v0-4-0">0.4.0</a></li><li><a href="#v0-3-3">0.3.3</a></li><li><a href="#v0-3-2">0.3.2</a></li><li><a href="#v0-2">0.2</a></li></ul></nav>
     <article class="release" id="v0-9-0" aria-labelledby="v0-9-0-h">
@@ -284,7 +283,7 @@ button, .btn, summary { -webkit-user-select: none; user-select: none; }
       <section class="group">
         <h3>新增</h3>
         <ul>
-          <li>AI 助手现在也能操作 After Effects (Beta) 27.1：建合成、加图层和文字、打关键帧、写表达式、加效果、蒙版和形状，还能跑渲染队列。要用 AE 就双击 <code>start_bridge_ae.bat</code> 启动桥；<code>start_bridge.bat</code> 和以前一样只管 Premiere。</li>
+          <li>AI 助手现在也能操作 After Effects (Beta) 27.1：建合成、加图层和文字、打关键帧、写表达式、加效果、蒙版和形状，还能跑渲染队列。在安装窗口里打开一次<b>「同时连接 After Effects」</b>就行。<a href="docs.html#after-effects">怎么用</a>。</li>
           <li>在 After Effects 里，一次请求就是 编辑 › 撤销 里的一步，哪怕它搭了一整个合成。</li>
         </ul>
       </section>
@@ -293,6 +292,12 @@ button, .btn, summary { -webkit-user-select: none; user-select: none; }
         <ul>
           <li>如果 Premiere 或 After Effects 还停在启动时的对话框上，桥现在会试三次加载面板，以前只试一次。</li>
           <li>新建快捷方式时，会自动换掉旧的 <b>Premiere Agent Bridge</b> 快捷方式，不会留下两个。</li>
+        </ul>
+      </section>
+      <section class="group">
+        <h3>修复</h3>
+        <ul>
+          <li>中文安装窗口里，Premiere 的菜单名改成了 Premiere 里实际的叫法：UXP 增效工具。</li>
         </ul>
       </section>
     </article>
@@ -575,11 +580,11 @@ button, .btn, summary { -webkit-user-select: none; user-select: none; }
         </ul>
       </section>
     </article>
-    <p class="changelog-end">想要旧版本？<a href="https://github.com/ZeusSheen/ppro-agent-bridge/releases">所有版本都在 GitHub 上</a>。</p>
+    <p class="changelog-end">想要旧版本？<a href="https://github.com/ZeusSheen/video-agent-bridge/releases">所有版本都在 GitHub 上</a>。</p>
   </main>
   <footer class="site">
-    <nav class="more" aria-label="更多"><a href="./">首页</a> <a href="docs.html">使用文档</a> <a href="changelog.html">更新记录</a> <a href="../changelog.html" hreflang="en" lang="en" data-lang="en">English</a> <a href="https://github.com/ZeusSheen/ppro-agent-bridge">GitHub</a></nav>
-    <p>Video Agent Bridge（支持 Adobe Premiere 和 After Effects）免费开源（MIT 许可证）。<a href="https://github.com/ZeusSheen/ppro-agent-bridge">GitHub 上的源代码</a>。</p>
+    <nav class="more" aria-label="更多"><a href="./">首页</a> <a href="docs.html">使用文档</a> <a href="changelog.html">更新记录</a> <a href="../changelog.html" hreflang="en" lang="en" data-lang="en">English</a> <a href="https://github.com/ZeusSheen/video-agent-bridge">GitHub</a></nav>
+    <p>Video Agent Bridge（支持 Adobe Premiere 和 After Effects）免费开源（MIT 许可证）。<a href="https://github.com/ZeusSheen/video-agent-bridge">GitHub 上的源代码</a>。</p>
     <p>本项目并非由 Adobe、Anthropic 或 OpenAI 制作，也未获其认可。Adobe、After Effects 和 Premiere 是 Adobe 在美国和/或其他国家的注册商标或商标。</p>
     <p>图标：Material Line Icons，作者 Vjacheslav Trushkin（MIT）。文字排版：<a href="https://github.com/chenglou/pretext">Pretext</a>，作者 Cheng Lou（MIT）。</p>
     <p>动画：<a href="https://gsap.com">GSAP</a>（按 GreenSock 标准许可免费使用）。</p>

@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>使用文档：Video Agent Bridge</title>
-<meta name="description" content="Video Agent Bridge 的分步说明：怎么更新和卸载、面板显示未连接怎么排查、我们在你电脑上放了什么。">
-<link rel="canonical" href="https://zeussheen.github.io/ppro-agent-bridge/zh/docs.html">
-<link rel="alternate" hreflang="en" href="https://zeussheen.github.io/ppro-agent-bridge/docs.html">
-<link rel="alternate" hreflang="zh-Hans" href="https://zeussheen.github.io/ppro-agent-bridge/zh/docs.html">
-<link rel="alternate" hreflang="x-default" href="https://zeussheen.github.io/ppro-agent-bridge/docs.html">
+<meta name="description" content="Video Agent Bridge 的使用说明：安装、连接 After Effects、更新和卸载、面板显示未连接怎么办，以及它在你电脑上留下什么。">
+<link rel="canonical" href="https://zeussheen.github.io/video-agent-bridge/zh/docs.html">
+<link rel="alternate" hreflang="en" href="https://zeussheen.github.io/video-agent-bridge/docs.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://zeussheen.github.io/video-agent-bridge/zh/docs.html">
+<link rel="alternate" hreflang="x-default" href="https://zeussheen.github.io/video-agent-bridge/docs.html">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#000000">
 <meta property="og:type" content="article">
 <meta property="og:title" content="使用文档：Video Agent Bridge">
-<meta property="og:description" content="Video Agent Bridge 的分步说明：怎么更新和卸载、面板显示未连接怎么排查、我们在你电脑上放了什么。">
-<meta property="og:url" content="https://zeussheen.github.io/ppro-agent-bridge/zh/docs.html">
+<meta property="og:description" content="Video Agent Bridge 的使用说明：安装、连接 After Effects、更新和卸载、面板显示未连接怎么办，以及它在你电脑上留下什么。">
+<meta property="og:url" content="https://zeussheen.github.io/video-agent-bridge/zh/docs.html">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:image" content="https://zeussheen.github.io/ppro-agent-bridge/og-image.png?v=0.9.0">
+<meta property="og:image" content="https://zeussheen.github.io/video-agent-bridge/og-image.png?v=0.9.0">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256' width='256' height='256'%3E%3Cdefs%3E%3ClinearGradient id='rim' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0.55'/%3E%3Cstop offset='0.5' stop-color='%23fff' stop-opacity='0.12'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0.26'/%3E%3C/linearGradient%3E%3CclipPath id='tile'%3E%3Crect width='256' height='256' rx='56'/%3E%3C/clipPath%3E%3C/defs%3E%3Crect width='256' height='256' rx='56' fill='%2314143F'/%3E%3Cg clip-path='url(%23tile)'%3E%3Cpath d='M0 96L64 96L64 160L176 160L176 208L0 208Z' fill='%239999FF'/%3E%3Cpath d='M80 96L256 96L256 208L192 208L192 144L80 144Z' fill='%23C2C2FF'/%3E%3C/g%3E%3Cpath d='M96 32H160V64L136 88V224H120V88L96 64Z' fill='%23FF7A1A'/%3E%3Crect width='256' height='256' rx='56' fill='none' stroke='url(%23rim)' stroke-width='2'%0A        vector-effect='non-scaling-stroke' clip-path='url(%23tile)'/%3E%3C/svg%3E">
 <link rel="icon" href="../favicon.ico" sizes="16x16 24x24 32x32 48x48 64x64 128x128 256x256">
@@ -257,18 +257,17 @@ button, .btn, summary { -webkit-user-select: none; user-select: none; }
 <div class="wrap">
   <header class="top">
     <a class="brand" href="./">
-      <span class="mark" aria-hidden="true"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><linearGradient id="rim-58" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.12"/><stop offset="1" stop-color="#fff" stop-opacity="0.26"/></linearGradient><clipPath id="tile-58"><rect width="256" height="256" rx="56"/></clipPath></defs><rect width="256" height="256" rx="56" fill="#14143F"/><g clip-path="url(#tile-58)"><path d="M0 96L64 96L64 160L176 160L176 208L0 208Z" fill="#9999FF"/><path d="M80 96L256 96L256 208L192 208L192 144L80 144Z" fill="#C2C2FF"/></g><path d="M96 32H160V64L136 88V224H120V88L96 64Z" fill="#FF7A1A"/><rect width="256" height="256" rx="56" fill="none" stroke="url(#rim-58)" stroke-width="2"
-        vector-effect="non-scaling-stroke" clip-path="url(#tile-58)"/></svg></span>
+      <span class="mark" aria-hidden="true"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><linearGradient id="rim-46" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.12"/><stop offset="1" stop-color="#fff" stop-opacity="0.26"/></linearGradient><clipPath id="tile-46"><rect width="256" height="256" rx="56"/></clipPath></defs><rect width="256" height="256" rx="56" fill="#14143F"/><g clip-path="url(#tile-46)"><path d="M0 96L64 96L64 160L176 160L176 208L0 208Z" fill="#9999FF"/><path d="M80 96L256 96L256 208L192 208L192 144L80 144Z" fill="#C2C2FF"/></g><path d="M96 32H160V64L136 88V224H120V88L96 64Z" fill="#FF7A1A"/><rect width="256" height="256" rx="56" fill="none" stroke="url(#rim-46)" stroke-width="2"
+        vector-effect="non-scaling-stroke" clip-path="url(#tile-46)"/></svg></span>
       <span class="name">Video Agent Bridge</span>
     </a>
     <nav class="links" aria-label="页面导航">
-      <a class="n1" href="./#how">工作原理</a>
       <a class="n1" href="./#what">能做什么</a>
       <a class="n2" href="./#start">开始使用</a>
       <a class="n1" href="./#faq">常见问题</a>
       <a class="n3" href="docs.html" aria-current="page">使用文档</a>
       <a class="n3" href="changelog.html">更新记录</a>
-      <a class="gh" href="https://github.com/ZeusSheen/ppro-agent-bridge"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path stroke-dasharray="32" d="M12 4c1.67 0 2.61 0.4 3 0.5c0.53 -0.43 1.94 -1.5 3.5 -1.5c0.34 1 0.29 2.22 0 3c0.75 1 1 2 1 3.5c0 2.19 -0.48 3.58 -1.5 4.5c-1.02 0.92 -2.11 1.37 -3.5 1.5c0.65 0.54 0.5 1.87 0.5 2.5c0 0.73 0 3 0 3M12 4c-1.67 0 -2.61 0.4 -3 0.5c-0.53 -0.43 -1.94 -1.5 -3.5 -1.5c-0.34 1 -0.29 2.22 0 3c-0.75 1 -1 2 -1 3.5c0 2.19 0.48 3.58 1.5 4.5c1.02 0.92 2.11 1.37 3.5 1.5c-0.65 0.54 -0.5 1.87 -0.5 2.5c0 0.73 0 3 0 3"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.6s" values="32;0"/></path><path stroke-dasharray="10" stroke-dashoffset="10" d="M9 19c-1.41 0 -2.84 -0.56 -3.69 -1.19c-0.84 -0.63 -1.09 -1.66 -2.31 -2.31"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.7s" dur="0.2s" to="0"/></path></g></svg></span>GitHub</a>
+      <a class="gh" href="https://github.com/ZeusSheen/video-agent-bridge"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path stroke-dasharray="32" d="M12 4c1.67 0 2.61 0.4 3 0.5c0.53 -0.43 1.94 -1.5 3.5 -1.5c0.34 1 0.29 2.22 0 3c0.75 1 1 2 1 3.5c0 2.19 -0.48 3.58 -1.5 4.5c-1.02 0.92 -2.11 1.37 -3.5 1.5c0.65 0.54 0.5 1.87 0.5 2.5c0 0.73 0 3 0 3M12 4c-1.67 0 -2.61 0.4 -3 0.5c-0.53 -0.43 -1.94 -1.5 -3.5 -1.5c-0.34 1 -0.29 2.22 0 3c-0.75 1 -1 2 -1 3.5c0 2.19 0.48 3.58 1.5 4.5c1.02 0.92 2.11 1.37 3.5 1.5c-0.65 0.54 -0.5 1.87 -0.5 2.5c0 0.73 0 3 0 3"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.6s" values="32;0"/></path><path stroke-dasharray="10" stroke-dashoffset="10" d="M9 19c-1.41 0 -2.84 -0.56 -3.69 -1.19c-0.84 -0.63 -1.09 -1.66 -2.31 -2.31"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.7s" dur="0.2s" to="0"/></path></g></svg></span>GitHub</a>
       <a class="lang" href="../docs.html" hreflang="en" lang="en" data-lang="en">English</a>
     </nav>
   </header>
@@ -284,6 +283,8 @@ button, .btn, summary { -webkit-user-select: none; user-select: none; }
     </div>
     <nav aria-label="文章">
       <ul class="toc">
+        <li data-doc="install"><a href="#install"><span class="t">怎么安装，一步一步来</span><span class="s">下载 zip，运行安装窗口，打开两处开发人员模式，启动桥。只要做一次。大部分步骤也可以让 AI 助手替你做，方法在首页。</span></a></li>
+        <li data-doc="after-effects"><a href="#after-effects"><span class="t">连接 After Effects</span><span class="s">After Effects 是可选的，默认不连。你需要 After Effects（Beta）27.1，再在安装窗口里打开一个开关。</span></a></li>
         <li data-doc="update-uninstall"><a href="#update-uninstall"><span class="t">怎么更新，怎么卸载</span><span class="s">更新：换掉桥的文件夹，再启动一次。卸载：删掉快捷方式、面板和文件夹。最后列出哪些东西会留下。</span></a></li>
         <li data-doc="asks-first"><a href="#asks-first"><span class="t">为什么 AI 助手有时会先问你</span><span class="s">从 0.8 起，有几种操作要等你点头才会做：用 编辑 › 撤销 撤不回来的，或者会改动 Premiere 本身的。下面说清楚是哪些、怎么回答，以及哪些功能暂时关掉了。</span></a></li>
         <li data-doc="not-connected"><a href="#not-connected"><span class="t">面板显示“未连接”</span><span class="s">按顺序一项一项查。多数时候第一步就解决了。</span></a></li>
@@ -291,16 +292,86 @@ button, .btn, summary { -webkit-user-select: none; user-select: none; }
         <li data-doc="why-uxp"><a href="#why-uxp"><span class="t">我们为什么把开发资源都放在 UXP 上</span><span class="s">UXP 是 Adobe 最新的插件接口，插件靠它跟 Premiere 打交道。桥的开发全部放在 UXP 上，不用老一代的脚本。下面说说为什么这么选，以及要付出什么代价。</span></a></li>
       </ul>
     </nav>
+    <article class="doc" id="install" aria-labelledby="install-h" data-doc="install">
+      <h2 id="install-h">怎么安装，一步一步来</h2>
+      <p class="meta"><span>更新于 <time datetime="2026-12-13">2026 年 12 月 13 日</time></span><a href="#install">#&nbsp;链接</a><button type="button" class="copy-link" data-copy="install" hidden>复制链接</button></p>
+      <p class="summary">下载 zip，运行安装窗口，打开两处开发人员模式，启动桥。只要做一次。大部分步骤也可以让 AI 助手替你做，方法在首页。</p>
+      <h3 id="install-zip">用 zip 安装</h3>
+      <ol>
+        <li><p>从<a href="./#start">首页</a>下载 zip。右键点它，选<b>「全部解压缩」</b>。</p></li>
+        <li><p>在解压出来的文件夹里，双击 <code>1 Install Video Agent Bridge.bat</code>。安装窗口会检查 Python、Premiere、UXP Developer Tool 和开发人员模式。缺什么，旁边就有按钮或说明；弄好后回到这个窗口，它会再查一遍。</p></li>
+        <li><p><b>UXP Developer Tool：</b>在 Creative Cloud 应用里安装 <b>UXP Developer Tools</b>。打开它一次，点 <b>Enable Developer Mode</b>，Windows 会要求管理员权限。</p></li>
+        <li><p><b>在 Premiere 里：</b>打开 <b>首选项 → 增效工具</b>，勾选<b>启用开发人员模式</b>，然后重启 Premiere。</p></li>
+        <li><p>回到安装窗口，打开<b>「桌面快捷方式」</b>。</p></li>
+        <li><p>双击 <b>Video Agent Bridge</b> 快捷方式，剪辑期间别关那个黑色窗口。再打开 Premiere 和面板：<b>窗口 → UXP 增效工具 → Video Agent Bridge</b>。面板应该显示<b>「已连接」</b>。</p></li>
+        <li><p>面板上还有两步：在这次工作的文件夹里打开 Claude Code 或 Codex，再把现成的第一句话粘贴进去。</p></li>
+      </ol>
+      <div class="notes">
+        <p>也想用 After Effects？在同一个安装窗口里打开<b>「同时连接 After Effects」</b>，见<a href="#after-effects">连接 After Effects</a>。</p>
+        <p>可选：<b>FFmpeg</b>（缩放片段和回听检查要用）和 <b>faster-whisper</b>（在自己电脑上转录要用）。安装窗口里都有。</p>
+      </div>
+      <h3 id="install-exe">用安装程序（.exe）</h3>
+      <ol>
+        <li><p>在<a href="https://github.com/ZeusSheen/video-agent-bridge/releases/latest">发布页</a>下载名字是 <code>VideoAgentBridge-Setup-</code> 加版本号的文件（约 25 MB）。它自带 Python，不需要管理员权限。</p></li>
+        <li><p>运行它。它还没有代码签名，Windows 可能会提示<b>「Windows 已保护你的电脑」</b>。不想运行没签名的文件，就用 zip，效果一样。</p></li>
+        <li><p>装完会打开安装窗口。UXP Developer Tool 和开发人员模式还是要你自己来：按上面的第 3、4 步做。</p></li>
+      </ol>
+    </article>
+    <article class="doc" id="after-effects" aria-labelledby="after-effects-h" data-doc="after-effects">
+      <h2 id="after-effects-h">连接 After Effects</h2>
+      <p class="meta"><span>更新于 <time datetime="2026-12-13">2026 年 12 月 13 日</time></span><a href="#after-effects">#&nbsp;链接</a><button type="button" class="copy-link" data-copy="after-effects" hidden>复制链接</button></p>
+      <p class="summary">After Effects 是可选的，默认不连。你需要 After Effects（Beta）27.1，再在安装窗口里打开一个开关。</p>
+      <h3 id="ae-need">需要它吗？</h3>
+      <ol>
+        <li><p><b>只在 Premiere 里剪，就不需要。</b>没装 After Effects，桥在 Premiere 里的功能一样不少。</p></li>
+        <li><p><b>要用 After Effects，得装 Beta 版 27.1 或更新版本。</b>在 Creative Cloud 应用的 Beta 应用里安装。正式版的 After Effects 暂时连不上：Adobe 目前只在 Beta 版里开放了这种插件方式。</p></li>
+        <li><p>先把桥装好：<a href="#install">怎么安装</a>。</p></li>
+      </ol>
+      <h3 id="ae-start">打开它</h3>
+      <ol>
+        <li><p>打开安装窗口：双击 <code>ppro-agent-bridge</code> 文件夹里的 <code>setup_bridge.bat</code>，或者 zip 里的 <code>1 Install Video Agent Bridge.bat</code>。</p></li>
+        <li><p>点到<b>「启动桥接」</b>，打开<b>「同时连接 After Effects」</b>。只要做一次。</p></li>
+        <li><p>如果桥的窗口开着，先关掉，再照平常的方式启动：现在 <b>Video Agent Bridge</b> 快捷方式会同时连两个软件。</p></li>
+        <li><p>打开 After Effects（Beta）。桥会自动把插件加载进去。After Effects 里没有要打开的面板。</p></li>
+        <li><p>对 AI 助手说：“检查一下 After Effects 连上没有。”</p></li>
+      </ol>
+      <div class="notes">
+        <p>只想临时连一次？不用打开开关，也不用快捷方式，双击桥文件夹里的 <code>start_bridge_ae.bat</code> 就行。</p>
+        <p>用安装程序装的？开始菜单里的 <b>Video Agent Bridge Setup</b> 打开的就是这个窗口。</p>
+      </div>
+      <h3 id="ae-not-connected">连不上</h3>
+      <ol>
+        <li><p>AI 助手报 <code>NO_PANEL</code>：</p><samp>No After Effects panel connected. Is After Effects (Beta) open with the Video Agent Bridge panel loaded?</samp><p>多半是开关没打开，或者桥是在打开开关之前启动的。检查一下开关，关掉桥的窗口，再启动一次。</p></li>
+        <li><p>看看 After Effects：如果有启动提示在等你点，它就连不上，先点掉。桥会试三次，三次都不成就重启 After Effects。</p></li>
+        <li><p>自己打开 UXP Developer Tool 并让它开着，再重启 After Effects（Beta）。</p></li>
+      </ol>
+      <h3 id="ae-can">AI 助手能在里面做什么</h3>
+      <ol>
+        <li><p>新建和修改合成、图层、文字、形状和蒙版、关键帧、表达式、效果，还会存一帧画面检查自己的活。</p></li>
+        <li><p>设置渲染队列，并渲染。</p></li>
+        <li><p>一次请求在 编辑 › 撤销 里只占一步。做出来的都是普通的图层、效果和关键帧，你可以接着手动改。</p></li>
+        <li><p><b>这些事它会先问你：</b>保存项目，开始、暂停或停止渲染，清理缓存，写表达式，以及影响整个项目的改动（项目设置、替换字体、清理没用到的素材）。</p></li>
+      </ol>
+      <h3 id="ae-cannot">现在还做不到的</h3>
+      <ol>
+        <li><p><b>播放预览。</b>测试时用这种方式开始、停止播放，会让 After Effects 崩溃，所以没做。要预览请自己按空格。</p></li>
+        <li><p><b>导出动态图形模板（.mogrt）。</b>AI 助手可以准备好，导出要你自己点。</p></li>
+        <li><p><b>打开、新建或关闭项目。</b>请先自己打开项目。</p></li>
+      </ol>
+      <div class="notes">
+        <p>After Effects 支持是 0.9 新加的，只在一个 Beta 版本（27.1，build 71）上测过。先在项目副本上试。</p>
+      </div>
+    </article>
     <article class="doc" id="update-uninstall" aria-labelledby="update-uninstall-h" data-doc="update-uninstall">
       <h2 id="update-uninstall-h">怎么更新，怎么卸载</h2>
-      <p class="meta"><span>更新于 <time datetime="2026-11-06">2026 年 11 月 6 日</time></span><a href="#update-uninstall">#&nbsp;链接</a><button type="button" class="copy-link" data-copy="update-uninstall" hidden>复制链接</button></p>
+      <p class="meta"><span>更新于 <time datetime="2026-12-13">2026 年 12 月 13 日</time></span><a href="#update-uninstall">#&nbsp;链接</a><button type="button" class="copy-link" data-copy="update-uninstall" hidden>复制链接</button></p>
       <p class="summary">更新：换掉桥的文件夹，再启动一次。卸载：删掉快捷方式、面板和文件夹。最后列出哪些东西会留下。</p>
       <h3 id="update">更新（从本网站下载的 zip）</h3>
       <ol>
         <li><p>从<a href="./#start">首页</a>下载新的 zip。右键点它，选<b>「全部解压缩」</b>。</p></li>
         <li><p>关掉桥的窗口，也就是标题为 <b>Video Agent Bridge</b> 的黑色窗口。</p></li>
         <li><p>用新 zip 里的 <code>ppro-agent-bridge</code> 文件夹替换旧的。放在原来的位置，快捷方式就还能用。</p></li>
-        <li><p>双击 <b>Video Agent Bridge</b> 快捷方式（或者 zip 里的 <code>2 Start Video Agent Bridge.bat</code>）。它会自动把新面板加载进 Premiere。</p></li>
+        <li><p>双击 <b>Video Agent Bridge</b> 快捷方式（或者 zip 里的 <code>2 Start Video Agent Bridge.bat</code>）。它会自动把新面板加载进 Premiere。After Effects 的开关会保持原样。</p></li>
         <li><p>检查：面板显示<b>「已连接」</b>；AI 助手检查桥的时候，会看到 <code>"compatible": true</code>。</p></li>
       </ol>
       <div class="notes">
@@ -312,8 +383,8 @@ button, .btn, summary { -webkit-user-select: none; user-select: none; }
       <ol>
         <li><p>关掉桥的窗口，并在 Premiere 里关掉 Video Agent Bridge 面板。</p></li>
         <li><p>如果设置过开机自动启动，先关掉：双击桥文件夹里的 <code>setup_bridge.bat</code>，关掉<b>「开机自动启动」</b>。或者删掉“启动”文件夹里的 <b>Video Agent Bridge</b> 快捷方式。</p></li>
-        <li><p>删掉桌面上和开始菜单里的 <b>Video Agent Bridge</b> 快捷方式（0.8.1 及更早的版本叫 <b>Premiere Agent Bridge</b>）。</p></li>
-        <li><p>在 UXP Developer Tool 里卸载（Unload）Video Agent Bridge 面板。如果你以前用 <b>Add Plugin</b> 手动加过它，也把它从列表里移除。</p></li>
+        <li><p>删掉桌面上和开始菜单里的 <b>Video Agent Bridge</b> 快捷方式（0.8.1 及更早的版本叫 <b>Premiere Agent Bridge</b>）。自己给 <code>start_bridge_ae.bat</code> 建的快捷方式也一起删。</p></li>
+        <li><p>在 UXP Developer Tool 里卸载（Unload）Video Agent Bridge 面板（用过 After Effects 的话，它的插件也一起卸载）。如果你以前用 <b>Add Plugin</b> 手动加过它，也把它从列表里移除。</p></li>
         <li><p>删掉 <code>ppro-agent-bridge</code> 文件夹。</p></li>
         <li><p>愿意的话，把 <code>%USERPROFILE%\.ppro-agent-bridge</code> 文件夹也删掉。里面是配对令牌和请求日志（见<a href="#what-we-keep">我们在你电脑上放了什么</a>）。</p></li>
       </ol>
@@ -321,6 +392,11 @@ button, .btn, summary { -webkit-user-select: none; user-select: none; }
         <p>会留下来的，因为别的程序可能也要用：Python 和安装时装的 Python 组件、UXP Developer Tool、开发人员模式（UXP Developer Tool 和 Premiere 里各一处），以及你自己装的 FFmpeg。没有别的程序用的话，按 Windows 平常的方法卸载即可。</p>
         <p>AI 助手做出来的东西也会留下：它工作文件夹里的转录稿、导出的画面和剪辑计划；项目里的还原点序列（名字带“[restore 日期 时间]”）；以及从 0.7 起，在 FLAC、Opus、Vorbis 音乐旁边生成的 WAV。</p>
       </div>
+      <h3 id="installer">如果是用安装程序（.exe）装的</h3>
+      <ol>
+        <li><p><b>更新：</b>关掉桥的窗口，运行新版安装程序。它会装到同一个文件夹。</p></li>
+        <li><p><b>卸载：</b>关掉桥的窗口，打开 Windows 的<b>设置 → 应用 → 已安装的应用</b>，找到 <b>Video Agent Bridge</b>，点<b>卸载</b>。配对令牌和请求日志会保留，除非你选择一起删。</p></li>
+      </ol>
       <h3 id="ccx">如果面板是用 .ccx 安装包装的</h3>
       <ol>
         <li><p>关掉 Premiere。</p></li>
@@ -333,7 +409,7 @@ button, .btn, summary { -webkit-user-select: none; user-select: none; }
     </article>
     <article class="doc" id="asks-first" aria-labelledby="asks-first-h" data-doc="asks-first">
       <h2 id="asks-first-h">为什么 AI 助手有时会先问你</h2>
-      <p class="meta"><span>更新于 <time datetime="2026-12-10">2026 年 12 月 10 日</time></span><a href="#asks-first">#&nbsp;链接</a><button type="button" class="copy-link" data-copy="asks-first" hidden>复制链接</button></p>
+      <p class="meta"><span>更新于 <time datetime="2026-12-13">2026 年 12 月 13 日</time></span><a href="#asks-first">#&nbsp;链接</a><button type="button" class="copy-link" data-copy="asks-first" hidden>复制链接</button></p>
       <p class="summary">从 0.8 起，有几种操作要等你点头才会做：用 编辑 › 撤销 撤不回来的，或者会改动 Premiere 本身的。下面说清楚是哪些、怎么回答，以及哪些功能暂时关掉了。</p>
       <h3 id="which-steps">会先问你的操作</h3>
       <ol>
@@ -347,6 +423,7 @@ button, .btn, summary { -webkit-user-select: none; user-select: none; }
       </ol>
       <div class="notes">
         <p>除此之外，AI 助手做的每一次修改，在 编辑 › 撤销 里都只占一步：按一次就能把它整次请求的改动全部撤回。</p>
+        <p>上面说的是 Premiere。After Effects 的见<a href="#ae-can">AI 助手能在里面做什么</a>。</p>
       </div>
       <h3 id="how-to-answer">怎么回答</h3>
       <ol>
@@ -365,7 +442,7 @@ button, .btn, summary { -webkit-user-select: none; user-select: none; }
     </article>
     <article class="doc" id="not-connected" aria-labelledby="not-connected-h" data-doc="not-connected">
       <h2 id="not-connected-h">面板显示“未连接”</h2>
-      <p class="meta"><span>更新于 <time datetime="2026-11-06">2026 年 11 月 6 日</time></span><a href="#not-connected">#&nbsp;链接</a><button type="button" class="copy-link" data-copy="not-connected" hidden>复制链接</button></p>
+      <p class="meta"><span>更新于 <time datetime="2026-12-13">2026 年 12 月 13 日</time></span><a href="#not-connected">#&nbsp;链接</a><button type="button" class="copy-link" data-copy="not-connected" hidden>复制链接</button></p>
       <p class="summary">按顺序一项一项查。多数时候第一步就解决了。</p>
       <ol>
         <li><p><b>桥的窗口开着吗？</b>面板的状态栏会显示下面这句（英文版 Premiere 里是 Disconnected — broker not running?）：</p><samp>未连接：桥没有在运行？</samp><p>点面板上的<b>「启动桥」</b>，或者双击 <b>Video Agent Bridge</b> 快捷方式；剪辑期间别关那个黑色的桥窗口。第一次点「启动桥」时，会问你是否允许面板启动它：选允许。面板大约 20 秒内连上：图标从变淡变成全彩，状态显示<b>「已连接」</b>。</p></li>
@@ -373,22 +450,23 @@ button, .btn, summary { -webkit-user-select: none; user-select: none; }
         <li><p><b>AI 助手报 <code>AUTH_FAILED</code>？</b>说明桥拒绝了它的配对令牌。提示是这样开头的：</p><samp>This broker (0.6.0) needs the pairing token and got no pairing token. …</samp><p>这说明 AI 助手用的桥和桥窗口里运行的不是同一份或同一个版本（0.5 以前的命令行根本不发令牌），或者是用另一个 Windows 用户运行的，或者它设置了桥那边没有的 <code>PPRO_BRIDGE_TOKEN</code>。让它用面板第一句话里写的那个桥文件夹，也就是桥窗口运行的那个文件夹。令牌本身千万不要粘贴、复制或发给别人。</p></li>
         <li><p><b>面板过期了？</b>AI 助手检查桥时，会看到 <code>"compatible": false</code>，以及类似这样的提示：</p><samp>Panel is ppro-agent-bridge 0.5.1, CLI is 0.6.0: reload the Video Agent Bridge panel in UXP Developer Tool.</samp><samp>The panel is stale — its code differs from this checkout's plugin folder: Reload it in UXP Developer Tool.</samp><p>关掉桥的窗口再启动一次：它会自动把当前版本的面板加载进 Premiere。也可以在 UXP Developer Tool 里（要开着）点 Video Agent Bridge 面板的 <b>Reload</b>。如果面板显示卡住了（stuck），先保存项目，再重新加载。</p></li>
         <li><p><b>面板因为已经有另一个面板连着而被拒绝？</b>状态栏会显示：</p><samp>Refused: A live Video Agent Bridge panel is already connected — retrying in 30 s</samp><p>桥一次只能给一个面板用。另一个 Premiere 窗口（比如 Premiere Pro Beta）或者面板的第二个副本占着它。退出另一个 Premiere，或者在 UXP Developer Tool 里卸载那个面板：只关掉面板不够，关掉的面板仍然连着。之后这个面板会在 30 秒内接上，点<b>「重新连接」</b>可以马上接上。</p></li>
-        <li><p><b>还是连不上？</b>双击桥文件夹里的 <code>setup_bridge.bat</code>：安装窗口会把 Python、Premiere、UXP Developer Tool 和开发人员模式重新检查一遍。然后<a href="https://github.com/ZeusSheen/ppro-agent-bridge/issues">到 GitHub 上告诉我</a>。从 0.7 起，AI 助手可以生成一份问题报告贴在那里，里面绝不会有你的令牌。</p></li>
+        <li><p><b>还是连不上？</b>双击桥文件夹里的 <code>setup_bridge.bat</code>：安装窗口会把 Python、Premiere、UXP Developer Tool 和开发人员模式重新检查一遍。然后<a href="https://github.com/ZeusSheen/video-agent-bridge/issues">到 GitHub 上告诉我</a>。从 0.7 起，AI 助手可以生成一份问题报告贴在那里，里面绝不会有你的令牌。</p></li>
       </ol>
       <div class="notes">
         <p>如果 AI 助手报 <code>NO_BROKER</code>（“Cannot reach broker at … Is broker.py running?”），说明桥窗口没在运行：从第 1 步开始。如果报 <code>NO_PANEL</code>（“No Premiere panel connected. Is Premiere open with the Video Agent Bridge panel loaded?”），说明桥在运行，但面板不在：在 Premiere 里用<b>窗口 → UXP 增效工具 → Video Agent Bridge</b> 打开它。菜单里没有的话，运行安装窗口：多半是没装 UXP Developer Tool，或者没开开发人员模式。</p>
         <p>关掉面板不会停掉桥，也不会断开连接：在 Premiere 27.1 上，面板关着也在运行，重新打开还是原来的样子。</p>
+        <p>这一页说的是 Premiere。After Effects 连不上，看<a href="#ae-not-connected">连不上</a>。</p>
       </div>
     </article>
     <article class="doc" id="what-we-keep" aria-labelledby="what-we-keep-h" data-doc="what-we-keep">
       <h2 id="what-we-keep-h">我们在你电脑上放了什么、放在哪、留多久</h2>
-      <p class="meta"><span>更新于 <time datetime="2026-11-06">2026 年 11 月 6 日</time></span><a href="#what-we-keep">#&nbsp;链接</a><button type="button" class="copy-link" data-copy="what-we-keep" hidden>复制链接</button></p>
+      <p class="meta"><span>更新于 <time datetime="2026-12-13">2026 年 12 月 13 日</time></span><a href="#what-we-keep">#&nbsp;链接</a><button type="button" class="copy-link" data-copy="what-we-keep" hidden>复制链接</button></p>
       <p class="summary">桥在它自己的文件夹以外写下的所有东西：放在哪，什么时候消失。不用注册账号，没有追踪，这些东西桥一样都不上传。</p>
       <ol>
         <li><p><b>配对令牌：</b><code>%USERPROFILE%\.ppro-agent-bridge\token</code>。桥第一次启动时生成的一串随机密钥。AI 助手的命令行每次请求都会带上它，这样别的程序控制不了桥。它会一直留着，直到你删掉；删掉后，桥下次启动会再生成一个。千万不要给别人。</p></li>
         <li><p><b>请求日志：</b><code>%USERPROFILE%\.ppro-agent-bridge\audit\audit-YYYY-MM-DD.jsonl</code>，每天一个文件。每个请求一行：要做什么（文件路径这类长内容会截短）、作用在哪个序列、结果如何、用了多久。<b>保留 30 天：</b>桥启动时会删掉更早的文件。AI 助手靠它了解之前发生了什么。想关掉的话，设置环境变量 <code>PPRO_AUDIT_DIR=off</code>。</p></li>
         <li><p><b>快捷方式：</b>桌面上和开始菜单里的 <b>Video Agent Bridge</b>；如果打开了<b>「开机自动启动」</b>，“启动”文件夹里也有一个。它们会一直留着，直到你删掉；安装窗口里也可以再关掉开机自动启动。</p></li>
-        <li><p><b>Premiere 里的面板：</b>每次 Premiere 启动，桥都会通过 UXP Developer Tool 把它加载进去，和在那里点 Load 一样。UXP Developer Tool 和开发人员模式会一直装着、开着。如果面板是用 .ccx 装的，Creative Cloud 会一直保留它，直到你移除（见<a href="#uninstall">怎么卸载</a>）。</p></li>
+        <li><p><b>Premiere 里的面板：</b>每次 Premiere 启动，桥都会通过 UXP Developer Tool 把它加载进去，和在那里点 Load 一样。UXP Developer Tool 和开发人员模式会一直装着、开着。如果面板是用 .ccx 装的，Creative Cloud 会一直保留它，直到你移除（见<a href="#uninstall">怎么卸载</a>）。After Effects 的插件也是这样加载的，只有你打开了开关才会。</p></li>
         <li><p><b>音乐的 WAV 副本（从 0.7 起）：</b>Premiere 读不了 FLAC、Opus、Vorbis。导入这类文件时，会在它旁边写一个 48 kHz 24 位的 WAV（<code>song.wav</code>；如果那里已经有一个不同的 <code>song.wav</code>，就叫 <code>song (48k).wav</code>），然后导入这个 WAV。旁边已经有同样长度的 WAV 时直接复用。它会留着，因为你的项目在用它。</p></li>
         <li><p><b>渲染留下的临时文件：</b>Premiere 渲染 H.264 视频时，会先在目标文件旁边写临时文件（文件名后面加一串长代码，扩展名是 <code>.m4v</code> 和 <code>.aac</code>），最后才写出 <code>.mp4</code>。这些是 Premiere 自己的文件，桥不会删它们。如果渲染中途停了，可以手动删掉。</p></li>
         <li><p><b>更新检查的设置（从 0.7 起）：</b><code>%USERPROFILE%\.ppro-agent-bridge\settings.json</code>。桥每天向 GitHub 查一次最新版本号，好让面板在有新版本时告诉你。它不发送任何账号、机器或用户标识。这项检查默认打开，可以关掉；你选择跳过的版本也记在这个文件里。</p></li>
@@ -401,7 +479,7 @@ button, .btn, summary { -webkit-user-select: none; user-select: none; }
     </article>
     <article class="doc" id="why-uxp" aria-labelledby="why-uxp-h" data-doc="why-uxp">
       <h2 id="why-uxp-h">我们为什么把开发资源都放在 UXP 上</h2>
-      <p class="meta"><span>更新于 <time datetime="2026-12-10">2026 年 12 月 10 日</time></span><a href="#why-uxp">#&nbsp;链接</a><button type="button" class="copy-link" data-copy="why-uxp" hidden>复制链接</button></p>
+      <p class="meta"><span>更新于 <time datetime="2026-12-13">2026 年 12 月 13 日</time></span><a href="#why-uxp">#&nbsp;链接</a><button type="button" class="copy-link" data-copy="why-uxp" hidden>复制链接</button></p>
       <p class="summary">UXP 是 Adobe 最新的插件接口，插件靠它跟 Premiere 打交道。桥的开发全部放在 UXP 上，不用老一代的脚本。下面说说为什么这么选，以及要付出什么代价。</p>
       <h3 id="what-is-uxp">UXP 是什么</h3>
       <ol>
@@ -414,7 +492,7 @@ button, .btn, summary { -webkit-user-select: none; user-select: none; }
         <li><p><b>全部都试过。</b>在 Premiere 27.1（build 72）上，UXP 一共有 477 个调用。我们在真的 Premiere 上把每一个都试了：桥用了其中 453 个，每个都通过了实机测试；剩下 24 个没用，每个都写明了原因。</p></li>
         <li><p><b>更轻、更安全。</b>UXP 面板就在 Premiere 里运行，不用像老面板那样每个都开一个浏览器。它还必须事先声明自己能连到哪里：我们的面板只能连你自己这台电脑。</p></li>
         <li><p><b>新东西都在这里。</b>光是 Premiere 27.1 build 72 一个版本，就加了剃刀、轨道锁定和静音、片段速度等等，全都在 UXP 里。2026 年 4 月起，UXP 插件还能带上原生代码。</p></li>
-        <li><p><b>别的 Adobe 软件也走这条路。</b>Photoshop 和 InDesign 已经在用 UXP，After Effects 也在 2026 年 11 月开放了 UXP 公测。同一套做法，以后能用到这些软件上。</p></li>
+        <li><p><b>其他 Adobe 软件也走同一条路。</b>Photoshop 和 InDesign 已经在用 UXP，After Effects 也在 2026 年 11 月开放了 UXP 公测。从 0.9 起，桥用同样的方式<a href="#after-effects">接上了 After Effects</a>。</p></li>
       </ol>
       <h3 id="cost">代价是什么</h3>
       <ol>
@@ -427,11 +505,11 @@ button, .btn, summary { -webkit-user-select: none; user-select: none; }
       </div>
     </article>
     <p class="empty" id="doc-empty" hidden>没找到。换个词试试，或者到 GitHub 上问。</p>
-    <p class="docs-end">缺了什么或者写错了？<a href="https://github.com/ZeusSheen/ppro-agent-bridge/issues">到 GitHub 上告诉我</a>。</p>
+    <p class="docs-end">缺了什么或者写错了？<a href="https://github.com/ZeusSheen/video-agent-bridge/issues">到 GitHub 上告诉我</a>。</p>
   </main>
   <footer class="site">
-    <nav class="more" aria-label="更多"><a href="./">首页</a> <a href="docs.html">使用文档</a> <a href="changelog.html">更新记录</a> <a href="../docs.html" hreflang="en" lang="en" data-lang="en">English</a> <a href="https://github.com/ZeusSheen/ppro-agent-bridge">GitHub</a></nav>
-    <p>Video Agent Bridge（支持 Adobe Premiere 和 After Effects）免费开源（MIT 许可证）。<a href="https://github.com/ZeusSheen/ppro-agent-bridge">GitHub 上的源代码</a>。</p>
+    <nav class="more" aria-label="更多"><a href="./">首页</a> <a href="docs.html">使用文档</a> <a href="changelog.html">更新记录</a> <a href="../docs.html" hreflang="en" lang="en" data-lang="en">English</a> <a href="https://github.com/ZeusSheen/video-agent-bridge">GitHub</a></nav>
+    <p>Video Agent Bridge（支持 Adobe Premiere 和 After Effects）免费开源（MIT 许可证）。<a href="https://github.com/ZeusSheen/video-agent-bridge">GitHub 上的源代码</a>。</p>
     <p>本项目并非由 Adobe、Anthropic 或 OpenAI 制作，也未获其认可。Adobe、After Effects 和 Premiere 是 Adobe 在美国和/或其他国家的注册商标或商标。</p>
     <p>图标：Material Line Icons，作者 Vjacheslav Trushkin（MIT）。文字排版：<a href="https://github.com/chenglou/pretext">Pretext</a>，作者 Cheng Lou（MIT）。</p>
     <p>动画：<a href="https://gsap.com">GSAP</a>（按 GreenSock 标准许可免费使用）。</p>

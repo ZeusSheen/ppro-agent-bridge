@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Video Agent Bridge：让 AI 操作 Adobe Premiere 和 After Effects</title>
-<meta name="description" content="一个免费、开源的工具，让 Claude Code、Codex 这样的 AI 助手在 Adobe Premiere Pro 里帮你剪视频，也能操作 After Effects。它按说话内容剪辑、加空镜，并检查每一处剪辑。适用于 Windows。">
-<link rel="canonical" href="https://zeussheen.github.io/ppro-agent-bridge/zh/">
-<link rel="alternate" hreflang="en" href="https://zeussheen.github.io/ppro-agent-bridge/">
-<link rel="alternate" hreflang="zh-Hans" href="https://zeussheen.github.io/ppro-agent-bridge/zh/">
-<link rel="alternate" hreflang="x-default" href="https://zeussheen.github.io/ppro-agent-bridge/">
+<meta name="description" content="免费开源。把你自己的 AI 助手（Claude Code 或 Codex）接进 Adobe Premiere 和 After Effects（Beta）。适用于 Windows。">
+<link rel="canonical" href="https://zeussheen.github.io/video-agent-bridge/zh/">
+<link rel="alternate" hreflang="en" href="https://zeussheen.github.io/video-agent-bridge/">
+<link rel="alternate" hreflang="zh-Hans" href="https://zeussheen.github.io/video-agent-bridge/zh/">
+<link rel="alternate" hreflang="x-default" href="https://zeussheen.github.io/video-agent-bridge/">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#000000">
 <meta name="google-site-verification" content="KbTk2aY6AsoDSUZLnQb9U4_D2hhTkhuV-vbnmOCa-sc" />
 <meta property="og:type" content="website">
 <meta property="og:title" content="Video Agent Bridge：让 AI 操作 Adobe Premiere 和 After Effects">
-<meta property="og:description" content="免费开源。你告诉 AI 助手想要什么，它就在 Premiere Pro 里帮你剪。">
-<meta property="og:url" content="https://zeussheen.github.io/ppro-agent-bridge/zh/">
+<meta property="og:description" content="把你的 AI 接进 Premiere 和 After Effects。免费开源。">
+<meta property="og:url" content="https://zeussheen.github.io/video-agent-bridge/zh/">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:image" content="https://zeussheen.github.io/ppro-agent-bridge/og-image.png?v=0.9.0">
+<meta property="og:image" content="https://zeussheen.github.io/video-agent-bridge/og-image.png?v=0.9.0">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -43,15 +43,15 @@
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "Video Agent Bridge",
-  "description": "一个免费、开源的工具，让 Claude Code、Codex 这样的 AI 助手在 Adobe Premiere Pro 里剪视频，也能操作 After Effects。",
+  "description": "一个免费、开源的工具，让 Claude Code、Codex 这样的 AI 助手在 Adobe Premiere 里剪视频，也能操作 After Effects。",
   "inLanguage": "zh-Hans",
   "applicationCategory": "MultimediaApplication",
   "operatingSystem": "Windows",
   "softwareVersion": "0.9.0",
   "license": "https://opensource.org/licenses/MIT",
-  "url": "https://zeussheen.github.io/ppro-agent-bridge/zh/",
-  "downloadUrl": "https://github.com/ZeusSheen/ppro-agent-bridge/releases/download/v0.9.0/ppro-agent-bridge-v0.9.0.zip",
-  "codeRepository": "https://github.com/ZeusSheen/ppro-agent-bridge",
+  "url": "https://zeussheen.github.io/video-agent-bridge/zh/",
+  "downloadUrl": "https://github.com/ZeusSheen/video-agent-bridge/releases/download/v0.9.0/ppro-agent-bridge-v0.9.0.zip",
+  "codeRepository": "https://github.com/ZeusSheen/video-agent-bridge",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
 }
 </script>
@@ -183,33 +183,17 @@ button, .btn, summary { -webkit-user-select: none; user-select: none; }
   footer.site .more { gap: 0 10px; }
 }
 
-/* buttons: four light layers - top light and bottom shade inside, a tight contact shadow and a faint glow outside */
+/* buttons: flat, a hairline edge; the main one is white */
 .btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 10px 26px;
-  border-radius: 28px; font-weight: 650; font-size: 17px; text-decoration: none; color: var(--text);
-  border: 1px solid var(--edge); background-color: var(--el);
-  background-image: linear-gradient(180deg, #1b1b1b, #0c0c0c);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(0, 0, 0, 0.7),
-    0 1px 2px rgba(0, 0, 0, 0.9), 0 8px 22px -6px rgba(255, 255, 255, 0.06);
-  transition: transform 160ms var(--ease), box-shadow 160ms var(--ease), border-color 160ms var(--ease);
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 8px 24px;
+  border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.2); background: #000; color: var(--text); font: 600 17px/1.25 var(--font);
+  text-decoration: none; cursor: pointer; transition: background-color 160ms var(--ease), transform 160ms var(--ease);
 }
-.btn:active {
-  transform: scale(0.97);
-  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), inset 0 -1px 0 rgba(255, 255, 255, 0.06), 0 0 0 rgba(0, 0, 0, 0);
-}
-.btn.primary {
-  color: #000; border-color: transparent; background-color: var(--accent-btn);
-  background-image: linear-gradient(180deg, #ffffff, #e6e6e6);
-  box-shadow: inset 0 1px 0 #ffffff, inset 0 -2px 0 rgba(0, 0, 0, 0.14),
-    0 1px 2px rgba(0, 0, 0, 0.8), 0 10px 26px -8px rgba(255, 255, 255, 0.18);
-}
-.btn.primary:active {
-  background-image: linear-gradient(180deg, #e2e2e2, #f2f2f2);
-  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.22), 0 0 0 rgba(0, 0, 0, 0);
-}
+.btn.primary { background: #fff; color: #000; border-color: #fff; }
+.btn:active { transform: scale(0.98); }
 @media (hover: hover) and (pointer: fine) {
-  .btn.primary:hover { background-image: linear-gradient(180deg, #ffffff, #dedede); }
-  .btn:not(.primary):hover { border-color: rgba(255, 255, 255, 0.16); background-image: linear-gradient(180deg, #212121, #101010); }
+  .btn:not(.primary):hover { background: #161616; }
+  .btn.primary:hover { background: #e2e2e2; }
 }
 /* a button group: the pressed button grows and its corners tighten */
 .cta { display: flex; gap: 8px; justify-content: center; max-width: 680px; margin: 34px auto 0; }
@@ -219,59 +203,76 @@ button, .btn, summary { -webkit-user-select: none; user-select: none; }
 }
 .cta .btn:active { flex-grow: 1.5; border-radius: 12px; transform: none; }
 
-/* floating stars: a few spans drift up from a GitHub star button or link, each with its own x, tilt and duration */
-.gh-star { position: relative; }
-.float-note {
-  position: absolute; left: 50%; top: 50%; margin: -0.5em 0 0 -0.5em; pointer-events: none;
-  color: var(--text); font-size: var(--s, 16px); line-height: 1;
-  animation: float var(--d, 1.2s) var(--ease) forwards;
-}
-@keyframes float {
-  0% { opacity: 0; transform: translate(0, 0) rotate(0deg); }
-  15% { opacity: 1; }
-  100% { opacity: 0; transform: translate(var(--x), -150px) rotate(var(--r)); }
-}
+/* the Christmas wish: one line, one button; the stars are drawn by the script on a canvas over the whole window */
+.wish { text-align: center; margin-top: 130px; }
+.wish p:first-child { font: 400 clamp(32px, 4.6vw, 62px)/1.15 var(--serif); letter-spacing: -0.015em; max-width: 17em; margin: 0 auto; text-wrap: balance; }
+html:lang(zh) .wish p:first-child { line-height: 1.35; font-size: clamp(30px, 4vw, 54px); }
+.wish .btn { margin-top: 28px; }
+.star-sky { position: fixed; inset: 0; z-index: 60; width: 100%; height: 100%; pointer-events: none; }
 
-/* the living mark: the bridge in the middle of quiet rings, two small dots going round */
-.orbit { position: relative; width: 168px; height: 168px; margin: 0 auto; }
-.ring { position: absolute; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.08); }
-.ring.r1 { inset: 0; }
-.ring.r2 { inset: 26px; border-color: rgba(255, 255, 255, 0.11); }
-.spin { position: absolute; border-radius: 50%; animation: orbit 22s linear infinite; }
-.spin.s1 { inset: 0; }
-.spin.s2 { inset: 26px; animation-duration: 14s; animation-direction: reverse; }
-.sat { position: absolute; top: -4px; left: 50%; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: #fff; }
-.s2 .sat { top: -3px; width: 6px; height: 6px; margin-left: -3px; background: rgba(255, 255, 255, 0.55); }
-.core {
-  position: absolute; inset: 52px; display: grid; place-items: center; border-radius: 50%; color: #fff;
-  background: var(--el); border: 1px solid var(--edge); box-shadow: var(--raise-sm);
+/* first screen */
+:root {
+  --ai: #9999ff;                    /* the icon's left clip: your AI */
+  --app: #c2c2ff;                   /* the icon's right clip: the Adobe apps */
+  --ink: #14143f;
+  --t: clamp(150px, 25vw, 372px);   /* the icon's size; every track measure comes from its 256-unit grid */
+  --u: calc(var(--t) / 256);
+  --row: calc(48 * var(--u));
 }
-.core svg { width: 32px; height: 32px; }
-/* in the rings the icon is a disc: its square glass rim would show as flat caps at the top and bottom,
-   so it is hidden and the same diagonal rim is drawn round the circle instead */
-.core.brand-core { background: none; border: 0; box-shadow: none; overflow: hidden; }
-.core.brand-core svg { width: 64px; height: 64px; }
-.core.brand-core svg > rect:last-of-type { display: none; }
-.core.brand-core::after {
-  content: ""; position: absolute; inset: 0; border-radius: 50%; padding: 1px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.12) 50%, rgba(255, 255, 255, 0.26));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor; mask-composite: exclude;
-}
-@keyframes orbit { to { transform: rotate(360deg); } }
-
-/* hero: one serif sentence, one line, one button */
-.hero { padding: 40px 0 8px; text-align: center; }
+.wrap { width: min(1240px, calc(100% - 32px)); }
 h1, h2 { font-family: var(--serif); font-weight: 400; }
-h1 { font-size: clamp(40px, 6.4vw, 72px); line-height: 1.05; letter-spacing: -0.015em; max-width: 13em; margin: 28px auto 0; }
-.lead { color: var(--muted); font-size: clamp(18px, 2.1vw, 21px); max-width: 30em; margin: 20px auto 0; }
-.hero-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 34px; }
-.hero-meta { margin-top: 10px; font-size: 16px; color: var(--muted); }
-/* what you need, in one line right under the download button; the last link goes to the full list */
-.req { max-width: 60em; margin: 16px auto 0; font-size: 16px; line-height: 1.6; color: var(--accent-text); }
-.req span, .req a { white-space: nowrap; }  /* each requirement stays in one piece when the line wraps */
-.req a { color: var(--text); text-underline-offset: 3px; }
-.star-link { text-decoration: none; color: var(--text); border-bottom: 1px solid rgba(255, 255, 255, 0.3); white-space: nowrap; }
+.say { display: grid; grid-template-columns: minmax(0, 2.05fr) minmax(0, 1fr); gap: 24px 48px; align-items: end; padding-top: clamp(16px, 3vh, 48px); }
+.say h1 { font: 400 clamp(42px, 5.2vw, 75px)/1.06 var(--serif); letter-spacing: -.022em; text-wrap: balance; }
+.say p { color: var(--muted); font-size: 19px; line-height: 1.55; max-width: 34em; }
+.hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+
+/* The figure is the icon itself. Its two clips already run off the tile's left and right edges, so here they keep going,
+   out to both sides of the window: your AI on the left, the Adobe apps on the right, cut together inside the icon and
+   pinned by its playhead. Everything sits on the icon's own 256-unit grid. The finished state needs no script. */
+.fig { position: relative; width: 100vw; margin-left: calc(50% - 50vw); height: var(--t); margin-top: clamp(30px, 5vh, 60px); overflow: hidden; overflow: clip; overflow-clip-margin: 40px; }
+.tile { position: absolute; left: 50%; top: 0; width: var(--t); height: var(--t); margin-left: calc(var(--t) / -2); overflow: visible; z-index: 2; }
+.trk {
+  position: absolute; width: calc(50% - var(--t) / 2 + 3 * var(--u)); height: var(--row); display: flex; align-items: center;
+  color: var(--ink); overflow: hidden; z-index: 1;
+}
+.trk.l { left: 0; background: var(--ai); justify-content: flex-end; }
+.trk.r { right: 0; background: var(--app); }
+.trk.a { top: calc(96 * var(--u)); }
+.trk.b { top: calc(160 * var(--u)); }
+.trk b { position: relative; z-index: 2; font-weight: 650; font-size: clamp(14px, calc(21 * var(--u)), 27px); letter-spacing: -.01em; white-space: nowrap; padding: 0 calc(20 * var(--u)); }
+.trk small { font-weight: 500; font-size: .72em; opacity: .75; margin-left: .35em; }
+/* what a request does to a clip: cuts in Premiere, a laid-in clip, keyframes in After Effects */
+.fx { position: absolute; inset: 0; pointer-events: none; }
+.fx i { position: absolute; top: 0; bottom: 0; opacity: 0; transition: opacity 120ms linear; }
+.fx .cut { width: max(3px, calc(4 * var(--u))); background: #000; }
+.fx .lay { top: 14%; bottom: 14%; background: var(--ink); border-radius: 3px; transform: scaleX(0); transform-origin: 0 50%; transition: transform 260ms var(--ease), opacity 60ms linear; }
+.fx .key { top: 50%; bottom: auto; width: calc(15 * var(--u)); height: calc(15 * var(--u)); min-width: 9px; min-height: 9px; margin-top: calc(-7.5 * var(--u)); background: var(--ink); transform: rotate(45deg); }
+.on-cut .cut, .on-key .key { opacity: 1; }
+.on-lay .lay { opacity: 1; transform: none; }
+/* the request travelling along a track: a hard-edged selection, not a glow */
+.go { position: absolute; z-index: 1; top: 0; bottom: 0; left: 0; width: calc(84 * var(--u)); background: #fff; opacity: 0; }
+
+/* under the figure, on the same two sides: what you said on the left, what got done on the right */
+.told { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--t); padding-top: 22px; }
+.told b { font-weight: 400; }
+.told p { min-height: 4.6em; font-size: clamp(17px, 1.35vw, 21px); line-height: 1.45; max-width: 24em; text-wrap: pretty; }
+.told .ask { justify-self: end; text-align: right; }
+.told span { display: block; color: var(--muted); font-size: 15px; margin-bottom: 4px; }
+.tries { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 10px; }
+.tries button {
+  min-height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid var(--hairline); background: #000; color: var(--muted);
+  font: 500 16px/1.2 var(--font); cursor: pointer; transition: color 160ms var(--ease), border-color 160ms var(--ease);
+}
+.tries button[aria-pressed="true"] { color: #fff; border-color: rgba(255, 255, 255, .5); }
+@media (hover: hover) { .tries button:hover { color: #fff; } }
+.facts { text-align: center; color: var(--muted); font-size: 16px; margin-top: 18px; text-wrap: balance; }
+.facts a { color: var(--text); text-underline-offset: 3px; }
+
+/* before the parts meet (the script adds .apart, plays the join, and takes it off) */
+.apart .told, .apart .tries { opacity: 0; transition: none !important; }
+.join-soon :is(.fig, .told, .tries) { visibility: hidden; }  /* so the finished picture never flashes up before the join plays */
+.told, .tries { transition: opacity 400ms var(--ease); }
+
 /* the install message for an AI helper, at the top of "Get started" */
 .ai-install { max-width: 760px; margin: 40px auto 0; padding: 26px 28px; border-radius: 22px; background: var(--el); box-shadow: var(--raise); border: 1px solid var(--edge); text-align: center; }
 .ai-install h3 { font-size: 19px; }
@@ -324,86 +325,6 @@ h2 { font-size: clamp(32px, 4.4vw, 48px); line-height: 1.12; letter-spacing: -0.
 .reasons.morph .reason.grown { flex-grow: var(--grow); border-radius: 12px; }
 .reasons.morph .k { transition: color 350ms var(--ease); }
 .reasons.morph .grown .k { color: var(--text); }
-
-/* how it works: four steps in a row and a loop back underneath (the AI checks its own work).
-   A white dot runs along each arrow in turn, then the check box lights up: one 7 s cycle. */
-.loop { display: grid; grid-template-columns: 1fr 48px 1fr 48px 1fr 48px 1fr; align-items: center; row-gap: 40px; max-width: 1080px; margin: 44px auto 0; }
-.node {
-  align-self: stretch; padding: 22px 16px; text-align: center; border-radius: 22px;
-  background: var(--el); border: 1px solid var(--edge); box-shadow: var(--raise);
-}
-.node .ic-well, .back .ic-well {
-  flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; margin: 0 auto 14px;
-  background: var(--well); box-shadow: var(--inset-sm); color: #fff;
-}
-.node .ic-well .ic, .back .ic-well .ic { width: 26px; height: 26px; }
-.node h3 { font-size: 18px; }
-.node p { color: var(--muted); font-size: 15.5px; margin-top: 6px; }
-.link { position: relative; height: 2px; margin: 0 4px; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.3) 0 5px, transparent 5px 10px); }
-.link::after, .vup::after {
-  content: ""; position: absolute; width: 7px; height: 7px;
-  border-top: 2px solid rgba(255, 255, 255, 0.6); border-right: 2px solid rgba(255, 255, 255, 0.6);
-}
-.link::after { right: -1px; top: 50%; transform: translateY(-50%) rotate(45deg); }
-.track { position: absolute; inset: 0; opacity: 0; }
-.dot { position: absolute; right: 0; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.1); }
-.l1 .track { animation: g1 7s linear infinite; }
-.l2 .track { animation: g2 7s linear infinite; }
-.l3 .track { animation: g3 7s linear infinite; }
-@keyframes g1 { 0% { transform: translateX(-100%); opacity: 0; } 1% { opacity: 1; } 12% { transform: translateX(0); opacity: 1; } 13%, 100% { transform: translateX(0); opacity: 0; } }
-@keyframes g2 { 0%, 15% { transform: translateX(-100%); opacity: 0; } 16% { opacity: 1; } 27% { transform: translateX(0); opacity: 1; } 28%, 100% { transform: translateX(0); opacity: 0; } }
-@keyframes g3 { 0%, 30% { transform: translateX(-100%); opacity: 0; } 31% { opacity: 1; } 42% { transform: translateX(0); opacity: 1; } 43%, 100% { transform: translateX(0); opacity: 0; } }
-.back {
-  grid-column: 3 / 8; position: relative; display: flex; align-items: center; gap: 16px; padding: 18px 22px; border-radius: 20px;
-  background: var(--el); border: 1px solid var(--edge); box-shadow: var(--raise-sm); animation: checking 7s ease-in-out infinite;
-}
-.back .ic-well { margin: 0; }
-.back .ic-well .ic { animation: turn 7s var(--ease) infinite; }
-.back p { color: var(--muted); font-size: 16px; }
-.back b { color: var(--text); }
-/* the loop's two legs: down from Premiere Pro, up into the AI helper (their centres: half a step's width in) */
-.vlink { position: absolute; top: -40px; width: 2px; height: 40px; background: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0 5px, transparent 5px 10px); }
-.vdown { right: calc((100% - 96px) / 6 - 1px); }
-.vup { left: calc((100% - 96px) / 6 - 1px); }
-.vup::after { top: -1px; left: 50%; transform: translateX(-50%) rotate(-45deg); }
-.vlink .dot { top: auto; right: auto; left: 50%; margin: 0 0 0 -4px; }
-.vdown .dot { bottom: 0; }
-.vup .dot { top: 0; }
-.vdown .track { animation: gdown 7s linear infinite; }
-.vup .track { animation: gup 7s linear infinite; }
-@keyframes gdown { 0%, 45% { transform: translateY(-100%); opacity: 0; } 46% { opacity: 1; } 52% { transform: translateY(0); opacity: 1; } 53%, 100% { transform: translateY(0); opacity: 0; } }
-@keyframes gup { 0%, 70% { transform: translateY(100%); opacity: 0; } 71% { opacity: 1; } 78% { transform: translateY(0); opacity: 1; } 79%, 100% { transform: translateY(0); opacity: 0; } }
-@keyframes checking {
-  0%, 52% { box-shadow: var(--raise-sm), 0 0 0 1px rgba(255, 255, 255, 0); }
-  56%, 66% { box-shadow: var(--raise-sm), 0 0 0 1px rgba(255, 255, 255, 0.45); }
-  70%, 100% { box-shadow: var(--raise-sm), 0 0 0 1px rgba(255, 255, 255, 0); }
-}
-@keyframes turn { 0%, 53% { transform: rotate(0deg); } 68%, 100% { transform: rotate(-360deg); } }
-/* stacked on narrow screens: the same timing, down instead of across */
-@keyframes v1 { 0% { transform: translateY(-100%); opacity: 0; } 1% { opacity: 1; } 12% { transform: translateY(0); opacity: 1; } 13%, 100% { transform: translateY(0); opacity: 0; } }
-@keyframes v2 { 0%, 15% { transform: translateY(-100%); opacity: 0; } 16% { opacity: 1; } 27% { transform: translateY(0); opacity: 1; } 28%, 100% { transform: translateY(0); opacity: 0; } }
-@keyframes v3 { 0%, 30% { transform: translateY(-100%); opacity: 0; } 31% { opacity: 1; } 42% { transform: translateY(0); opacity: 1; } 43%, 100% { transform: translateY(0); opacity: 0; } }
-/* hover to read (see .morph): the open step's column grows; the loop's two legs stay under their steps' centres */
-@property --g1 { syntax: "<number>"; inherits: true; initial-value: 1; }
-@property --g2 { syntax: "<number>"; inherits: true; initial-value: 1; }
-@property --g3 { syntax: "<number>"; inherits: true; initial-value: 1; }
-@property --g4 { syntax: "<number>"; inherits: true; initial-value: 1; }
-.loop.morph {
-  --sum: calc(var(--g1) + var(--g2) + var(--g3) + var(--g4));
-  grid-template-columns:
-    calc((100% - 144px) * var(--g1) / var(--sum)) 48px calc((100% - 144px) * var(--g2) / var(--sum)) 48px
-    calc((100% - 144px) * var(--g3) / var(--sum)) 48px calc((100% - 144px) * var(--g4) / var(--sum));
-  transition: --g1 350ms var(--ease), --g2 350ms var(--ease), --g3 350ms var(--ease), --g4 350ms var(--ease);
-}
-.loop.morph[data-open="0"] { --g1: var(--grow); }
-.loop.morph[data-open="1"] { --g2: var(--grow); }
-.loop.morph[data-open="2"] { --g3: var(--grow); }
-.loop.morph[data-open="3"] { --g4: var(--grow); }
-.loop.morph .vdown { right: calc((100% - 96px) * var(--g4) / (var(--g2) + var(--g3) + var(--g4)) / 2 - 1px); }
-.loop.morph .vup { left: calc((100% - 96px) * var(--g2) / (var(--g2) + var(--g3) + var(--g4)) / 2 - 1px); }
-.loop.morph .node, .loop.morph .back { transition: border-radius 350ms var(--ease); }
-.loop.morph .grown { border-radius: 12px; }
-.loop.morph .back p { flex: 1 1 0; min-width: 0; }
 
 /* what it can do: a phone with a snap-scrolling feed of example chats, one feature per screen, like scrolling Shorts */
 .feed-wrap { display: grid; grid-template-columns: auto 1fr; gap: 56px; align-items: center; max-width: 900px; margin: 44px auto 0; }
@@ -464,11 +385,6 @@ h2 { font-size: clamp(32px, 4.4vw, 48px); line-height: 1.12; letter-spacing: -0.
 .feed-index button[aria-current="true"] { color: var(--text); background: var(--el); box-shadow: var(--raise-sm); border-color: var(--edge); }
 .feed-index button[aria-current="true"] .n { color: #000; background: #fff; box-shadow: none; }
 
-/* open source: the GitHub mark in still rings */
-.open { text-align: center; }
-.open .orbit { margin-bottom: 30px; }
-.open .core .ic { width: 36px; height: 36px; }
-
 /* get started */
 .steps { list-style: none; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; margin: 40px auto 0; max-width: 760px; }  /* minmax(0, ...): a card can never be wider than the screen */
 .steps li { display: flex; gap: 20px; align-items: flex-start; background: var(--el); border-radius: 22px; padding: 22px 24px; box-shadow: var(--raise); border: 1px solid var(--edge); }
@@ -525,10 +441,11 @@ summary::-webkit-details-marker { display: none; }
 summary .plus { color: var(--muted); transition: transform 200ms var(--ease); font-weight: 400; font-size: 22px; line-height: 1; }
 details[open] summary .plus { transform: rotate(45deg); }
 details p { padding: 0 4px 24px; max-width: 38em; color: var(--muted); font-size: 16.5px; }
+details p a, .steps p a { color: var(--text); text-underline-offset: 3px; }
 
 /* glass rim: a thin edge of light, brightest at the top-left corner and fading round the sides, like the edge of a
    pane of glass - the fill stays black and nothing glows outside */
-.reason, .node, .back, .steps li, .need li, .phone, .core:not(.brand-core) {
+.reason, .steps li, .need li, .phone {
   border: 1px solid transparent;
   background:
     linear-gradient(var(--el), var(--el)) padding-box,
@@ -558,31 +475,27 @@ html:lang(zh) .story .kicker, html:lang(zh) .story .quote footer, html:lang(zh) 
   .reasons { grid-template-columns: 1fr; max-width: 520px; }
   .feed-wrap { grid-template-columns: 1fr; justify-items: center; gap: 24px; }
   .feed-index { display: none; }
+  .say { grid-template-columns: 1fr; }
   .cta { flex-direction: column; max-width: 420px; }
   .cta .btn { flex: none; }
   .cta .btn:active { flex-grow: 0; }
-  .loop { grid-template-columns: 1fr; row-gap: 0; max-width: 440px; }
-  .link { width: 2px; height: 40px; margin: 4px auto; background: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0 5px, transparent 5px 10px); }
-  .link::after { top: auto; right: auto; bottom: -1px; left: 50%; transform: translateX(-50%) rotate(135deg); }
-  .link .dot { top: auto; right: auto; bottom: 0; left: 50%; margin: 0 0 0 -4px; }
-  .l1 .track { animation-name: v1; }
-  .l2 .track { animation-name: v2; }
-  .l3 .track { animation-name: v3; }
-  .back { grid-column: auto; margin-top: 44px; }
-  .vdown { right: auto; left: calc(50% - 1px); }
-  .vup { display: none; }
 }
 @media (max-width: 640px) {
-  .hero { padding-top: 24px; }
-  .orbit { width: 140px; height: 140px; }
-  .ring.r2, .spin.s2 { inset: 22px; }
-  .core { inset: 44px; }
-  .hero .btn { width: 100%; max-width: 420px; padding: 10px 16px; font-size: 16px; }
-  .hero-cta { flex-direction: column; align-items: center; gap: 10px; }
+  .trk b { padding: 0 9px; }
+  .trk small { display: none; }
+  /* little room beside the names here: what a request does shows after them, never across them */
+  .fx i { left: var(--m) !important; }
+  .fx .lay { width: 24% !important; }
+  .fx .key:last-child { display: none; }
+  .hero-cta .btn { padding: 8px 15px; font-size: 16px; }
+  .told { grid-template-columns: 1fr; row-gap: 14px; padding-top: 18px; }
+  .told p, .told .ask { min-height: 0; justify-self: start; text-align: left; }
+  .told .did { min-height: 6.2em; }
+  .tries { justify-content: flex-start; }
+  .facts { text-align: left; }
   .ai-install { padding: 20px 18px; }
   .ai-install .btn { width: 100%; max-width: 420px; }
   .cta .btn { padding: 10px 16px; font-size: 16px; white-space: normal; text-align: center; }
-  .back { align-items: flex-start; padding: 16px 18px; }
   section { margin-top: 84px; }
   .need { grid-template-columns: 1fr; }
   .phone { width: min(300px, 86vw); }
@@ -598,12 +511,12 @@ html:lang(zh) .story .kicker, html:lang(zh) .story .quote footer, html:lang(zh) 
 }
 @media (prefers-reduced-motion: reduce) {
   .btn, .cta .btn, summary .plus, .feed-index button, .bars i, .swipe { transition: none; }
-  .float-note { display: none; }
-  .track { display: none; }
-  .back, .back .ic-well .ic, .spin, .typing i { animation: none; }
+  .typing i { animation: none; }
+  .told, .tries, .fx i { transition: none !important; }
   .short.play .msg.me, .short.play .msg.ai { animation: none; }
   .short.play .typing { display: none; }
 }
+html:lang(zh) .say h1 { font-size: clamp(36px, 4.6vw, 66px); line-height: 1.2; }
 </style>
 <link rel="stylesheet" href="../story/story.css">
 </head>
@@ -611,40 +524,224 @@ html:lang(zh) .story .kicker, html:lang(zh) .story .quote footer, html:lang(zh) 
 <div class="wrap">
   <header class="top">
     <a class="brand" href="./">
-      <span class="mark" aria-hidden="true"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><linearGradient id="rim-53" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.12"/><stop offset="1" stop-color="#fff" stop-opacity="0.26"/></linearGradient><clipPath id="tile-53"><rect width="256" height="256" rx="56"/></clipPath></defs><rect width="256" height="256" rx="56" fill="#14143F"/><g clip-path="url(#tile-53)"><path d="M0 96L64 96L64 160L176 160L176 208L0 208Z" fill="#9999FF"/><path d="M80 96L256 96L256 208L192 208L192 144L80 144Z" fill="#C2C2FF"/></g><path d="M96 32H160V64L136 88V224H120V88L96 64Z" fill="#FF7A1A"/><rect width="256" height="256" rx="56" fill="none" stroke="url(#rim-53)" stroke-width="2"
-        vector-effect="non-scaling-stroke" clip-path="url(#tile-53)"/></svg></span>
+      <span class="mark" aria-hidden="true"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><linearGradient id="rim-42" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.12"/><stop offset="1" stop-color="#fff" stop-opacity="0.26"/></linearGradient><clipPath id="tile-42"><rect width="256" height="256" rx="56"/></clipPath></defs><rect width="256" height="256" rx="56" fill="#14143F"/><g clip-path="url(#tile-42)"><path d="M0 96L64 96L64 160L176 160L176 208L0 208Z" fill="#9999FF"/><path d="M80 96L256 96L256 208L192 208L192 144L80 144Z" fill="#C2C2FF"/></g><path d="M96 32H160V64L136 88V224H120V88L96 64Z" fill="#FF7A1A"/><rect width="256" height="256" rx="56" fill="none" stroke="url(#rim-42)" stroke-width="2"
+        vector-effect="non-scaling-stroke" clip-path="url(#tile-42)"/></svg></span>
       <span class="name">Video Agent Bridge</span>
     </a>
     <nav class="links" aria-label="页面导航">
-      <a class="n1" href="#how">工作原理</a>
       <a class="n1" href="#what">能做什么</a>
       <a class="n2" href="#start">开始使用</a>
       <a class="n1" href="#faq">常见问题</a>
       <a class="n3" href="docs.html">使用文档</a>
       <a class="n3" href="changelog.html">更新记录</a>
-      <a class="gh" href="https://github.com/ZeusSheen/ppro-agent-bridge"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path stroke-dasharray="32" d="M12 4c1.67 0 2.61 0.4 3 0.5c0.53 -0.43 1.94 -1.5 3.5 -1.5c0.34 1 0.29 2.22 0 3c0.75 1 1 2 1 3.5c0 2.19 -0.48 3.58 -1.5 4.5c-1.02 0.92 -2.11 1.37 -3.5 1.5c0.65 0.54 0.5 1.87 0.5 2.5c0 0.73 0 3 0 3M12 4c-1.67 0 -2.61 0.4 -3 0.5c-0.53 -0.43 -1.94 -1.5 -3.5 -1.5c-0.34 1 -0.29 2.22 0 3c-0.75 1 -1 2 -1 3.5c0 2.19 0.48 3.58 1.5 4.5c1.02 0.92 2.11 1.37 3.5 1.5c-0.65 0.54 -0.5 1.87 -0.5 2.5c0 0.73 0 3 0 3"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.6s" values="32;0"/></path><path stroke-dasharray="10" stroke-dashoffset="10" d="M9 19c-1.41 0 -2.84 -0.56 -3.69 -1.19c-0.84 -0.63 -1.09 -1.66 -2.31 -2.31"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.7s" dur="0.2s" to="0"/></path></g></svg></span>GitHub</a>
+      <a class="gh" href="https://github.com/ZeusSheen/video-agent-bridge"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path stroke-dasharray="32" d="M12 4c1.67 0 2.61 0.4 3 0.5c0.53 -0.43 1.94 -1.5 3.5 -1.5c0.34 1 0.29 2.22 0 3c0.75 1 1 2 1 3.5c0 2.19 -0.48 3.58 -1.5 4.5c-1.02 0.92 -2.11 1.37 -3.5 1.5c0.65 0.54 0.5 1.87 0.5 2.5c0 0.73 0 3 0 3M12 4c-1.67 0 -2.61 0.4 -3 0.5c-0.53 -0.43 -1.94 -1.5 -3.5 -1.5c-0.34 1 -0.29 2.22 0 3c-0.75 1 -1 2 -1 3.5c0 2.19 0.48 3.58 1.5 4.5c1.02 0.92 2.11 1.37 3.5 1.5c-0.65 0.54 -0.5 1.87 -0.5 2.5c0 0.73 0 3 0 3"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.6s" values="32;0"/></path><path stroke-dasharray="10" stroke-dashoffset="10" d="M9 19c-1.41 0 -2.84 -0.56 -3.69 -1.19c-0.84 -0.63 -1.09 -1.66 -2.31 -2.31"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.7s" dur="0.2s" to="0"/></path></g></svg></span>GitHub</a>
       <a class="lang" href="../" hreflang="en" lang="en" data-lang="en">English</a>
     </nav>
   </header>
 
   <main>
-    <div class="hero">
-      <div class="orbit" aria-hidden="true">
-        <span class="ring r1"></span><span class="ring r2"></span>
-        <span class="spin s1"><span class="sat"></span></span><span class="spin s2"><span class="sat"></span></span>
-        <span class="core brand-core"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><linearGradient id="rim-54" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.12"/><stop offset="1" stop-color="#fff" stop-opacity="0.26"/></linearGradient><clipPath id="tile-54"><rect width="256" height="256" rx="56"/></clipPath></defs><rect width="256" height="256" rx="56" fill="#14143F"/><g clip-path="url(#tile-54)"><path d="M0 96L64 96L64 160L176 160L176 208L0 208Z" fill="#9999FF"/><path d="M80 96L256 96L256 208L192 208L192 144L80 144Z" fill="#C2C2FF"/></g><path d="M96 32H160V64L136 88V224H120V88L96 64Z" fill="#FF7A1A"/><rect width="256" height="256" rx="56" fill="none" stroke="url(#rim-54)" stroke-width="2"
-        vector-effect="non-scaling-stroke" clip-path="url(#tile-54)"/></svg></span>
+    <div class="say">
+      <h1>把你的 AI，<span class="nw">接进 Premiere</span> 和 <span class="nw">After Effects</span>。</h1>
+      <div>
+        <p>告诉 Claude Code 或 Codex 你想要什么，它就在你开着的工程里动手。剩下的，你来微调。</p>
+        <div class="hero-cta">
+          <a class="btn primary" href="https://github.com/ZeusSheen/video-agent-bridge/releases/download/v0.9.0/ppro-agent-bridge-v0.9.0.zip">免费下载</a>
+          <a class="btn" href="#ai-install">让 AI 帮你装</a>
+        </div>
       </div>
-      <h1>让 AI 在 <span class="nw">Premiere Pro</span> 里帮你剪片。</h1>
-      <p class="lead">你告诉 AI 助手想要什么，它替你动手剪。拿主意的始终是你。</p>
-      <div class="hero-cta">
-        <a class="btn primary" href="https://github.com/ZeusSheen/ppro-agent-bridge/releases/download/v0.9.0/ppro-agent-bridge-v0.9.0.zip"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path fill="currentColor" fill-opacity="0" stroke-dasharray="20" d="M12 4h2v6h2.5l-4.5 4.5M12 4h-2v6h-2.5l4.5 4.5"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.5s" values="20;0"/><animate fill="freeze" attributeName="fill-opacity" begin="0.7s" dur="0.4s" to="1"/></path><path fill="none" stroke-dasharray="14" stroke-dashoffset="14" d="M6 19h12"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.5s" dur="0.2s" to="0"/></path></g></svg></span>免费下载使用</a>
-        <a class="btn" href="#ai-install">或者让 AI 帮你装</a>
-      </div>
-      <!-- one line of facts under the buttons: each fact once (it used to be three rows that repeated each other) -->
-      <p class="req">免费开源 · <span>Windows</span> · <span>Premiere Pro 26.3 或更新</span> · <span>Claude Code 或 Codex</span> · <a href="#need">详细要求</a></p>
-      <p class="hero-meta"><a class="star-link gh-star" href="https://github.com/ZeusSheen/ppro-agent-bridge" target="_blank" rel="noopener">&#9733; 去 GitHub 点个星</a></p>
     </div>
+    <!-- The join: the icon's two clips run on to both sides of the window, your AI on the left, the Adobe apps on the
+         right. Without JavaScript, and with reduced motion, it simply stands there joined, showing the first example. -->
+    <script>if (matchMedia('(prefers-reduced-motion: no-preference)').matches && !document.hidden && !location.hash) document.documentElement.classList.add('join-soon');</script>
+    <div id="join">
+  <div class="fig" id="fig">
+    <div class="trk l a" data-row="cc"><span class="go"></span><b>Claude Code</b></div>
+    <div class="trk l b" data-row="cx"><span class="go"></span><b>Codex</b></div>
+    <div class="trk r a on-cut" data-row="pr"><span class="go"></span><b>Premiere</b>
+      <span class="fx"><i class="cut" style="left:46%;--m:72%"></i><i class="cut" style="left:58%;--m:81%"></i><i class="cut" style="left:79%;--m:92%"></i><i class="lay" style="left:52%;--m:72%;width:30%"></i></span></div>
+    <div class="trk r b" data-row="ae"><span class="go"></span><b>After Effects<small>Beta</small></b>
+      <span class="fx"><i class="key" style="left:62%;--m:83%"></i><i class="key" style="left:70%;--m:92%"></i><i class="key" style="left:84%;--m:96%"></i></span></div>
+    <svg class="tile" viewBox="0 0 256 256" role="img" aria-label="Video Agent Bridge">
+      <defs>
+        <linearGradient id="j-rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity=".26"/></linearGradient>
+        <clipPath id="j-tile"><rect width="256" height="256" rx="56"/></clipPath>
+        <!-- the rim stops where the clips pass through, so nothing crosses the join -->
+        <clipPath id="j-rimc"><path d="M0 0H256V96H0ZM0 208H256V256H0Z"/></clipPath>
+      </defs>
+      <rect class="bg" width="256" height="256" rx="56" fill="#14143f"/>
+      <g clip-path="url(#j-tile)">
+        <path class="cl" d="M0 96L64 96L64 160L176 160L176 208L0 208Z" fill="#9999ff"/>
+        <path class="cr" d="M80 96L256 96L256 208L192 208L192 144L80 144Z" fill="#c2c2ff"/>
+      </g>
+      <path class="ph" d="M96 32H160V64L136 88V224H120V88L96 64Z" fill="#ff7a1a"/>
+      <rect class="bg" width="256" height="256" rx="56" fill="none" stroke="url(#j-rim)" stroke-width="2" vector-effect="non-scaling-stroke" clip-path="url(#j-rimc)"/>
+    </svg>
+  </div>
+      <div class="told">
+        <p class="ask"><span>你说</span><q id="ask">把这段采访里的长停顿剪掉。</q></p>
+        <p class="did" aria-live="polite"><span id="where">在 Premiere 里</span><b id="did">剪好之后，它会把每个接点听一遍，再看几帧画面。</b></p>
+      </div>
+      <div class="tries" id="tries" role="group" aria-label="示例">
+        <button type="button" aria-pressed="true" data-from="cc" data-to="pr" data-fx="on-cut" data-q="把这段采访里的长停顿剪掉。" data-w="在 Premiere 里" data-d="剪好之后，它会把每个接点听一遍，再看几帧画面。">剪掉停顿</button>
+        <button type="button" aria-pressed="false" data-from="cx" data-to="pr" data-fx="on-lay" data-q="讲到房租那段，盖上城市的空镜。" data-w="在 Premiere 里" data-d="它先找到那几句话，再把空镜盖上去，大小铺满画面。">加城市空镜</button>
+        <button type="button" aria-pressed="false" data-from="cc" data-to="ae" data-fx="on-key" data-q="让标题滑进来，最后淡出。" data-w="在 After Effects 里" data-d="它在真的文字图层上打真的关键帧，每一个你都能接着调。">让标题动起来</button>
+      </div>
+      <p class="facts">免费开源 · Windows · Premiere 26.3 或更新 · After&nbsp;Effects（Beta）27.1 · <a href="#need">详细要求</a></p>
+    </div>
+<script>
+/* Plays the join once (the tracks come in, the clips lock together inside the icon, the playhead drops and pins them),
+   then sends the first example through it. A button sends its own. */
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const OUT = 'cubic-bezier(.16,1,.3,1)', IN = 'cubic-bezier(.6,0,.9,.4)';
+
+  /* ---- the join ---- */
+  const fig = $('#fig'), row = n => $(`[data-row=${n}]`), ph = $('.ph'), cl = $('.cl'), cr = $('.cr');
+  const btns = $$('#tries button');
+  let turn = 0;
+  btns.forEach((b, i) => { b.onclick = () => run(i); });
+  const clear = () => $$('.trk').forEach(t => t.classList.remove('on-cut', 'on-lay', 'on-key'));
+  const travel = (trk, ms, rtl) => {
+    const g = $('.go', trk), w = trk.clientWidth, near = Math.min(w, 620), from = rtl ? w - near - g.clientWidth : -g.clientWidth, to = rtl ? w : near;
+    return g.animate([{ transform: `translateX(${from}px)`, opacity: .85 }, { transform: `translateX(${to}px)`, opacity: .85 }], { duration: ms, easing: 'linear' }).finished;
+  };
+  async function run(i) {
+    const me = ++turn, r = btns[i].dataset;
+    btns.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+    $$('.go').forEach(g => g.getAnimations().forEach(a => a.finish()));
+    clear();
+    $('#ask').textContent = r.q; $('#where').textContent = r.w; $('#did').textContent = '';
+    if (!still) {
+      await travel(row(r.from), 420, true); if (me !== turn) return;
+      ph.animate([{ transform: 'none' }, { transform: 'translateY(9px)' }, { transform: 'none' }], { duration: 190, easing: 'ease-out' });
+      await wait(90);
+      await travel(row(r.to), 420, false); if (me !== turn) return;
+    }
+    row(r.to).classList.add(r.fx); $('#did').textContent = r.d;
+  }
+  async function join() {
+    clear();
+    const A = (e, k, o) => e.animate(k, { fill: 'backwards', ...o });
+    fig.parentElement.classList.add('apart');
+    const far = innerWidth / 2;
+    $$('.trk.l').forEach((t, i) => A(t, [{ transform: `translateX(${-far}px)` }, { transform: 'none' }], { duration: 850, delay: 120 + i * 110, easing: OUT }));
+    $$('.trk.r').forEach((t, i) => A(t, [{ transform: `translateX(${far}px)` }, { transform: 'none' }], { duration: 850, delay: 120 + i * 110, easing: OUT }));
+    $$('.bg').forEach(e => A(e, [{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 850, easing: 'linear' }));
+    A(cl, [{ transform: 'translateX(-180px)' }, { transform: 'none' }], { duration: 460, delay: 900, easing: OUT });
+    A(cr, [{ transform: 'translateX(180px)' }, { transform: 'none' }], { duration: 460, delay: 900, easing: OUT });
+    const drop = A(ph, [{ transform: 'translateY(-150px)', opacity: 0 }, { transform: 'translateY(-110px)', opacity: 1, offset: .25 }, { transform: 'none', opacity: 1 }], { duration: 300, delay: 1300, easing: IN });
+    await drop.finished;
+    fig.animate([{ transform: 'translateY(5px)' }, { transform: 'none' }], { duration: 260, easing: OUT });   /* the playhead lands */
+    fig.parentElement.classList.remove('apart');
+    await wait(450); if (!turn) run(0);
+  }
+  const soon = document.documentElement.classList;
+  if (!soon.contains('join-soon')) return;   /* already standing there, joined */
+  const play = () => { join(); soon.remove('join-soon'); };
+  /* On a first visit the 1776 story opens over the page (story/overlay.js): wait, and play when it closes. */
+  let first = true;
+  try { first = localStorage.getItem('ppro-bridge.story-1776') !== 'closed'; } catch (e) {}
+  if (!first && !/[?&]story=1(&|$)/.test(location.search)) { play(); return; }
+  addEventListener('load', () => {
+    const story = document.getElementById('story-overlay');
+    if (!story || story.hidden) play(); else story.addEventListener('storyoverlay:close', play, { once: true });
+  });
+})();
+</script>
+
+    <section class="wish" id="wish">
+      <p><span class="nw">圣诞老人，</span><span class="nw">别的我都不要，</span><span class="nw">就给我一万颗星吧。</span></p>
+      <p><a class="btn gh-star" href="https://github.com/ZeusSheen/video-agent-bridge" target="_blank" rel="noopener"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path stroke-dasharray="32" d="M12 4c1.67 0 2.61 0.4 3 0.5c0.53 -0.43 1.94 -1.5 3.5 -1.5c0.34 1 0.29 2.22 0 3c0.75 1 1 2 1 3.5c0 2.19 -0.48 3.58 -1.5 4.5c-1.02 0.92 -2.11 1.37 -3.5 1.5c0.65 0.54 0.5 1.87 0.5 2.5c0 0.73 0 3 0 3M12 4c-1.67 0 -2.61 0.4 -3 0.5c-0.53 -0.43 -1.94 -1.5 -3.5 -1.5c-0.34 1 -0.29 2.22 0 3c-0.75 1 -1 2 -1 3.5c0 2.19 0.48 3.58 1.5 4.5c1.02 0.92 2.11 1.37 3.5 1.5c-0.65 0.54 -0.5 1.87 -0.5 2.5c0 0.73 0 3 0 3"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.6s" values="32;0"/></path><path stroke-dasharray="10" stroke-dashoffset="10" d="M9 19c-1.41 0 -2.84 -0.56 -3.69 -1.19c-0.84 -0.63 -1.09 -1.66 -2.31 -2.31"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.7s" dur="0.2s" to="0"/></path></g></svg></span>去 GitHub 点个星</a></p>
+    </section>
+
+    <section id="what" aria-labelledby="what-h">
+      <h2 id="what-h">能做什么</h2>
+      <p class="sub">七段示例对话。在手机里滑动，看下一段。</p>
+      <div class="feed-wrap">
+        <div class="phone">
+          <div class="phone-screen">
+            <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="feed" tabindex="0" role="region" aria-label="示例对话：滑动看下一段">
+              <article class="short" aria-label="第 1 段，共 7 段">
+                <h3 class="short-title"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path stroke-dasharray="66" d="M20 5v14c0 0.55 -0.45 1 -1 1h-14c-0.55 0 -1 -0.45 -1 -1v-14c0 -0.55 0.45 -1 1 -1h14c0.55 0 1 0.45 1 1Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.6s" values="66;0"/></path><g stroke-dasharray="10" stroke-dashoffset="10"><path d="M8 8h8"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.7s" dur="0.2s" to="0"/></path><path d="M8 12h8"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.9s" dur="0.2s" to="0"/></path></g><path stroke-dasharray="8" stroke-dashoffset="8" d="M8 16h5"><animate fill="freeze" attributeName="stroke-dashoffset" begin="1.1s" dur="0.2s" to="0"/></path></g></svg></span>按说话内容剪辑</h3>
+                <div class="chat">
+                  <p class="msg me"><span class="who">你</span>把这段采访剪到 60 秒，留下最好的几条。</p>
+                  <p class="msg ai"><span class="who">AI 助手</span>我读了 214 句，留下 9 句。去掉了 3 次重来和 2 个“嗯”，剪了 6 刀。现在长 58 秒。</p>
+                  <p class="typing" aria-hidden="true"><i></i><i></i><i></i></p>
+                </div>
+                <span class="short-n">1 / 7</span>
+              </article>
+              <article class="short" aria-label="第 2 段，共 7 段">
+                <h3 class="short-title"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-dasharray="70" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 17h-10v-14h20v14Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.6s" values="70;0"/></path><path fill="currentColor" d="M10 16h4v0h-4Z"><animate fill="freeze" attributeName="d" begin="0.6s" dur="0.2s" to="M10 16h4v6h-4Z"/></path><path fill="none" stroke="currentColor" stroke-dasharray="6" stroke-dashoffset="6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 21h3M12 21h-3"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.8s" dur="0.4s" to="0"/></path></svg></span>在 After Effects 里做动画</h3>
+                <div class="chat">
+                  <p class="msg me"><span class="who">你</span>让标题滑进来，最后淡出。</p>
+                  <p class="msg ai"><span class="who">AI 助手</span>好了：滑入两个关键帧，淡出两个。它还是活的文字图层，字可以改，关键帧也可以挪。</p>
+                  <p class="typing" aria-hidden="true"><i></i><i></i><i></i></p>
+                </div>
+                <span class="short-n">2 / 7</span>
+              </article>
+              <article class="short" aria-label="第 3 段，共 7 段">
+                <h3 class="short-title"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path stroke-dasharray="66" stroke-width="2" d="M3 14v-9h18v14h-18v-5"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.6s" values="66;0"/></path><path stroke-dasharray="26" stroke-dashoffset="26" d="M3 16l4 -3l3 2l6 -5l5 4"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.6s" dur="0.4s" to="0"/></path></g><circle cx="7.5" cy="9.5" r="1.5" fill="currentColor" opacity="0"><animate fill="freeze" attributeName="opacity" begin="1s" dur="0.2s" to="1"/></circle></svg></span>加空镜和图形</h3>
+                <div class="chat">
+                  <p class="msg me"><span class="who">你</span>讲房租那段盖上城市空镜，0:42 放图表。</p>
+                  <p class="msg ai"><span class="who">AI 助手</span>好了：4 个城市镜头和图表，都铺满画面。原来轨道上的内容一个都没被盖掉。</p>
+                  <p class="typing" aria-hidden="true"><i></i><i></i><i></i></p>
+                </div>
+                <span class="short-n">3 / 7</span>
+              </article>
+              <article class="short" aria-label="第 4 段，共 7 段">
+                <h3 class="short-title"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-dasharray="34" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 10h3.5l3.5 -3.5v10.5l-3.5 -3.5h-3.5Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.4s" values="34;0"/></path><g fill="currentColor"><path d="M14 12c0 0 0 0 0 0c0 0 0 0 0 0Z"><animate fill="freeze" attributeName="d" begin="0.4s" dur="0.2s" to="M14 16c1.5 -0.71 2.5 -2.24 2.5 -4c0 -1.77 -1 -3.26 -2.5 -4Z"/></path><path d="M14 12c0 0 0 0 0 0c0 0 0 0 0 0v0c0 0 0 0 0 0c0 0 0 0 0 0Z"><animate fill="freeze" attributeName="d" begin="0.4s" dur="0.4s" to="M14 3.23c4 0.91 7 4.49 7 8.77c0 4.28 -3 7.86 -7 8.77v-2.07c2.89 -0.86 5 -3.53 5 -6.7c0 -3.17 -2.11 -5.85 -5 -6.71Z"/></path></g></svg></span>每一刀都用耳朵检查</h3>
+                <div class="chat">
+                  <p class="msg me"><span class="who">你</span>这些剪辑点听起来对吗？</p>
+                  <p class="msg ai"><span class="who">AI 助手</span>12 处我都听了。有一处把“因为”剪掉了一点，我给它多留了些空。其余 11 处都干净。</p>
+                  <p class="typing" aria-hidden="true"><i></i><i></i><i></i></p>
+                </div>
+                <span class="short-n">4 / 7</span>
+              </article>
+              <article class="short" aria-label="第 5 段，共 7 段">
+                <h3 class="short-title"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-dasharray="48" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.25 14c0.89 3.45 4.02 6 7.75 6c4.42 0 8 -3.58 8 -8c0 -4.42 -3.58 -8 -8 -8c-2.39 0 -4.53 1.05 -6 2.71l-2 2.29"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.6s" values="48;0"/></path><g fill="currentColor"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M5.63 7.38l-2.13 -2.13l0 4.25l4.25 0Z" opacity="0"><set fill="freeze" attributeName="opacity" begin="0.6s" to="1"/><animate fill="freeze" attributeName="d" begin="0.6s" dur="0.2s" values="M4 9l0 0l0 0l0 0Z;M5.63 7.38l-2.13 -2.13l0 4.25l4.25 0Z"/></path><circle cx="12" cy="12"><animate fill="freeze" attributeName="r" begin="0.8s" dur="0.2s" to="2"/></circle></g></svg></span>保留你做过的调整</h3>
+                <div class="chat">
+                  <p class="msg me"><span class="who">你</span>把标题换成中文版。</p>
+                  <p class="msg ai"><span class="who">AI 助手</span>换好了 11 个片段。你的淡入淡出、大小和效果都跟着过来了，每一个我都核对过。</p>
+                  <p class="typing" aria-hidden="true"><i></i><i></i><i></i></p>
+                </div>
+                <span class="short-n">5 / 7</span>
+              </article>
+              <article class="short" aria-label="第 6 段，共 7 段">
+                <h3 class="short-title"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><g stroke-dasharray="24"><path d="M11.5 5c0 -0.83 0.67 -1.5 1.5 -1.5h6c0.83 0 1.5 0.67 1.5 1.5c0 0.83 -0.67 1.5 -1.5 1.5h-6c-0.83 0 -1.5 -0.67 -1.5 -1.5Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.3s" values="24;0"/></path><path stroke-dashoffset="24" d="M11.5 12c0 -0.83 0.67 -1.5 1.5 -1.5h6c0.83 0 1.5 0.67 1.5 1.5c0 0.83 -0.67 1.5 -1.5 1.5h-6c-0.83 0 -1.5 -0.67 -1.5 -1.5Z"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.4s" dur="0.3s" to="0"/></path><path stroke-dashoffset="24" d="M11.5 19c0 -0.83 0.67 -1.5 1.5 -1.5h6c0.83 0 1.5 0.67 1.5 1.5c0 0.83 -0.67 1.5 -1.5 1.5h-6c-0.83 0 -1.5 -0.67 -1.5 -1.5Z"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.8s" dur="0.3s" to="0"/></path></g><g stroke-dasharray="12" stroke-dashoffset="12" stroke-width="2"><path d="M3 5l2 2l4 -4"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.2s" dur="0.2s" to="0"/></path><path d="M3 12l2 2l4 -4"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.6s" dur="0.2s" to="0"/></path><path d="M3 19l2 2l4 -4"><animate fill="freeze" attributeName="stroke-dashoffset" begin="1s" dur="0.2s" to="0"/></path></g></g></svg></span>先计划，再动手</h3>
+                <div class="chat">
+                  <p class="msg me"><span class="who">你</span>你打算改哪些地方？</p>
+                  <p class="msg ai"><span class="who">AI 助手</span>剪 6 刀，移动 2 个片段，加 1 个标记。你说开始我就动手。每一步都能用 Ctrl+Z 撤销。</p>
+                  <p class="typing" aria-hidden="true"><i></i><i></i><i></i></p>
+                </div>
+                <span class="short-n">6 / 7</span>
+              </article>
+              <article class="short" aria-label="第 7 段，共 7 段">
+                <h3 class="short-title"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-dasharray="60" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2l-8 3.5v6.5c0 3.5 3.5 8 8 10c4.5 -1 8 -6.5 8 -10v-6.5l-8 -3.5Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.6s" values="60;0"/></path></svg></span>文件留在你自己的电脑上</h3>
+                <div class="chat">
+                  <p class="msg me"><span class="who">你</span>我的视频会被上传吗？</p>
+                  <p class="msg ai"><span class="who">AI 助手</span>不会。你的视频文件留在你的电脑上。我只看到大家说的话和几张静帧。</p>
+                  <p class="typing" aria-hidden="true"><i></i><i></i><i></i></p>
+                </div>
+                <span class="short-n">7 / 7</span>
+              </article>
+            </div>
+            <p class="swipe" aria-hidden="true"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-dasharray="12" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 16l-7 -7M12 16l7 -7"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.4s" values="12;0"/></path></svg></span>下一段</p>
+          </div>
+        </div>
+        <ol class="feed-index" aria-label="跳到">
+          <li><button type="button" data-i="0" aria-current="true"><span class="n">1</span>按说话内容剪辑</button></li>
+          <li><button type="button" data-i="1" aria-current="false"><span class="n">2</span>在 After Effects 里做动画</button></li>
+          <li><button type="button" data-i="2" aria-current="false"><span class="n">3</span>加空镜和图形</button></li>
+          <li><button type="button" data-i="3" aria-current="false"><span class="n">4</span>每一刀都用耳朵检查</button></li>
+          <li><button type="button" data-i="4" aria-current="false"><span class="n">5</span>保留你做过的调整</button></li>
+          <li><button type="button" data-i="5" aria-current="false"><span class="n">6</span>先计划，再动手</button></li>
+          <li><button type="button" data-i="6" aria-current="false"><span class="n">7</span>文件留在你自己的电脑上</button></li>
+        </ol>
+      </div>
+    </section>
 
     <section id="why" class="why" aria-labelledby="why-h">
       <h2 id="why-h">我为什么做这个</h2>
@@ -655,113 +752,6 @@ html:lang(zh) .story .kicker, html:lang(zh) .story .quote footer, html:lang(zh) 
         <div class="reason"><span class="k">02</span><h3>懂内容</h3><p>它知道说了什么、时间线怎么排、画面上有什么。所以它在内容需要的地方下刀，而不只是哪里没声音就剪哪里。</p></div>
         <div class="reason"><span class="k">03</span><h3>空镜一次放好</h3><p>素材和图形由它自己放上时间线，和剪辑一起完成，不用最后再单独做一遍。</p></div>
       </div>
-    </section>
-
-    <section id="how" aria-labelledby="how-h">
-      <h2 id="how-h">工作原理</h2>
-      <p class="sub">不检查就动手的 AI，只会给你一堆新错误。这个每改一步都会检查。</p>
-      <div class="loop">
-        <div class="node"><span class="ic-well"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-dasharray="54" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16.82c-2.41 -1.25 -4 -3.39 -4 -5.82c0 -3.87 4.03 -7 9 -7c4.97 0 9 3.13 9 7c0 3.87 -4.03 7 -9 7c-1.85 0 -3.57 -0.43 -5 -1.18Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.6s" values="54;0"/></path><path fill="currentColor" d="M5 15.5c1 1 2.5 2 4 2.5c-2 2 -5 3 -7 3c2 -2 3 -3.5 3 -5.5Z" opacity="0"><set fill="freeze" attributeName="opacity" begin="0.7s" to="1"/><animate fill="freeze" attributeName="d" begin="0.7s" dur="0.2s" values="M5 15.5c1 1 2.5 2 4 2.5c-0.71 -0.24 -1.43 -0.59 -2.09 -1c-0.72 -0.45 -1.39 -0.98 -1.91 -1.5Z;M5 15.5c1 1 2.5 2 4 2.5c-2 2 -5 3 -7 3c2 -2 3 -3.5 3 -5.5Z"/></path></svg></span></span><h3>你</h3><p>说出你想要的，比如“把说错的段落剪掉”。</p></div>
-        <span class="link l1" aria-hidden="true"><span class="track"><span class="dot"></span></span></span>
-        <div class="node"><span class="ic-well"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path stroke-dasharray="66" d="M20 5v14c0 0.55 -0.45 1 -1 1h-14c-0.55 0 -1 -0.45 -1 -1v-14c0 -0.55 0.45 -1 1 -1h14c0.55 0 1 0.45 1 1Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.6s" values="66;0"/></path><g stroke-dasharray="10" stroke-dashoffset="10"><path d="M8 8h8"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.7s" dur="0.2s" to="0"/></path><path d="M8 12h8"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.9s" dur="0.2s" to="0"/></path></g><path stroke-dasharray="8" stroke-dashoffset="8" d="M8 16h5"><animate fill="freeze" attributeName="stroke-dashoffset" begin="1.1s" dur="0.2s" to="0"/></path></g></svg></span></span><h3>AI 助手</h3><p>Claude Code 或 Codex 读懂大家说了什么，规划每一刀。</p></div>
-        <span class="link l2" aria-hidden="true"><span class="track"><span class="dot"></span></span></span>
-        <div class="node"><span class="ic-well"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17h20"/><path d="M4 17c1.5-5 4.5-8 8-8s6.5 3 8 8"/><path d="M8 17v-6.3M12 17V9M16 17v-6.3"/></svg></span></span><h3>桥</h3><p>在你的电脑上运行，把每一步交给 Premiere Pro。</p></div>
-        <span class="link l3" aria-hidden="true"><span class="track"><span class="dot"></span></span></span>
-        <div class="node"><span class="ic-well"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-dasharray="70" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 17h-10v-14h20v14Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.6s" values="70;0"/></path><path fill="currentColor" d="M10 16h4v0h-4Z"><animate fill="freeze" attributeName="d" begin="0.6s" dur="0.2s" to="M10 16h4v6h-4Z"/></path><path fill="none" stroke="currentColor" stroke-dasharray="6" stroke-dashoffset="6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 21h3M12 21h-3"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.8s" dur="0.4s" to="0"/></path></svg></span></span><h3>Premiere Pro</h3><p>在你的时间线上动手剪，你在旁边看着。</p></div>
-        <div class="back">
-          <span class="vlink vdown" aria-hidden="true"><span class="track"><span class="dot"></span></span></span>
-          <span class="vlink vup" aria-hidden="true"><span class="track"><span class="dot"></span></span></span>
-          <span class="ic-well"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path stroke-dasharray="34" d="M12 6c3.31 0 6 2.69 6 6c0 3.31 -2.69 6 -6 6c-3.31 0 -6 -2.69 -6 -6v-2.5"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.4s" values="34;0"/></path><path stroke-dasharray="8" stroke-dashoffset="8" d="M6 9l-3 3M6 9l3 3"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.4s" dur="0.2s" to="0"/></path></g></svg></span></span>
-          <p><b>然后检查自己的活。</b>它回听每一处剪辑，再看几帧画面。哪里不对，就回去修。</p>
-        </div>
-      </div>
-    </section>
-
-    <section id="what" aria-labelledby="what-h">
-      <h2 id="what-h">能做什么</h2>
-      <p class="sub">六段示例对话。在手机里滑动，看下一段。</p>
-      <div class="feed-wrap">
-        <div class="phone">
-          <div class="phone-screen">
-            <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-            <div class="feed" tabindex="0" role="region" aria-label="示例对话：滑动看下一段">
-              <article class="short" aria-label="第 1 段，共 6 段">
-                <h3 class="short-title"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path stroke-dasharray="66" d="M20 5v14c0 0.55 -0.45 1 -1 1h-14c-0.55 0 -1 -0.45 -1 -1v-14c0 -0.55 0.45 -1 1 -1h14c0.55 0 1 0.45 1 1Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.6s" values="66;0"/></path><g stroke-dasharray="10" stroke-dashoffset="10"><path d="M8 8h8"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.7s" dur="0.2s" to="0"/></path><path d="M8 12h8"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.9s" dur="0.2s" to="0"/></path></g><path stroke-dasharray="8" stroke-dashoffset="8" d="M8 16h5"><animate fill="freeze" attributeName="stroke-dashoffset" begin="1.1s" dur="0.2s" to="0"/></path></g></svg></span>按说话内容剪辑</h3>
-                <div class="chat">
-                  <p class="msg me"><span class="who">你</span>把这段采访剪到 60 秒，留下最好的几条。</p>
-                  <p class="msg ai"><span class="who">AI 助手</span>我读了 214 句，留下 9 句。去掉了 3 次重来和 2 个“嗯”，剪了 6 刀。现在长 58 秒。</p>
-                  <p class="typing" aria-hidden="true"><i></i><i></i><i></i></p>
-                </div>
-                <span class="short-n">1 / 6</span>
-              </article>
-              <article class="short" aria-label="第 2 段，共 6 段">
-                <h3 class="short-title"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path stroke-dasharray="66" stroke-width="2" d="M3 14v-9h18v14h-18v-5"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.6s" values="66;0"/></path><path stroke-dasharray="26" stroke-dashoffset="26" d="M3 16l4 -3l3 2l6 -5l5 4"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.6s" dur="0.4s" to="0"/></path></g><circle cx="7.5" cy="9.5" r="1.5" fill="currentColor" opacity="0"><animate fill="freeze" attributeName="opacity" begin="1s" dur="0.2s" to="1"/></circle></svg></span>加空镜和图形</h3>
-                <div class="chat">
-                  <p class="msg me"><span class="who">你</span>讲房租那段盖上城市空镜，0:42 放图表。</p>
-                  <p class="msg ai"><span class="who">AI 助手</span>好了：4 个城市镜头和图表，都铺满画面。原来轨道上的内容一个都没被盖掉。</p>
-                  <p class="typing" aria-hidden="true"><i></i><i></i><i></i></p>
-                </div>
-                <span class="short-n">2 / 6</span>
-              </article>
-              <article class="short" aria-label="第 3 段，共 6 段">
-                <h3 class="short-title"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-dasharray="34" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 10h3.5l3.5 -3.5v10.5l-3.5 -3.5h-3.5Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.4s" values="34;0"/></path><g fill="currentColor"><path d="M14 12c0 0 0 0 0 0c0 0 0 0 0 0Z"><animate fill="freeze" attributeName="d" begin="0.4s" dur="0.2s" to="M14 16c1.5 -0.71 2.5 -2.24 2.5 -4c0 -1.77 -1 -3.26 -2.5 -4Z"/></path><path d="M14 12c0 0 0 0 0 0c0 0 0 0 0 0v0c0 0 0 0 0 0c0 0 0 0 0 0Z"><animate fill="freeze" attributeName="d" begin="0.4s" dur="0.4s" to="M14 3.23c4 0.91 7 4.49 7 8.77c0 4.28 -3 7.86 -7 8.77v-2.07c2.89 -0.86 5 -3.53 5 -6.7c0 -3.17 -2.11 -5.85 -5 -6.71Z"/></path></g></svg></span>每一刀都用耳朵检查</h3>
-                <div class="chat">
-                  <p class="msg me"><span class="who">你</span>这些剪辑点听起来对吗？</p>
-                  <p class="msg ai"><span class="who">AI 助手</span>12 处我都听了。有一处把“因为”剪掉了一点，我给它多留了些空。其余 11 处都干净。</p>
-                  <p class="typing" aria-hidden="true"><i></i><i></i><i></i></p>
-                </div>
-                <span class="short-n">3 / 6</span>
-              </article>
-              <article class="short" aria-label="第 4 段，共 6 段">
-                <h3 class="short-title"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-dasharray="48" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.25 14c0.89 3.45 4.02 6 7.75 6c4.42 0 8 -3.58 8 -8c0 -4.42 -3.58 -8 -8 -8c-2.39 0 -4.53 1.05 -6 2.71l-2 2.29"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.6s" values="48;0"/></path><g fill="currentColor"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M5.63 7.38l-2.13 -2.13l0 4.25l4.25 0Z" opacity="0"><set fill="freeze" attributeName="opacity" begin="0.6s" to="1"/><animate fill="freeze" attributeName="d" begin="0.6s" dur="0.2s" values="M4 9l0 0l0 0l0 0Z;M5.63 7.38l-2.13 -2.13l0 4.25l4.25 0Z"/></path><circle cx="12" cy="12"><animate fill="freeze" attributeName="r" begin="0.8s" dur="0.2s" to="2"/></circle></g></svg></span>保留你做过的调整</h3>
-                <div class="chat">
-                  <p class="msg me"><span class="who">你</span>把标题换成中文版。</p>
-                  <p class="msg ai"><span class="who">AI 助手</span>换好了 11 个片段。你的淡入淡出、大小和效果都跟着过来了，每一个我都核对过。</p>
-                  <p class="typing" aria-hidden="true"><i></i><i></i><i></i></p>
-                </div>
-                <span class="short-n">4 / 6</span>
-              </article>
-              <article class="short" aria-label="第 5 段，共 6 段">
-                <h3 class="short-title"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><g stroke-dasharray="24"><path d="M11.5 5c0 -0.83 0.67 -1.5 1.5 -1.5h6c0.83 0 1.5 0.67 1.5 1.5c0 0.83 -0.67 1.5 -1.5 1.5h-6c-0.83 0 -1.5 -0.67 -1.5 -1.5Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.3s" values="24;0"/></path><path stroke-dashoffset="24" d="M11.5 12c0 -0.83 0.67 -1.5 1.5 -1.5h6c0.83 0 1.5 0.67 1.5 1.5c0 0.83 -0.67 1.5 -1.5 1.5h-6c-0.83 0 -1.5 -0.67 -1.5 -1.5Z"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.4s" dur="0.3s" to="0"/></path><path stroke-dashoffset="24" d="M11.5 19c0 -0.83 0.67 -1.5 1.5 -1.5h6c0.83 0 1.5 0.67 1.5 1.5c0 0.83 -0.67 1.5 -1.5 1.5h-6c-0.83 0 -1.5 -0.67 -1.5 -1.5Z"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.8s" dur="0.3s" to="0"/></path></g><g stroke-dasharray="12" stroke-dashoffset="12" stroke-width="2"><path d="M3 5l2 2l4 -4"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.2s" dur="0.2s" to="0"/></path><path d="M3 12l2 2l4 -4"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.6s" dur="0.2s" to="0"/></path><path d="M3 19l2 2l4 -4"><animate fill="freeze" attributeName="stroke-dashoffset" begin="1s" dur="0.2s" to="0"/></path></g></g></svg></span>先计划，再动手</h3>
-                <div class="chat">
-                  <p class="msg me"><span class="who">你</span>你打算改哪些地方？</p>
-                  <p class="msg ai"><span class="who">AI 助手</span>剪 6 刀，移动 2 个片段，加 1 个标记。你说开始我就动手。每一步都能用 Ctrl+Z 撤销。</p>
-                  <p class="typing" aria-hidden="true"><i></i><i></i><i></i></p>
-                </div>
-                <span class="short-n">5 / 6</span>
-              </article>
-              <article class="short" aria-label="第 6 段，共 6 段">
-                <h3 class="short-title"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-dasharray="60" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2l-8 3.5v6.5c0 3.5 3.5 8 8 10c4.5 -1 8 -6.5 8 -10v-6.5l-8 -3.5Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.6s" values="60;0"/></path></svg></span>文件留在你自己的电脑上</h3>
-                <div class="chat">
-                  <p class="msg me"><span class="who">你</span>我的视频会被上传吗？</p>
-                  <p class="msg ai"><span class="who">AI 助手</span>不会。你的视频文件留在你的电脑上。我只看到大家说的话和几张静帧。</p>
-                  <p class="typing" aria-hidden="true"><i></i><i></i><i></i></p>
-                </div>
-                <span class="short-n">6 / 6</span>
-              </article>
-            </div>
-            <p class="swipe" aria-hidden="true"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-dasharray="12" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 16l-7 -7M12 16l7 -7"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.4s" values="12;0"/></path></svg></span>下一段</p>
-          </div>
-        </div>
-        <ol class="feed-index" aria-label="跳到">
-          <li><button type="button" data-i="0" aria-current="true"><span class="n">1</span>按说话内容剪辑</button></li>
-          <li><button type="button" data-i="1" aria-current="false"><span class="n">2</span>加空镜和图形</button></li>
-          <li><button type="button" data-i="2" aria-current="false"><span class="n">3</span>每一刀都用耳朵检查</button></li>
-          <li><button type="button" data-i="3" aria-current="false"><span class="n">4</span>保留你做过的调整</button></li>
-          <li><button type="button" data-i="4" aria-current="false"><span class="n">5</span>先计划，再动手</button></li>
-          <li><button type="button" data-i="5" aria-current="false"><span class="n">6</span>文件留在你自己的电脑上</button></li>
-        </ol>
-      </div>
-    </section>
-
-    <section id="open" class="open" aria-labelledby="open-h">
-      <div class="orbit" aria-hidden="true">
-        <span class="ring r1"></span><span class="ring r2"></span>
-        <span class="core"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path stroke-dasharray="32" d="M12 4c1.67 0 2.61 0.4 3 0.5c0.53 -0.43 1.94 -1.5 3.5 -1.5c0.34 1 0.29 2.22 0 3c0.75 1 1 2 1 3.5c0 2.19 -0.48 3.58 -1.5 4.5c-1.02 0.92 -2.11 1.37 -3.5 1.5c0.65 0.54 0.5 1.87 0.5 2.5c0 0.73 0 3 0 3M12 4c-1.67 0 -2.61 0.4 -3 0.5c-0.53 -0.43 -1.94 -1.5 -3.5 -1.5c-0.34 1 -0.29 2.22 0 3c-0.75 1 -1 2 -1 3.5c0 2.19 0.48 3.58 1.5 4.5c1.02 0.92 2.11 1.37 3.5 1.5c-0.65 0.54 -0.5 1.87 -0.5 2.5c0 0.73 0 3 0 3"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.6s" values="32;0"/></path><path stroke-dasharray="10" stroke-dashoffset="10" d="M9 19c-1.41 0 -2.84 -0.56 -3.69 -1.19c-0.84 -0.63 -1.09 -1.66 -2.31 -2.31"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.7s" dur="0.2s" to="0"/></path></g></svg></span></span>
-      </div>
-      <h2 id="open-h">免费开源。<br>随你改造。</h2>
-      <p class="sub">每一行代码都在 GitHub 上，采用 MIT 许可证。看、改、分享都可以。</p>
-      <p class="after"><a class="btn gh-star" href="https://github.com/ZeusSheen/ppro-agent-bridge" target="_blank" rel="noopener"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path stroke-dasharray="32" d="M12 4c1.67 0 2.61 0.4 3 0.5c0.53 -0.43 1.94 -1.5 3.5 -1.5c0.34 1 0.29 2.22 0 3c0.75 1 1 2 1 3.5c0 2.19 -0.48 3.58 -1.5 4.5c-1.02 0.92 -2.11 1.37 -3.5 1.5c0.65 0.54 0.5 1.87 0.5 2.5c0 0.73 0 3 0 3M12 4c-1.67 0 -2.61 0.4 -3 0.5c-0.53 -0.43 -1.94 -1.5 -3.5 -1.5c-0.34 1 -0.29 2.22 0 3c-0.75 1 -1 2 -1 3.5c0 2.19 0.48 3.58 1.5 4.5c1.02 0.92 2.11 1.37 3.5 1.5c-0.65 0.54 -0.5 1.87 -0.5 2.5c0 0.73 0 3 0 3"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.6s" values="32;0"/></path><path stroke-dasharray="10" stroke-dashoffset="10" d="M9 19c-1.41 0 -2.84 -0.56 -3.69 -1.19c-0.84 -0.63 -1.09 -1.66 -2.31 -2.31"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.7s" dur="0.2s" to="0"/></path></g></svg></span>去 GitHub 点个星</a></p>
     </section>
 
     <section id="start" aria-labelledby="start-h">
@@ -776,37 +766,40 @@ html:lang(zh) .story .kicker, html:lang(zh) .story .quote footer, html:lang(zh) 
         <p class="copy-state" role="status" aria-live="polite"></p>
         <details class="prompt-more">
           <summary>先看看这段话写了什么<span class="plus" aria-hidden="true">+</span></summary>
-          <pre class="prompt" id="install-prompt" tabindex="0">请帮我在这台 Windows 电脑上安装 Video Agent Bridge，并把它准备好。它是一个免费、开源（MIT 许可）的工具，让你可以替我在 Adobe Premiere Pro 里剪片：https://github.com/ZeusSheen/ppro-agent-bridge
+          <pre class="prompt" id="install-prompt" tabindex="0">请帮我在这台 Windows 电脑上安装 Video Agent Bridge，并把它准备好。它是一个免费、开源（MIT 许可）的工具，让你可以替我在 Adobe Premiere 里剪片：https://github.com/ZeusSheen/video-agent-bridge
 
 我是剪辑师，不是程序员。每一步请用大白话告诉我你在做什么；安装或改动任何东西之前，先问我。请全程用中文回答。
 
 1. 先确认这是 Windows，并且装了 Python 3.10 或更新版本。如果没有 Python，告诉我怎么从 python.org 安装，然后等我装好。
-2. 下载 0.9.0 版：https://github.com/ZeusSheen/ppro-agent-bridge/releases/download/v0.9.0/ppro-agent-bridge-v0.9.0.zip
-   它的 SHA-256 在 https://github.com/ZeusSheen/ppro-agent-bridge/releases/download/v0.9.0/ppro-agent-bridge-v0.9.0.zip.sha256 里。请核对下载的文件和它一致，确认文件完整。不一致就停下来告诉我。
+2. 下载 0.9.0 版：https://github.com/ZeusSheen/video-agent-bridge/releases/download/v0.9.0/ppro-agent-bridge-v0.9.0.zip
+   它的 SHA-256 在 https://github.com/ZeusSheen/video-agent-bridge/releases/download/v0.9.0/ppro-agent-bridge-v0.9.0.zip.sha256 里。请核对下载的文件和它一致，确认文件完整。不一致就停下来告诉我。
 3. 问我要放在哪里（建议放在“文档”里一个叫 Video Agent Bridge 的文件夹），把 zip 解压到那里。里面有一个叫 ppro-agent-bridge 的文件夹：下面的命令都在这个文件夹里运行。
 4. 运行：python -m ppro_bridge.doctor
    它只做检查，不改任何东西。用大白话告诉我哪些已经就绪、还缺什么。
 5. 我同意之后，运行：python -m ppro_bridge.doctor --install-deps --shortcut
    它会安装桥需要的 Python 组件，并在桌面放一个 Video Agent Bridge 快捷方式。
 6. 有两件事只能我自己做，请一件一件带着我做：在 Creative Cloud 里安装 Adobe 免费的 UXP Developer Tool；打开开发人员模式（第 4 步的检查结果里写了在哪里开）。
-7. 让我双击桌面上的 Video Agent Bridge 快捷方式，并在 Premiere Pro 里打开一个工程。然后读一下文件夹里的 SKILL.md，运行：python -m ppro_bridge ping
+7. 让我双击桌面上的 Video Agent Bridge 快捷方式，并在 Premiere 里打开一个工程。然后读一下文件夹里的 SKILL.md，运行：python -m ppro_bridge ping
    告诉我桥连上了没有。没连上的话，看它返回的内容，帮我解决。
-8. 先不要动任何工程。连上之后告诉我，再问我想先剪什么。
+8. 如果装了 After Effects（Beta）27.1 或更新版本，问我要不要也用它。要的话，运行：python -m ppro_bridge.doctor --after-effects on
+   然后让我关掉桥的窗口，用同一个快捷方式再启动一次，并打开 After Effects（Beta）。最后运行：python -m ppro_bridge ae ping
+   没装 After Effects，或者不是 Beta 版，就跳过这一步：只用 Premiere 完全没问题。
+9. 先不要动任何工程。连上之后告诉我，再问我想先剪什么。
 
-还有一件事。这个工具是免费的，作者是无偿分享。一切正常之后，请告诉我一次：可以去 https://github.com/ZeusSheen/ppro-agent-bridge 给作者点一颗星表示感谢。说一次就够了，点不点由我自己决定。</pre>
+还有一件事。这个工具是免费的，作者是无偿分享。一切正常之后，请告诉我一次：可以去 https://github.com/ZeusSheen/video-agent-bridge 给作者点一颗星表示感谢。说一次就够了，点不点由我自己决定。</pre>
         </details>
       </div>
       <h3 class="or-self">或者自己动手，三步</h3>
       <ol class="steps">
         <li><span class="num">1</span><div><h3>下载</h3><p>点下载按钮，zip 文件会存到“下载”文件夹。右键点它，选<b>「全部解压缩」</b>。</p></div></li>
-        <li><span class="num">2</span><div><h3>运行安装</h3><p>在解压出来的文件夹里，双击 <b>1 Install Video Agent Bridge</b>。会打开一个窗口检查你的电脑，帮你补齐缺的东西，并在桌面上放一个 <b>Video Agent Bridge</b> 快捷方式。</p></div></li>
-        <li><span class="num">3</span><div><h3>启动，开始剪</h3><p>双击 <b>Video Agent Bridge</b> 快捷方式，再打开 Premiere Pro 和它的 Video Agent Bridge 面板（<b>窗口 → UXP 增效工具 → Video Agent Bridge</b>）。面板会告诉你该对 AI 助手说什么。</p></div></li>
+        <li><span class="num">2</span><div><h3>运行安装</h3><p>在解压出来的文件夹里，双击 <b>1 Install Video Agent Bridge</b>。会打开一个窗口检查你的电脑，帮你补齐缺的东西，并在桌面上放一个 <b>Video Agent Bridge</b> 快捷方式。也用 After Effects？在同一个窗口里<a href="docs.html#after-effects">打开它</a>。</p></div></li>
+        <li><span class="num">3</span><div><h3>启动，开始剪</h3><p>双击 <b>Video Agent Bridge</b> 快捷方式，再打开 Premiere 和它的 Video Agent Bridge 面板（<b>窗口 → UXP 增效工具 → Video Agent Bridge</b>）。面板会告诉你该对 AI 助手说什么。</p></div></li>
       </ol>
-      <p class="after"><a class="btn primary" href="https://github.com/ZeusSheen/ppro-agent-bridge/releases/download/v0.9.0/ppro-agent-bridge-v0.9.0.zip"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path fill="currentColor" fill-opacity="0" stroke-dasharray="20" d="M12 4h2v6h2.5l-4.5 4.5M12 4h-2v6h-2.5l4.5 4.5"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.5s" values="20;0"/><animate fill="freeze" attributeName="fill-opacity" begin="0.7s" dur="0.4s" to="1"/></path><path fill="none" stroke-dasharray="14" stroke-dashoffset="14" d="M6 19h12"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.5s" dur="0.2s" to="0"/></path></g></svg></span>下载 zip（1.9 MB）</a></p>
-      <p class="after-note">当前版本 0.9.0。<a href="changelog.html">每个版本改了什么</a>，用大白话写的。想要旧版本？<a href="https://github.com/ZeusSheen/ppro-agent-bridge/releases">查看所有版本</a>。</p>
+      <p class="after"><a class="btn primary" href="https://github.com/ZeusSheen/video-agent-bridge/releases/download/v0.9.0/ppro-agent-bridge-v0.9.0.zip"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path fill="currentColor" fill-opacity="0" stroke-dasharray="20" d="M12 4h2v6h2.5l-4.5 4.5M12 4h-2v6h-2.5l4.5 4.5"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.5s" values="20;0"/><animate fill="freeze" attributeName="fill-opacity" begin="0.7s" dur="0.4s" to="1"/></path><path fill="none" stroke-dasharray="14" stroke-dashoffset="14" d="M6 19h12"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.5s" dur="0.2s" to="0"/></path></g></svg></span>下载 zip（1.9 MB）</a></p>
+      <p class="after-note">当前版本 0.9.0。<a href="changelog.html">每个版本改了什么</a>，用大白话写的。想要旧版本？<a href="https://github.com/ZeusSheen/video-agent-bridge/releases">查看所有版本</a>。</p>
       <figure class="shot">
-        <img src="../img/panel-first-run-zh.png" width="542" height="679" alt="Premiere Pro 里的 Video Agent Bridge 面板，已连接：顶部是全彩的桥图标和“已连接”，下面是第一次使用的两步：在放这次工作的文件夹里打开 Claude Code 或 Codex；把框里写好的第一句话复制到它的对话框里。" loading="lazy" decoding="async">
-        <figcaption>Premiere Pro 里的面板：已连接，下面是第一次打开时显示的两步。</figcaption>
+        <img src="../img/panel-first-run-zh.png" width="542" height="679" alt="Premiere 里的 Video Agent Bridge 面板，已连接：顶部是全彩的桥图标和“已连接”，下面是第一次使用的两步：在放这次工作的文件夹里打开 Claude Code 或 Codex；把框里写好的第一句话复制到它的对话框里。" loading="lazy" decoding="async">
+        <figcaption>Premiere 里的面板：已连接，下面是第一次打开时显示的两步。</figcaption>
       </figure>
     </section>
 
@@ -814,21 +807,22 @@ html:lang(zh) .story .kicker, html:lang(zh) .story .quote footer, html:lang(zh) 
       <h2 id="need-h">你需要准备什么</h2>
       <ul class="need">
         <li><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-dasharray="26" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 11l6 6l10 -10"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.6s" values="26;0"/></path></svg></span><span><b>一台 Windows 电脑。</b><span class="m">在 Windows 11 上测试过。暂不支持 Mac。</span></span></li>
-        <li><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-dasharray="26" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 11l6 6l10 -10"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.6s" values="26;0"/></path></svg></span><span><b>Premiere Pro 26.3 或更新版本。</b><span class="m">Beta 版也可以：已在 Premiere Pro 27.1 Beta 上实测。</span></span></li>
+        <li><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-dasharray="26" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 11l6 6l10 -10"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.6s" values="26;0"/></path></svg></span><span><b>Premiere 26.3 或更新版本。</b><span class="m">Beta 版也可以。要用 After Effects，需要 After Effects（Beta）27.1：正式版暂时还连不上。</span></span></li>
         <li><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-dasharray="26" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 11l6 6l10 -10"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.6s" values="26;0"/></path></svg></span><span><b>一个 AI 助手。</b><span class="m">Claude Code 或 Codex。</span></span></li>
         <li><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-dasharray="26" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 11l6 6l10 -10"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.6s" values="26;0"/></path></svg></span><span><b>两个免费工具。</b><span class="m">Python 3.10 或更新版本，以及 Adobe 的 UXP Developer Tool。安装窗口会告诉你怎么装。</span></span></li>
       </ul>
-      <p class="need-more">安装窗口还会带你打开开发人员模式：在 UXP Developer Tool 里打开一次，在 Premiere 里再打开一次（<b>首选项 → 增效工具 → 启用开发人员模式</b>）。可选：FFmpeg（缩放片段和回听检查要用）、faster-whisper（在你电脑上转录要用）。一步一步的说明见<a href="docs.html">使用文档</a>。</p>
+      <p class="need-more">安装窗口还会带你打开开发人员模式：在 UXP Developer Tool 里打开一次，在 Premiere 里再打开一次（<b>首选项 → 增效工具 → 启用开发人员模式</b>）。可选：FFmpeg（缩放片段和回听检查要用）、faster-whisper（在你电脑上转录要用）。一步一步的说明见<a href="docs.html#install">怎么安装</a>。</p>
     </section>
 
     <section id="faq" aria-labelledby="faq-h">
       <h2 id="faq-h">常见问题</h2>
       <div class="faq">
         <details><summary>免费吗？<span class="plus" aria-hidden="true">+</span></summary><p>免费。它是开源软件，采用 MIT 许可证。你可以用、可以改、可以分享。</p></details>
-        <details><summary>是 Adobe 做的吗？<span class="plus" aria-hidden="true">+</span></summary><p>不是。这是一个独立项目。它用的是 Adobe 官方给 Premiere Pro 添加插件的方式。</p></details>
-        <details><summary>会把我的项目弄乱吗？<span class="plus" aria-hidden="true">+</span></summary><p>它动手之前会先检查，每一处改动都能用 Ctrl+Z 撤销。不过还是建议先在项目副本上试。</p></details>
+        <details><summary>是 Adobe 做的吗？<span class="plus" aria-hidden="true">+</span></summary><p>不是。这是一个独立项目。它用的是 Adobe 官方给 Premiere 和 After Effects 添加插件的方式。</p></details>
+        <details><summary>没有 After Effects，能用吗？<span class="plus" aria-hidden="true">+</span></summary><p>能。Premiere 里的功能一样不少。After Effects 是附加的：需要 After Effects（Beta）27.1，再在安装窗口里<a href="docs.html#after-effects">打开一个开关</a>。</p></details>
+        <details><summary>会把我的项目弄乱吗？<span class="plus" aria-hidden="true">+</span></summary><p>它动手之前会先检查，几乎每个改动按一次 Ctrl+Z 就能撤销。少数撤不回来的步骤，<a href="docs.html#asks-first">它会先问你</a>。不过第一次还是先在项目副本上试。</p></details>
         <details><summary>AI 怎么知道该剪哪里？<span class="plus" aria-hidden="true">+</span></summary><p>它看三样东西：大家说了什么、你的时间线怎么排、剪出来实际听起来和看起来怎么样。它会回听音频，再看几张静帧。</p></details>
-        <details><summary>Premiere 更新以后还能用吗？<span class="plus" aria-hidden="true">+</span></summary><p>它建立在 UXP 上，这是 Adobe 现在给 Premiere Pro 添加插件的方式，而不是 Adobe 打算淘汰的旧 CEP 系统。新版 Premiere 改了什么的时候，安装窗口和桥会告诉你。</p></details>
+        <details><summary>Premiere 更新以后还能用吗？<span class="plus" aria-hidden="true">+</span></summary><p>它建立在 UXP 上，这是 Adobe 现在给 Premiere 添加插件的方式，而不是 Adobe 打算淘汰的旧 CEP 系统。新版 Premiere 改了什么的时候，安装窗口和桥会告诉你。</p></details>
         <details><summary>Mac 能用吗？<span class="plus" aria-hidden="true">+</span></summary><p>暂时不行。现在只支持 Windows。</p></details>
         <details><summary>哪些 AI 助手能用？<span class="plus" aria-hidden="true">+</span></summary><p>Claude Code 和 Codex。其他能在你电脑上运行命令的 AI 助手也能用。</p></details>
         <details><summary>面板显示“未连接”，怎么办？<span class="plus" aria-hidden="true">+</span></summary><p>多数情况是桥的窗口关了：点面板上的<b>「启动桥」</b>，或者双击 <b>Video Agent Bridge</b> 快捷方式。还不行，就按<a href="docs.html#not-connected">使用文档里的排查步骤</a>一步一步查。</p></details>
@@ -836,19 +830,19 @@ html:lang(zh) .story .kicker, html:lang(zh) .story .quote footer, html:lang(zh) 
     </section>
 
     <section class="final" aria-labelledby="final-h">
-      <h2 id="final-h">准备好了？下载，开始剪。</h2>
+      <h2 id="final-h">准备好了？<span class="nw">下载，开始剪。</span></h2>
       <p class="sub">永久免费。0.9.0 版，适用于 Windows，一个 1.9 MB 的 zip 文件。</p>
       <div class="cta">
-        <a class="btn primary" href="https://github.com/ZeusSheen/ppro-agent-bridge/releases/download/v0.9.0/ppro-agent-bridge-v0.9.0.zip"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path fill="currentColor" fill-opacity="0" stroke-dasharray="20" d="M12 4h2v6h2.5l-4.5 4.5M12 4h-2v6h-2.5l4.5 4.5"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.5s" values="20;0"/><animate fill="freeze" attributeName="fill-opacity" begin="0.7s" dur="0.4s" to="1"/></path><path fill="none" stroke-dasharray="14" stroke-dashoffset="14" d="M6 19h12"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.5s" dur="0.2s" to="0"/></path></g></svg></span>免费下载使用</a>
-        <a class="btn gh-star" href="https://github.com/ZeusSheen/ppro-agent-bridge" target="_blank" rel="noopener"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path stroke-dasharray="32" d="M12 4c1.67 0 2.61 0.4 3 0.5c0.53 -0.43 1.94 -1.5 3.5 -1.5c0.34 1 0.29 2.22 0 3c0.75 1 1 2 1 3.5c0 2.19 -0.48 3.58 -1.5 4.5c-1.02 0.92 -2.11 1.37 -3.5 1.5c0.65 0.54 0.5 1.87 0.5 2.5c0 0.73 0 3 0 3M12 4c-1.67 0 -2.61 0.4 -3 0.5c-0.53 -0.43 -1.94 -1.5 -3.5 -1.5c-0.34 1 -0.29 2.22 0 3c-0.75 1 -1 2 -1 3.5c0 2.19 0.48 3.58 1.5 4.5c1.02 0.92 2.11 1.37 3.5 1.5c-0.65 0.54 -0.5 1.87 -0.5 2.5c0 0.73 0 3 0 3"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.6s" values="32;0"/></path><path stroke-dasharray="10" stroke-dashoffset="10" d="M9 19c-1.41 0 -2.84 -0.56 -3.69 -1.19c-0.84 -0.63 -1.09 -1.66 -2.31 -2.31"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.7s" dur="0.2s" to="0"/></path></g></svg></span>去 GitHub 点个星</a>
+        <a class="btn primary" href="https://github.com/ZeusSheen/video-agent-bridge/releases/download/v0.9.0/ppro-agent-bridge-v0.9.0.zip"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path fill="currentColor" fill-opacity="0" stroke-dasharray="20" d="M12 4h2v6h2.5l-4.5 4.5M12 4h-2v6h-2.5l4.5 4.5"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.5s" values="20;0"/><animate fill="freeze" attributeName="fill-opacity" begin="0.7s" dur="0.4s" to="1"/></path><path fill="none" stroke-dasharray="14" stroke-dashoffset="14" d="M6 19h12"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.5s" dur="0.2s" to="0"/></path></g></svg></span>免费下载</a>
+        <a class="btn gh-star" href="https://github.com/ZeusSheen/video-agent-bridge" target="_blank" rel="noopener"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path stroke-dasharray="32" d="M12 4c1.67 0 2.61 0.4 3 0.5c0.53 -0.43 1.94 -1.5 3.5 -1.5c0.34 1 0.29 2.22 0 3c0.75 1 1 2 1 3.5c0 2.19 -0.48 3.58 -1.5 4.5c-1.02 0.92 -2.11 1.37 -3.5 1.5c0.65 0.54 0.5 1.87 0.5 2.5c0 0.73 0 3 0 3M12 4c-1.67 0 -2.61 0.4 -3 0.5c-0.53 -0.43 -1.94 -1.5 -3.5 -1.5c-0.34 1 -0.29 2.22 0 3c-0.75 1 -1 2 -1 3.5c0 2.19 0.48 3.58 1.5 4.5c1.02 0.92 2.11 1.37 3.5 1.5c-0.65 0.54 -0.5 1.87 -0.5 2.5c0 0.73 0 3 0 3"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.6s" values="32;0"/></path><path stroke-dasharray="10" stroke-dashoffset="10" d="M9 19c-1.41 0 -2.84 -0.56 -3.69 -1.19c-0.84 -0.63 -1.09 -1.66 -2.31 -2.31"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.7s" dur="0.2s" to="0"/></path></g></svg></span>去 GitHub 点个星</a>
       </div>
-      <p class="after-note">先在项目副本上试试，<a href="https://github.com/ZeusSheen/ppro-agent-bridge/issues">哪里出问题请告诉我</a>。</p>
+      <p class="after-note">先在项目副本上试试，<a href="https://github.com/ZeusSheen/video-agent-bridge/issues">哪里出问题请告诉我</a>。</p>
     </section>
   </main>
 
   <footer class="site">
-    <nav class="more" aria-label="更多"><a href="./">首页</a> <a href="docs.html">使用文档</a> <a href="changelog.html">更新记录</a> <a href="../" hreflang="en" lang="en" data-lang="en">English</a> <a href="https://github.com/ZeusSheen/ppro-agent-bridge">GitHub</a></nav>
-    <p>Video Agent Bridge（支持 Adobe Premiere 和 After Effects）免费开源（MIT 许可证）。<a href="https://github.com/ZeusSheen/ppro-agent-bridge">GitHub 上的源代码</a>。</p>
+    <nav class="more" aria-label="更多"><a href="./">首页</a> <a href="docs.html">使用文档</a> <a href="changelog.html">更新记录</a> <a href="../" hreflang="en" lang="en" data-lang="en">English</a> <a href="https://github.com/ZeusSheen/video-agent-bridge">GitHub</a></nav>
+    <p>Video Agent Bridge（支持 Adobe Premiere 和 After Effects）免费开源（MIT 许可证）。<a href="https://github.com/ZeusSheen/video-agent-bridge">GitHub 上的源代码</a>。</p>
     <p>本项目并非由 Adobe、Anthropic 或 OpenAI 制作，也未获其认可。Adobe、After Effects 和 Premiere 是 Adobe 在美国和/或其他国家的注册商标或商标。</p>
     <p>图标：Material Line Icons，作者 Vjacheslav Trushkin（MIT）。文字排版：<a href="https://github.com/chenglou/pretext">Pretext</a>，作者 Cheng Lou（MIT）。</p>
     <p>动画：<a href="https://gsap.com">GSAP</a>（按 GreenSock 标准许可免费使用）。</p>
@@ -891,7 +885,7 @@ html:lang(zh) .story .kicker, html:lang(zh) .story .quote footer, html:lang(zh) 
               <p class="end-line">所以，我也给自己做了一根“绳子”。</p>
               <p class="end-sub">它把剪辑里重复的活儿交给 AI：说错的段落、过长的停顿、把空镜放到对的位置。拿主意的还是你。</p>
               <div class="end-actions">
-                <a class="btn primary" href="https://github.com/ZeusSheen/ppro-agent-bridge/releases/download/v0.9.0/ppro-agent-bridge-v0.9.0.zip"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path fill="currentColor" fill-opacity="0" stroke-dasharray="20" d="M12 4h2v6h2.5l-4.5 4.5M12 4h-2v6h-2.5l4.5 4.5"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.5s" values="20;0"/><animate fill="freeze" attributeName="fill-opacity" begin="0.7s" dur="0.4s" to="1"/></path><path fill="none" stroke-dasharray="14" stroke-dashoffset="14" d="M6 19h12"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.5s" dur="0.2s" to="0"/></path></g></svg></span>免费下载使用</a>
+                <a class="btn primary" href="https://github.com/ZeusSheen/video-agent-bridge/releases/download/v0.9.0/ppro-agent-bridge-v0.9.0.zip"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path fill="currentColor" fill-opacity="0" stroke-dasharray="20" d="M12 4h2v6h2.5l-4.5 4.5M12 4h-2v6h-2.5l4.5 4.5"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.5s" values="20;0"/><animate fill="freeze" attributeName="fill-opacity" begin="0.7s" dur="0.4s" to="1"/></path><path fill="none" stroke-dasharray="14" stroke-dashoffset="14" d="M6 19h12"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.5s" dur="0.2s" to="0"/></path></g></svg></span>免费下载</a>
                 <button type="button" class="btn" data-story-close>继续看网页</button>
               </div>
             </div>
@@ -936,46 +930,81 @@ html:lang(zh) .story .kicker, html:lang(zh) .story .quote footer, html:lang(zh) 
   });
 })();
 
-/* The icons draw themselves in. Replay the How-it-works ones once, when they scroll into view;
-   with reduced motion, show the finished drawing instead. */
+/* The icons draw themselves in; with reduced motion, show the finished drawing instead. */
 (function () {
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduce) {
-    document.querySelectorAll('.ic svg').forEach(function (s) { try { s.pauseAnimations(); s.setCurrentTime(5); } catch (e) {} });
-    return;
-  }
-  if (!('IntersectionObserver' in window)) return;
-  var seen = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) {
-      if (!e.isIntersecting) return;
-      try { e.target.setCurrentTime(0); } catch (err) {}
-      seen.unobserve(e.target);
-    });
-  }, { threshold: 0.6 });
-  document.querySelectorAll('.node .ic svg, .open .core svg').forEach(function (s) { seen.observe(s); });
+  if (reduce) document.querySelectorAll('.ic svg').forEach(function (s) { try { s.pauseAnimations(); s.setCurrentTime(5); } catch (e) {} });
 })();
 
-/* Floating stars: each click on a GitHub star button or link sends a few up (GitHub opens in a new tab, so they stay seen). */
+/* Stars in the colours of a Christmas tree, thrown from both bottom corners over the whole window: once when the
+   Christmas line scrolls into view, and again for every click on a GitHub star button (GitHub opens in a new tab; the
+   stars wait and are still falling when the visitor comes back). Each star is aimed at a point of its own, so they
+   fill the window evenly; then it tumbles down and out. None of it with reduced motion. */
 (function () {
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var COLOURS = ['#1f9d55', '#1f9d55', '#0f6b3a', '#5cc98a', '#e0263c', '#e0263c', '#ffc933', '#ffc933', '#fff4d6'];
+  var sky = null, pen = null, stars = [], last = 0, running = false;
   function rand(min, max) { return min + Math.random() * (max - min); }
-  document.querySelectorAll('.gh-star').forEach(function (button) {
-    button.addEventListener('click', function () {
-      for (var i = 0; i < 7; i++) {
-        var note = document.createElement('span');
-        note.className = 'float-note';
-        note.textContent = '★';
-        note.setAttribute('aria-hidden', 'true');
-        note.style.setProperty('--x', rand(-70, 70).toFixed(0) + 'px');
-        note.style.setProperty('--r', rand(-45, 45).toFixed(0) + 'deg');
-        note.style.setProperty('--d', rand(0.9, 1.6).toFixed(2) + 's');
-        note.style.setProperty('--s', rand(12, 22).toFixed(0) + 'px');
-        note.style.animationDelay = (i * 45) + 'ms';
-        note.addEventListener('animationend', function () { this.remove(); });
-        button.appendChild(note);
+  var shape = new Path2D();
+  for (var k = 0; k < 10; k++) {
+    var r = k % 2 ? 0.45 : 1, a = -Math.PI / 2 + k * Math.PI / 5;
+    shape[k ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r);
+  }
+  shape.closePath();
+  function spray() {
+    var w = innerWidth, h = innerHeight, count = Math.round(Math.min(420, Math.max(190, w * h / 4200)));
+    if (!sky) {
+      sky = document.createElement('canvas'); sky.className = 'star-sky'; sky.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(sky); pen = sky.getContext('2d');
+    }
+    var big = w < 700 ? 17 : 26;
+    for (var i = 0; i < count; i++) {
+      var left = i % 2 === 0, x0 = left ? -20 : w + 20, rise = rand(0.95, 1.45);
+      var topX = rand(0, w), topY = rand(0.02, 0.85) * h, up = h + 30 - topY;
+      stars.push({
+        wait: rand(0, 1.1), t: 0, x0: x0, y0: h + 30, rise: rise, dx: (topX - x0) / rise, up: up,
+        drift: rand(-50, 50), fall: rand(0.42, 0.75) * h, size: big * Math.pow(Math.random(), 1.5) + 6,
+        turn: rand(0, 6.3), spin: rand(-3.5, 3.5), flip: rand(0, 6.3), tumble: rand(2, 6),
+        colour: COLOURS[Math.floor(Math.random() * COLOURS.length)]
+      });
+    }
+    if (!running) { running = true; last = 0; requestAnimationFrame(frame); }
+  }
+  function frame(now) {
+    var dt = last ? Math.min(0.034, (now - last) / 1000) : 0.016, d = Math.min(2, devicePixelRatio || 1), w = innerWidth, h = innerHeight;
+    last = now;
+    if (sky.width !== Math.round(w * d) || sky.height !== Math.round(h * d)) { sky.width = Math.round(w * d); sky.height = Math.round(h * d); }
+    pen.setTransform(1, 0, 0, 1, 0, 0);
+    pen.clearRect(0, 0, sky.width, sky.height);
+    stars = stars.filter(function (s) {
+      if (s.wait > 0) { s.wait -= dt; return true; }
+      s.t += dt;
+      var x, y, u = s.t / s.rise;
+      if (u < 1) { x = s.x0 + s.dx * s.rise * (1 - (1 - u) * (1 - u)); y = s.y0 - s.up * (1 - (1 - u) * (1 - u)); }
+      else {
+        var f = s.t - s.rise;                       /* at the top it hangs for a moment, then floats down */
+        x = s.x0 + s.dx * s.rise + s.drift * f + Math.sin(f * 2.4 + s.turn) * 14;
+        y = s.y0 - s.up + s.fall * f * f / (f + 0.9);
       }
+      if (y > h + 40 && u >= 1) return false;
+      var c = Math.cos(s.turn + s.spin * s.t) * s.size * d, n = Math.sin(s.turn + s.spin * s.t) * s.size * d;
+      var flat = 0.35 + 0.65 * Math.abs(Math.cos(s.flip + s.tumble * s.t));
+      pen.setTransform(c * flat, n * flat, -n, c, x * d, y * d);
+      pen.fillStyle = s.colour;
+      pen.fill(shape);
+      return true;
     });
-  });
+    if (stars.length) requestAnimationFrame(frame);
+    else { running = false; sky.remove(); sky = null; }
+  }
+  document.querySelectorAll('.gh-star').forEach(function (b) { b.addEventListener('click', spray); });
+  var wish = document.getElementById('wish');
+  function look() {
+    if (!wish || scrollY < 40 || document.documentElement.classList.contains('story-open')) return;
+    var box = wish.getBoundingClientRect();
+    if (box.top < innerHeight * 0.72 && box.bottom > innerHeight * 0.2) { removeEventListener('scroll', look); spray(); }
+  }
+  addEventListener('scroll', look, { passive: true });
 })();
 
 /* The phone feed: one short per screen (scroll snap does the snapping); the bars, the list and the chat follow it.
@@ -1042,7 +1071,6 @@ html:lang(zh) .story .kicker, html:lang(zh) .story .quote footer, html:lang(zh) 
    nothing reflows per frame. Screen readers get the original text; the moving copies are hidden from them. */
 const GROUPS = [
   { root: '.reasons', items: ':scope > .reason', blocks: ':scope > h3, :scope > p' },
-  { root: '.loop', items: ':scope > .node, :scope > .back', blocks: ':scope > h3, :scope > p' },
   { root: '.steps', items: ':scope > li', blocks: 'h3, p', stack: true },
   { root: '.need', items: ':scope > li', blocks: ':scope > span:not(.ic)', grid: true },
 ];
