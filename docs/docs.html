@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Docs: Video Agent Bridge</title>
-<meta name="description" content="Step-by-step help for Video Agent Bridge: installing, connecting After Effects, updating and uninstalling, fixing a panel that says it is not connected, and what it keeps on your PC.">
+<title>Docs and help | Video Agent Bridge</title>
+<meta name="description" content="Help for Video Agent Bridge: install it, connect After Effects, use it as an MCP server, update or uninstall, and fix a panel that is not connected.">
 <link rel="canonical" href="https://zeussheen.github.io/video-agent-bridge/docs.html">
 <link rel="alternate" hreflang="en" href="https://zeussheen.github.io/video-agent-bridge/docs.html">
 <link rel="alternate" hreflang="zh-Hans" href="https://zeussheen.github.io/video-agent-bridge/zh/docs.html">
@@ -12,8 +12,8 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#000000">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Docs: Video Agent Bridge">
-<meta property="og:description" content="Step-by-step help for Video Agent Bridge: installing, connecting After Effects, updating and uninstalling, fixing a panel that says it is not connected, and what it keeps on your PC.">
+<meta property="og:title" content="Docs and help | Video Agent Bridge">
+<meta property="og:description" content="Help for Video Agent Bridge: install it, connect After Effects, use it as an MCP server, update or uninstall, and fix a panel that is not connected.">
 <meta property="og:url" content="https://zeussheen.github.io/video-agent-bridge/docs.html">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://zeussheen.github.io/video-agent-bridge/og-image.png?v=0.9.0">
@@ -251,6 +251,16 @@ button, .btn, summary { -webkit-user-select: none; user-select: none; }
   .doc ol > li { padding-left: 46px; }
   .group li { padding-left: 26px; }
 }
+
+/* an article on a page of its own */
+.crumb { padding-top: 28px; font-size: 16px; }
+.crumb a { color: var(--muted); }
+.doc.own { padding-top: 22px; }
+.doc.own h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(36px, 5vw, 54px); line-height: 1.1; letter-spacing: -0.01em; text-wrap: balance; }
+.others { margin-top: 72px; }
+.doc h2 a { text-decoration: none; }
+.open-page { margin-top: 14px; font-size: 18px; }
+.open-page a { color: var(--text); }
 </style>
 </head>
 <body class="docs-page">
@@ -283,8 +293,9 @@ button, .btn, summary { -webkit-user-select: none; user-select: none; }
     </div>
     <nav aria-label="Articles">
       <ul class="toc">
-        <li data-doc="install"><a href="#install"><span class="t">How to install, step by step</span><span class="s">Download the zip, run the setup window, turn on developer mode twice, start the bridge. You do this once. Your AI helper can do most of it for you: see the home page.</span></a></li>
-        <li data-doc="after-effects"><a href="#after-effects"><span class="t">Connect After Effects</span><span class="s">After Effects is optional, and off until you switch it on. You need After Effects (Beta) 27.1 and one switch in the setup window.</span></a></li>
+        <li data-doc="install"><a href="install.html"><span class="t">How to install, step by step</span><span class="s">Download the zip, run the setup window, turn on developer mode twice, start the bridge. You do this once. Your AI helper can do most of it for you: see the home page.</span></a></li>
+        <li data-doc="after-effects"><a href="after-effects.html"><span class="t">Connect After Effects</span><span class="s">After Effects is optional, and off until you switch it on. You need After Effects (Beta) 27.1 and one switch in the setup window.</span></a></li>
+        <li data-doc="mcp-server"><a href="mcp-server.html"><span class="t">What is MCP, and do I need it?</span><span class="s">Most people can skip this page. If you use Claude Code or Codex, install the bridge the normal way and start editing. There is nothing else to set up.</span></a></li>
         <li data-doc="update-uninstall"><a href="#update-uninstall"><span class="t">How to update, and how to uninstall</span><span class="s">To update, replace the bridge folder and start it again. To uninstall, remove the shortcuts, the panel and the folder. At the end: what stays behind.</span></a></li>
         <li data-doc="asks-first"><a href="#asks-first"><span class="t">Why your AI helper sometimes asks you first</span><span class="s">From 0.8, a few steps wait for your yes: the ones Edit › Undo cannot take back, or that change Premiere itself. What they are, how to answer, and what is switched off for now.</span></a></li>
         <li data-doc="not-connected"><a href="#not-connected"><span class="t">The panel says “not connected”</span><span class="s">Go through these checks in order. Most of the time the first one fixes it.</span></a></li>
@@ -292,75 +303,20 @@ button, .btn, summary { -webkit-user-select: none; user-select: none; }
         <li data-doc="why-uxp"><a href="#why-uxp"><span class="t">Why we put our development into UXP</span><span class="s">UXP is Adobe's newest way for plugins to talk to Premiere. The bridge is built on UXP alone, not on the older scripting. Why we chose it, and what that costs.</span></a></li>
       </ul>
     </nav>
-    <article class="doc" id="install" aria-labelledby="install-h" data-doc="install">
-      <h2 id="install-h">How to install, step by step</h2>
-      <p class="meta"><span>Updated <time datetime="2026-12-13">13 Dec 2026</time></span><a href="#install">#&nbsp;Link</a><button type="button" class="copy-link" data-copy="install" hidden>Copy link</button></p>
+    <article class="doc" id="install" aria-labelledby="install-h" data-doc="install" data-page="install.html" data-words="With the zip Download the zip from the home page . Right-click it and choose Extract All . In the extracted folder, double-click 1 Install Video Agent Bridge.bat . A setup window opens and checks Python, Premiere, UXP Developer Tool and developer mode. Whatever is missing gets a button or a short explanation, and it checks again when you come back to the window. UXP Developer Tool: install UXP Developer Tools from the Creative Cloud app. Open it once and click Enable Developer Mode ; Windows asks for administrator rights. In Premiere: open Settings → Plugins , switch on Enable developer mode , then restart Premiere. Back in the setup window, switch on Shortcut on the desktop . Double-click the Video Agent Bridge shortcut and leave the black window open while you edit. Then open Premiere and the panel: Window → UXP Plugins → Video Agent Bridge . It should say Connected to broker . The panel shows two more steps: open Claude Code or Codex in a folder for this job, and paste the ready-made first message into its chat. Want After Effects too? In the same setup window, switch on Connect After Effects too : Connect After Effects . Optional: FFmpeg , for scaling clips and the listening check, and faster-whisper , for transcribing on your own PC. The setup window offers both. With the installer (.exe) On the releases page , download the file named VideoAgentBridge-Setup- and the version number (about 25 MB). It brings its own Python and needs no administrator rights. Run it. It is not code-signed yet, so Windows may say Windows protected your PC . If you would rather not run an unsigned file, use the zip: it does the same job. The setup window opens at the end. UXP Developer Tool and developer mode are still yours to do: steps 3 and 4 above.">
+      <span id="install-zip"></span><span id="install-exe"></span><h2 id="install-h"><a href="install.html">How to install, step by step</a></h2>
       <p class="summary">Download the zip, run the setup window, turn on developer mode twice, start the bridge. You do this once. Your AI helper can do most of it for you: see the home page.</p>
-      <h3 id="install-zip">With the zip</h3>
-      <ol>
-        <li><p>Download the zip from the <a href="./#start">home page</a>. Right-click it and choose <b>Extract All</b>.</p></li>
-        <li><p>In the extracted folder, double-click <code>1 Install Video Agent Bridge.bat</code>. A setup window opens and checks Python, Premiere, UXP Developer Tool and developer mode. Whatever is missing gets a button or a short explanation, and it checks again when you come back to the window.</p></li>
-        <li><p><b>UXP Developer Tool:</b> install <b>UXP Developer Tools</b> from the Creative Cloud app. Open it once and click <b>Enable Developer Mode</b>; Windows asks for administrator rights.</p></li>
-        <li><p><b>In Premiere:</b> open <b>Settings → Plugins</b>, switch on <b>Enable developer mode</b>, then restart Premiere.</p></li>
-        <li><p>Back in the setup window, switch on <b>Shortcut on the desktop</b>.</p></li>
-        <li><p>Double-click the <b>Video Agent Bridge</b> shortcut and leave the black window open while you edit. Then open Premiere and the panel: <b>Window → UXP Plugins → Video Agent Bridge</b>. It should say <b>Connected to broker</b>.</p></li>
-        <li><p>The panel shows two more steps: open Claude Code or Codex in a folder for this job, and paste the ready-made first message into its chat.</p></li>
-      </ol>
-      <div class="notes">
-        <p>Want After Effects too? In the same setup window, switch on <b>Connect After Effects too</b>: <a href="#after-effects">Connect After Effects</a>.</p>
-        <p>Optional: <b>FFmpeg</b>, for scaling clips and the listening check, and <b>faster-whisper</b>, for transcribing on your own PC. The setup window offers both.</p>
-      </div>
-      <h3 id="install-exe">With the installer (.exe)</h3>
-      <ol>
-        <li><p>On the <a href="https://github.com/ZeusSheen/video-agent-bridge/releases/latest">releases page</a>, download the file named <code>VideoAgentBridge-Setup-</code> and the version number (about 25 MB). It brings its own Python and needs no administrator rights.</p></li>
-        <li><p>Run it. It is not code-signed yet, so Windows may say <b>Windows protected your PC</b>. If you would rather not run an unsigned file, use the zip: it does the same job.</p></li>
-        <li><p>The setup window opens at the end. UXP Developer Tool and developer mode are still yours to do: steps 3 and 4 above.</p></li>
-      </ol>
+      <p class="open-page"><a href="install.html">Open this article &rarr;</a></p>
     </article>
-    <article class="doc" id="after-effects" aria-labelledby="after-effects-h" data-doc="after-effects">
-      <h2 id="after-effects-h">Connect After Effects</h2>
-      <p class="meta"><span>Updated <time datetime="2026-12-13">13 Dec 2026</time></span><a href="#after-effects">#&nbsp;Link</a><button type="button" class="copy-link" data-copy="after-effects" hidden>Copy link</button></p>
+    <article class="doc" id="after-effects" aria-labelledby="after-effects-h" data-doc="after-effects" data-page="after-effects.html" data-words="Do you need it? No, if you only edit in Premiere. Everything the bridge does in Premiere works without After Effects installed. For After Effects you need the Beta, version 27.1 or newer. Install it from the Beta apps in the Creative Cloud app. The normal After Effects cannot connect yet: Adobe has only opened this way of adding plugins in the Beta. Install the bridge first: How to install . Switch it on Open the setup window: double-click setup_bridge.bat in the ppro-agent-bridge folder, or 1 Install Video Agent Bridge.bat from the zip. Go to Start the bridge and switch on Connect After Effects too . You do this once. If a bridge window is open, close it. Then start the bridge the way you always do: the Video Agent Bridge shortcut now connects both apps. Open After Effects (Beta). The bridge loads its plugin by itself. There is no panel to open in After Effects. Tell your helper: “Check that After Effects is connected.” Only for one session? Leave the switch off and double-click start_bridge_ae.bat in the bridge folder instead of the shortcut. Used the installer? Video Agent Bridge Setup in the Start menu opens the same window. It does not connect Your helper reports NO_PANEL : No After Effects panel connected. Is After Effects (Beta) open with the Video Agent Bridge panel loaded? Most often the switch is off, or the bridge was started before you switched it on. Check the switch, close the bridge window and start it again. Look at After Effects: a start-up message waiting for a click holds it up. Answer it. The bridge tries three times; after that, restart After Effects. Open UXP Developer Tool yourself and leave it running, then restart After Effects (Beta). What your helper can do there Build and change comps, layers, text, shapes and masks, keyframes, expressions and effects, and save a frame to look at its own work. Set up the render queue and render. One request is one step in Edit › Undo. Everything stays an ordinary layer, effect or keyframe, so you can carry on by hand. It asks you first before it saves the project, starts, pauses or stops a render, clears caches, sets an expression, or changes something across the whole project (its settings, a font, unused footage). What it cannot do yet Play a preview. Starting and stopping playback this way crashed After Effects in our tests, so it is left out. Press Space yourself. Export a Motion Graphics template (.mogrt). Your helper can prepare it; you export it. Open, create or close projects. Open the project yourself first. After Effects support is new in 0.9 and was tested on one Beta build (27.1, build 71). Try it on a copy of your project first.">
+      <span id="ae-need"></span><span id="ae-start"></span><span id="ae-not-connected"></span><span id="ae-can"></span><span id="ae-cannot"></span><h2 id="after-effects-h"><a href="after-effects.html">Connect After Effects</a></h2>
       <p class="summary">After Effects is optional, and off until you switch it on. You need After Effects (Beta) 27.1 and one switch in the setup window.</p>
-      <h3 id="ae-need">Do you need it?</h3>
-      <ol>
-        <li><p><b>No, if you only edit in Premiere.</b> Everything the bridge does in Premiere works without After Effects installed.</p></li>
-        <li><p><b>For After Effects you need the Beta, version 27.1 or newer.</b> Install it from the Beta apps in the Creative Cloud app. The normal After Effects cannot connect yet: Adobe has only opened this way of adding plugins in the Beta.</p></li>
-        <li><p>Install the bridge first: <a href="#install">How to install</a>.</p></li>
-      </ol>
-      <h3 id="ae-start">Switch it on</h3>
-      <ol>
-        <li><p>Open the setup window: double-click <code>setup_bridge.bat</code> in the <code>ppro-agent-bridge</code> folder, or <code>1 Install Video Agent Bridge.bat</code> from the zip.</p></li>
-        <li><p>Go to <b>Start the bridge</b> and switch on <b>Connect After Effects too</b>. You do this once.</p></li>
-        <li><p>If a bridge window is open, close it. Then start the bridge the way you always do: the <b>Video Agent Bridge</b> shortcut now connects both apps.</p></li>
-        <li><p>Open After Effects (Beta). The bridge loads its plugin by itself. There is no panel to open in After Effects.</p></li>
-        <li><p>Tell your helper: “Check that After Effects is connected.”</p></li>
-      </ol>
-      <div class="notes">
-        <p>Only for one session? Leave the switch off and double-click <code>start_bridge_ae.bat</code> in the bridge folder instead of the shortcut.</p>
-        <p>Used the installer? <b>Video Agent Bridge Setup</b> in the Start menu opens the same window.</p>
-      </div>
-      <h3 id="ae-not-connected">It does not connect</h3>
-      <ol>
-        <li><p>Your helper reports <code>NO_PANEL</code>:</p><samp>No After Effects panel connected. Is After Effects (Beta) open with the Video Agent Bridge panel loaded?</samp><p>Most often the switch is off, or the bridge was started before you switched it on. Check the switch, close the bridge window and start it again.</p></li>
-        <li><p>Look at After Effects: a start-up message waiting for a click holds it up. Answer it. The bridge tries three times; after that, restart After Effects.</p></li>
-        <li><p>Open UXP Developer Tool yourself and leave it running, then restart After Effects (Beta).</p></li>
-      </ol>
-      <h3 id="ae-can">What your helper can do there</h3>
-      <ol>
-        <li><p>Build and change comps, layers, text, shapes and masks, keyframes, expressions and effects, and save a frame to look at its own work.</p></li>
-        <li><p>Set up the render queue and render.</p></li>
-        <li><p>One request is one step in Edit › Undo. Everything stays an ordinary layer, effect or keyframe, so you can carry on by hand.</p></li>
-        <li><p><b>It asks you first</b> before it saves the project, starts, pauses or stops a render, clears caches, sets an expression, or changes something across the whole project (its settings, a font, unused footage).</p></li>
-      </ol>
-      <h3 id="ae-cannot">What it cannot do yet</h3>
-      <ol>
-        <li><p><b>Play a preview.</b> Starting and stopping playback this way crashed After Effects in our tests, so it is left out. Press Space yourself.</p></li>
-        <li><p><b>Export a Motion Graphics template (.mogrt).</b> Your helper can prepare it; you export it.</p></li>
-        <li><p><b>Open, create or close projects.</b> Open the project yourself first.</p></li>
-      </ol>
-      <div class="notes">
-        <p>After Effects support is new in 0.9 and was tested on one Beta build (27.1, build 71). Try it on a copy of your project first.</p>
-      </div>
+      <p class="open-page"><a href="after-effects.html">Open this article &rarr;</a></p>
+    </article>
+    <article class="doc" id="mcp-server" aria-labelledby="mcp-server-h" data-doc="mcp-server" data-page="mcp-server.html" data-words="What it is Your AI helper has to pass its work to the bridge, and the bridge does it in Premiere Pro or After Effects. There are two ways to pass it on. The normal way: the helper reads the bridge’s manual and types commands. This works as soon as the bridge is installed. The MCP way: everything the bridge can do is laid out in front of the helper, like a row of buttons. You have to set this up once. Both can do exactly the same things. Your video comes out the same. Which one should I use? Claude Code or Codex: the normal way. Another AI app that says it connects “through MCP”: the MCP way. It may be the only way that app can reach the bridge. What is good about MCP Each step is a little quicker, by about a quarter of a second. You only notice on very long jobs. It is more careful when it deletes. First it only tells what would go. Nothing is deleted until that is confirmed. What is not so good Your AI helper forgets sooner. It can only keep so much in mind, and the row of buttons takes up part of that from the start. You set it up yourself. In Claude Code, you do it again for every new folder. After every update of the bridge, close your AI app and open it again. How to turn it on Install the bridge first: How to install . Let your AI helper do the rest. Send it this: Please read manual/mcp.md in the bridge folder and set the bridge up as an MCP server for me. Tell me in plain words what you are doing, and ask me before you change anything. By hand, if you know the command line Install the MCP package for Python: python -m pip install &quot;mcp&amp;gt;=2.3,&amp;lt;3&quot; Claude Code: open a terminal in the ppro-agent-bridge folder and run claude mcp add ppro-bridge -- python -m ppro_bridge.mcp Claude Code then has the tools whenever you open it in that folder. Codex: in ~/.codex/config.toml , add a section [mcp_servers.ppro-bridge] with command = &quot;python&quot; , args = [&quot;-m&quot;, &quot;ppro_bridge.mcp&quot;] , and cwd set to the ppro-agent-bridge folder. 35 common tools are listed; the others, After Effects ( ae ) included, are found by search. For After Effects, turn on its switch too. The MCP server runs over stdio and opens no port. Details: manual/mcp.md .">
+      <span id="mcp-what"></span><span id="mcp-worth"></span><span id="mcp-pros"></span><span id="mcp-cons"></span><span id="mcp-setup"></span><span id="mcp-how"></span><h2 id="mcp-server-h"><a href="mcp-server.html">What is MCP, and do I need it?</a></h2>
+      <p class="summary">Most people can skip this page. If you use Claude Code or Codex, install the bridge the normal way and start editing. There is nothing else to set up.</p>
+      <p class="open-page"><a href="mcp-server.html">Open this article &rarr;</a></p>
     </article>
     <article class="doc" id="update-uninstall" aria-labelledby="update-uninstall-h" data-doc="update-uninstall">
       <h2 id="update-uninstall-h">How to update, and how to uninstall</h2>
@@ -423,7 +379,7 @@ button, .btn, summary { -webkit-user-select: none; user-select: none; }
       </ol>
       <div class="notes">
         <p>Everything else your helper does is one step in Edit › Undo: one press takes its whole request back.</p>
-        <p>This list is Premiere’s. For After Effects, see <a href="#ae-can">What your helper can do there</a>.</p>
+        <p>This list is Premiere’s. For After Effects, see <a href="after-effects.html#ae-can">What your helper can do there</a>.</p>
       </div>
       <h3 id="how-to-answer">How to answer</h3>
       <ol>
@@ -455,7 +411,7 @@ button, .btn, summary { -webkit-user-select: none; user-select: none; }
       <div class="notes">
         <p>If your helper says <code>NO_BROKER</code> (“Cannot reach broker at … Is broker.py running?”), the bridge window is not running: start at step 1. If it says <code>NO_PANEL</code> (“No Premiere panel connected. Is Premiere open with the Video Agent Bridge panel loaded?”), the bridge runs but the panel is not there: open it in Premiere with <b>Window → UXP Plugins → Video Agent Bridge</b>. If it is not in that menu, run the setup window: UXP Developer Tool or developer mode is probably missing.</p>
         <p>Closing the panel does not stop or disconnect the bridge: on Premiere 27.1 the panel keeps running while it is closed, and reopening it shows the same page.</p>
-        <p>This page is about Premiere. If it is After Effects that does not connect, see <a href="#ae-not-connected">It does not connect</a>.</p>
+        <p>This page is about Premiere. If it is After Effects that does not connect, see <a href="after-effects.html#ae-not-connected">It does not connect</a>.</p>
       </div>
     </article>
     <article class="doc" id="what-we-keep" aria-labelledby="what-we-keep-h" data-doc="what-we-keep">
@@ -492,7 +448,7 @@ button, .btn, summary { -webkit-user-select: none; user-select: none; }
         <li><p><b>All of it, tested.</b> On Premiere 27.1 (build 72) UXP offers 477 calls. We tried every one on a real Premiere: the bridge uses 453 of them, each passed a live test, and the other 24 are left out with a written reason.</p></li>
         <li><p><b>Lighter and safer.</b> A UXP panel runs inside Premiere, without a separate browser for every panel. It must also declare what it may reach: ours may only talk to your own PC.</p></li>
         <li><p><b>Where the new things land.</b> Premiere 27.1 build 72 alone added a razor, track lock and mute, clip speed and more, all in UXP. Since April 2026 a UXP plugin can also carry native code.</p></li>
-        <li><p><b>The same road in other Adobe apps.</b> Photoshop and InDesign already use UXP, and After Effects opened its UXP public beta in November 2026. From 0.9 the bridge <a href="#after-effects">works in After Effects</a> too, built the same way.</p></li>
+        <li><p><b>The same road in other Adobe apps.</b> Photoshop and InDesign already use UXP, and After Effects opened its UXP public beta in November 2026. From 0.9 the bridge <a href="after-effects.html">works in After Effects</a> too, built the same way.</p></li>
       </ol>
       <h3 id="cost">What it costs</h3>
       <ol>
@@ -527,7 +483,11 @@ button, .btn, summary { -webkit-user-select: none; user-select: none; }
   var docs = Array.prototype.slice.call(document.querySelectorAll('article.doc'));
   var toc = Array.prototype.slice.call(document.querySelectorAll('.toc li'));
   function norm(s) { return (s.normalize ? s.normalize('NFKC') : s).toLowerCase(); }
-  var hay = docs.map(function (d) { return norm(d.textContent); });
+  // an old link to a part of an article that now has its own page goes on to it
+  var wanted = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  var moved = wanted && wanted.closest('article.doc[data-page]');
+  if (moved) { location.replace(moved.getAttribute('data-page') + (moved.id === wanted.id ? '' : location.hash)); return; }
+  var hay = docs.map(function (d) { return norm(d.textContent + ' ' + (d.getAttribute('data-words') || '')); });
   function apply() {
     var words = norm(input.value).split(/\s+/).filter(Boolean), shown = 0;
     docs.forEach(function (d, i) {

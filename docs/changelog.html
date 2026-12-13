@@ -251,6 +251,16 @@ button, .btn, summary { -webkit-user-select: none; user-select: none; }
   .doc ol > li { padding-left: 46px; }
   .group li { padding-left: 26px; }
 }
+
+/* an article on a page of its own */
+.crumb { padding-top: 28px; font-size: 16px; }
+.crumb a { color: var(--muted); }
+.doc.own { padding-top: 22px; }
+.doc.own h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(36px, 5vw, 54px); line-height: 1.1; letter-spacing: -0.01em; text-wrap: balance; }
+.others { margin-top: 72px; }
+.doc h2 a { text-decoration: none; }
+.open-page { margin-top: 14px; font-size: 18px; }
+.open-page a { color: var(--text); }
 </style>
 </head>
 <body class="changelog-page">
@@ -283,7 +293,7 @@ button, .btn, summary { -webkit-user-select: none; user-select: none; }
       <section class="group">
         <h3>New</h3>
         <ul>
-          <li>Your AI helper can now work in After Effects (Beta) 27.1: build compositions, add layers and text, set keyframes and expressions, add effects, masks and shapes, and run the render queue. Switch it on once in the setup window: <b>Connect After Effects too</b>. <a href="docs.html#after-effects">How it works</a>.</li>
+          <li>Your AI helper can now work in After Effects (Beta) 27.1: build compositions, add layers and text, set keyframes and expressions, add effects, masks and shapes, and run the render queue. Switch it on once in the setup window: <b>Connect After Effects too</b>. <a href="after-effects.html">How it works</a>.</li>
           <li>One request to After Effects is one step in Edit › Undo, even when it builds a whole composition.</li>
         </ul>
       </section>

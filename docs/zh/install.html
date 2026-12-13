@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>安装 Video Agent Bridge：让 Claude Code、Codex 操作 Premiere Pro</title>
+<meta name="description" content="在 Windows 上把 Claude Code 或 Codex 接进 Adobe Premiere Pro，一步一步来：下载、安装窗口、UXP Developer Tool、开发人员模式、第一句话。">
+<link rel="canonical" href="https://zeussheen.github.io/video-agent-bridge/zh/install.html">
+<link rel="alternate" hreflang="en" href="https://zeussheen.github.io/video-agent-bridge/install.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://zeussheen.github.io/video-agent-bridge/zh/install.html">
+<link rel="alternate" hreflang="x-default" href="https://zeussheen.github.io/video-agent-bridge/install.html">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="article">
+<meta property="og:title" content="安装 Video Agent Bridge：让 Claude Code、Codex 操作 Premiere Pro">
+<meta property="og:description" content="在 Windows 上把 Claude Code 或 Codex 接进 Adobe Premiere Pro，一步一步来：下载、安装窗口、UXP Developer Tool、开发人员模式、第一句话。">
+<meta property="og:url" content="https://zeussheen.github.io/video-agent-bridge/zh/install.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://zeussheen.github.io/video-agent-bridge/og-image.png?v=0.9.0">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256' width='256' height='256'%3E%3Cdefs%3E%3ClinearGradient id='rim' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0.55'/%3E%3Cstop offset='0.5' stop-color='%23fff' stop-opacity='0.12'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0.26'/%3E%3C/linearGradient%3E%3CclipPath id='tile'%3E%3Crect width='256' height='256' rx='56'/%3E%3C/clipPath%3E%3C/defs%3E%3Crect width='256' height='256' rx='56' fill='%2314143F'/%3E%3Cg clip-path='url(%23tile)'%3E%3Cpath d='M0 96L64 96L64 160L176 160L176 208L0 208Z' fill='%239999FF'/%3E%3Cpath d='M80 96L256 96L256 208L192 208L192 144L80 144Z' fill='%23C2C2FF'/%3E%3C/g%3E%3Cpath d='M96 32H160V64L136 88V224H120V88L96 64Z' fill='%23FF7A1A'/%3E%3Crect width='256' height='256' rx='56' fill='none' stroke='url(%23rim)' stroke-width='2'%0A        vector-effect='non-scaling-stroke' clip-path='url(%23tile)'/%3E%3C/svg%3E">
+<link rel="icon" href="../favicon.ico" sizes="16x16 24x24 32x32 48x48 64x64 128x128 256x256">
+<script>
+/* The language switch is a plain link. With JavaScript it also remembers the choice, and a later visit to a page in
+   the other language goes straight to this one (a ?lang= in the address skips that). */
+(function () {
+  var KEY = 'ppro-bridge.lang';
+  try {
+    var want = localStorage.getItem(KEY);
+    if (want && want !== 'zh' && !/[?&]lang=/.test(location.search)) { location.replace('../install.html' + location.hash); return; }
+  } catch (e) {}
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[data-lang]');
+    if (a) { try { localStorage.setItem(KEY, a.getAttribute('data-lang')); } catch (err) {} }
+  });
+})();
+</script>
+<style>
+/* Shared by every page (build_page.py inlines it): the colours, type, top bar, footer and the Chinese type rules. */
+:root {
+  color-scheme: dark;
+  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --page: #000000;
+  --el: #0d0d0d;
+  --well: #030303;
+  --sh-d: rgba(0, 0, 0, 0.95);
+  --sh-l: rgba(255, 255, 255, 0.055);
+  --hairline: rgba(255, 255, 255, 0.08);
+  --edge: rgba(255, 255, 255, 0.07);
+  --text: #ffffff;
+  --muted: #a3a3a3;
+  --accent: #ffffff;
+  --accent-btn: #ffffff;
+  --accent-hover: #e4e4e4;
+  --accent-text: #e5e5e5;
+  --ok: #ffffff;
+  /* on pure black the light half of a soft shadow turns into a grey smear around every card, so surfaces
+     get only a hairline of light along the top edge (raised) or a tight dark inner shadow (sunken) */
+  --raise: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --raise-sm: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --inset: inset 0 1px 3px rgba(0, 0, 0, 0.9);
+  --inset-sm: inset 0 1px 2px rgba(0, 0, 0, 0.9);
+}
+/* Chinese pages: a CJK stack after the Latin faces (Latin letters keep their look, Chinese falls through to a
+   Chinese face), roomier lines, no tracking (tracking spreads Chinese characters apart), no slanted cite (Chinese
+   titles carry 《》 instead), and punctuation kept off the start of a line. */
+html:lang(zh) {
+  --font: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB",
+    "Noto Sans SC", "Source Han Sans SC", system-ui, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong",
+    "Microsoft YaHei UI", "Microsoft YaHei", serif;
+}
+html:lang(zh) body { line-height: 1.75; line-break: strict; }
+html:lang(zh) body * { letter-spacing: 0 !important; }
+html:lang(zh) cite, html:lang(zh) em, html:lang(zh) i { font-style: normal; }
+html:lang(zh) :is(h1, h2, h3) { text-wrap: balance; }
+html:lang(zh) p { text-wrap: pretty; }  /* no single character left alone on the last line */
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--page); scroll-behavior: smooth; }
+body {
+  margin: 0; font-family: var(--font); font-size: 18px; line-height: 1.6;
+  color: var(--text); background: var(--page); -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+h1, h2, h3, p, ol, ul, figure { margin: 0; }
+a { color: inherit; }
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 3px; border-radius: 12px; }
+.ic { display: inline-flex; width: 1.15em; height: 1.15em; flex: none; }
+.ic svg { width: 100%; height: 100%; display: block; }
+.nw { white-space: nowrap; }  /* a name that must not break across lines, e.g. Premiere Pro in a Chinese heading */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.wrap { position: relative; z-index: 1; width: min(1120px, calc(100% - 32px)); margin: 0 auto; }
+
+/* top bar: the bridge on the left; the sections, GitHub and the language switch on the right */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 0; }
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; font-weight: 650; font-size: 17px; }
+.mark { display: block; width: 42px; height: 42px; flex: none; }
+.mark svg { display: block; width: 42px; height: 42px; }  /* the bridge icon: its own tile and glass rim */
+.links { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; align-items: center; }
+.links a {
+  text-decoration: none; color: var(--muted); font-size: 16px; padding: 8px 14px; border-radius: 12px;
+  transition: color 160ms var(--ease);
+}
+.links a[aria-current="page"] { color: var(--text); }
+.links a.gh { display: inline-flex; align-items: center; gap: 8px; color: var(--text); box-shadow: var(--raise-sm); }
+/* the language switch: a plain link to the same page in the other language, a hairline round it */
+.links a.lang { color: var(--text); border: 1px solid var(--hairline); padding: 7px 13px; }
+/* glass rim: a thin edge of light, brightest at the top-left corner and fading round the sides */
+.links a.gh {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--el), var(--el)) padding-box,
+    linear-gradient(155deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.09) 26%, rgba(255, 255, 255, 0.03) 60%, rgba(255, 255, 255, 0.15)) border-box;
+}
+@media (hover: hover) and (pointer: fine) {
+  .links a:hover { color: var(--text); }
+  .links a.lang:hover { border-color: rgba(255, 255, 255, 0.24); }
+}
+
+code {
+  font-family: var(--mono); font-size: 0.92em; color: var(--text); padding: 2px 8px; border-radius: 8px;
+  background: var(--well); box-shadow: var(--inset-sm); white-space: nowrap;
+}
+
+/* footer */
+footer.site { margin: 110px 0 0; padding: 30px 0 40px; border-top: 1px solid var(--hairline); color: var(--muted); font-size: 15px; display: grid; gap: 6px; text-align: center; }
+footer.site a { color: var(--text); }
+footer.site .more { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; margin-bottom: 10px; font-size: 16px; }
+
+/* the bar keeps one line: the home page's section links give way first, then Get started, then Docs and What's new
+   (the footer lists those on every page); GitHub and the language switch always stay */
+.brand { flex: none; white-space: nowrap; }
+@media (max-width: 1100px) { .links a.n1 { display: none; } }
+@media (max-width: 900px) { .links a.n2 { display: none; } }
+@media (max-width: 780px) { .links a.n3 { display: none; } }
+@media (max-width: 640px) {
+  body { font-size: 17px; }
+  .top { padding: 16px 0; }
+  .brand { font-size: 16px; }
+}
+@media (max-width: 420px) {
+  .brand .name { display: none; }  /* the icon alone; the page title says the name */
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+/* Phones (from Emil Kowalski's mobile-native list). Each line has its reason:
+   - no grey flash over a tapped link or button (every control has its own :active state);
+   - type keeps its size when the phone is turned sideways;
+   - links and buttons never wait for a double-tap, so a tap is not delayed;
+   - a long press on a control does not select its label (page text stays selectable). */
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+a, button, summary { touch-action: manipulation; }
+button, .btn, summary { -webkit-user-select: none; user-select: none; }
+@media (pointer: coarse) {
+  a:not(.btn):active { opacity: 0.6; }                                   /* the press feedback the flash used to give */
+  footer.site .more a { display: inline-block; padding: 10px 6px; }      /* 44 px tall to tap */
+  footer.site .more { gap: 0 10px; }
+}
+/* The changelog and docs pages (build_page.py inlines it after base.css): one reading column, hairlines between
+   entries, nothing that moves. Everything is in the HTML; the docs script only adds the search box and the
+   copy-link buttons. */
+[hidden] { display: none !important; }
+.page { width: min(780px, 100%); margin: 0 auto; }
+.page-head { padding: 36px 0 8px; text-align: center; }
+.page-head h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(40px, 5.6vw, 60px); line-height: 1.08; letter-spacing: -0.01em; }
+.page-head .lead { max-width: 34em; margin: 18px auto 0; color: var(--muted); font-size: clamp(18px, 2vw, 20px); }
+.page-head .lead a { color: var(--text); }
+.page a { text-underline-offset: 3px; }
+
+/* ---------- changelog ---------- */
+.versions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 4px; margin: 26px 0 0; padding: 0; list-style: none; }
+.versions a {
+  display: inline-block; padding: 6px 12px; border-radius: 10px; font-size: 16px; color: var(--muted); text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+.release { padding: 40px 0 36px; border-top: 1px solid var(--hairline); scroll-margin-top: 16px; }
+.versions + .release, .page-head + .release { margin-top: 40px; }
+.release-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; }
+.release h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(32px, 4vw, 40px); line-height: 1.1; font-variant-numeric: lining-nums; }
+.release h2 a { text-decoration: none; }
+.release .when { color: var(--muted); font-size: 16px; }
+.tag { display: inline-block; padding: 2px 12px; border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 999px; font-size: 16px; color: var(--text); }
+.release .note { margin-top: 12px; color: var(--muted); font-size: 17px; }
+.group { margin-top: 26px; }
+.group h3 { display: flex; align-items: center; gap: 12px; font-size: 17px; font-weight: 650; }
+.group h3::before { content: ""; width: 20px; height: 1px; background: rgba(255, 255, 255, 0.45); }
+.group ul { display: grid; gap: 10px; margin-top: 12px; padding: 0; list-style: none; }
+.group li { position: relative; padding-left: 32px; color: var(--accent-text); font-size: 17.5px; line-height: 1.6; }
+.group li::before { content: ""; position: absolute; left: 7px; top: 0.72em; width: 5px; height: 5px; border-radius: 50%; background: var(--muted); }
+.changelog-end { margin-top: 8px; padding-top: 30px; border-top: 1px solid var(--hairline); color: var(--muted); font-size: 16.5px; text-align: center; }
+.changelog-end a { color: var(--text); }
+
+/* ---------- docs ---------- */
+.search { margin: 32px 0 0; }
+.search input {
+  width: 100%; min-height: 56px; padding: 12px 18px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.16);
+  font: inherit; font-size: 18px; color: var(--text); background: var(--well); box-shadow: var(--inset-sm);
+  -webkit-appearance: none; appearance: none;
+}
+.search input::placeholder { color: #8f8f8f; }
+.search input:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; border-radius: 14px; }
+.search-count { min-height: 1.6em; margin-top: 10px; color: var(--muted); font-size: 16px; }
+.toc { margin: 24px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--hairline); }
+.toc li { border-bottom: 1px solid var(--hairline); }
+.toc a { display: block; padding: 16px 4px; text-decoration: none; }
+.toc .t { display: block; font-size: 18px; font-weight: 600; }
+.toc .s { display: block; margin-top: 2px; color: var(--muted); font-size: 16px; }
+.doc { padding: 64px 0 8px; scroll-margin-top: 16px; }
+.doc h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(30px, 3.8vw, 40px); line-height: 1.15; }
+.doc .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 12px; color: var(--muted); font-size: 16px; }
+.doc .meta a, .copy-link {
+  display: inline-flex; align-items: center; min-height: 36px; padding: 4px 12px; border-radius: 10px;
+  border: 1px solid var(--hairline); background: none; font: inherit; font-size: 16px; color: var(--muted);
+  text-decoration: none; cursor: pointer;
+}
+.copy-link.done { color: var(--text); border-color: rgba(255, 255, 255, 0.3); }
+.doc .summary { margin-top: 18px; color: var(--accent-text); font-size: 19px; line-height: 1.6; }
+.doc h3 { margin-top: 36px; font-size: 20px; font-weight: 650; scroll-margin-top: 16px; }
+.doc ol { display: grid; gap: 18px; margin-top: 18px; padding: 0; list-style: none; counter-reset: step; }
+.doc ol > li { position: relative; padding-left: 52px; color: var(--accent-text); font-size: 17.5px; line-height: 1.65; counter-increment: step; }
+.doc ol > li::before {
+  content: counter(step); position: absolute; left: 0; top: -2px; display: grid; place-items: center; width: 34px; height: 34px;
+  border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.24); font-size: 16px; font-weight: 650; color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.doc ol > li > * + * { margin-top: 10px; }
+.doc b { color: var(--text); font-weight: 650; }
+.doc code { white-space: normal; overflow-wrap: anywhere; font-size: 0.88em; }
+.doc samp {
+  display: block; padding: 12px 16px; border-left: 2px solid rgba(255, 255, 255, 0.4); border-radius: 0 8px 8px 0;
+  background: var(--well); font-family: var(--mono); font-size: 16px; line-height: 1.55; color: var(--text); overflow-wrap: anywhere;
+}
+.doc .notes { display: grid; gap: 10px; margin-top: 20px; color: var(--muted); font-size: 17px; }
+.doc .notes a, .doc ol a { color: var(--text); }
+.empty { padding: 28px 0; color: var(--muted); font-size: 17px; }
+.docs-end { margin-top: 64px; padding-top: 30px; border-top: 1px solid var(--hairline); color: var(--muted); font-size: 16.5px; text-align: center; }
+.docs-end a { color: var(--text); }
+
+@media (hover: hover) and (pointer: fine) {
+  .versions a:hover, .doc .meta a:hover, .copy-link:hover { color: var(--text); }
+  .toc a:hover .t { text-decoration: underline; text-underline-offset: 4px; }
+}
+@media (max-width: 640px) {
+  .page-head { padding-top: 20px; }
+  .doc ol > li { padding-left: 46px; }
+  .group li { padding-left: 26px; }
+}
+
+/* an article on a page of its own */
+.crumb { padding-top: 28px; font-size: 16px; }
+.crumb a { color: var(--muted); }
+.doc.own { padding-top: 22px; }
+.doc.own h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(36px, 5vw, 54px); line-height: 1.1; letter-spacing: -0.01em; text-wrap: balance; }
+.others { margin-top: 72px; }
+.doc h2 a { text-decoration: none; }
+.open-page { margin-top: 14px; font-size: 18px; }
+.open-page a { color: var(--text); }
+</style>
+</head>
+<body class="docs-page">
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="./">
+      <span class="mark" aria-hidden="true"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><linearGradient id="rim-54" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.12"/><stop offset="1" stop-color="#fff" stop-opacity="0.26"/></linearGradient><clipPath id="tile-54"><rect width="256" height="256" rx="56"/></clipPath></defs><rect width="256" height="256" rx="56" fill="#14143F"/><g clip-path="url(#tile-54)"><path d="M0 96L64 96L64 160L176 160L176 208L0 208Z" fill="#9999FF"/><path d="M80 96L256 96L256 208L192 208L192 144L80 144Z" fill="#C2C2FF"/></g><path d="M96 32H160V64L136 88V224H120V88L96 64Z" fill="#FF7A1A"/><rect width="256" height="256" rx="56" fill="none" stroke="url(#rim-54)" stroke-width="2"
+        vector-effect="non-scaling-stroke" clip-path="url(#tile-54)"/></svg></span>
+      <span class="name">Video Agent Bridge</span>
+    </a>
+    <nav class="links" aria-label="页面导航">
+      <a class="n1" href="./#what">能做什么</a>
+      <a class="n2" href="./#start">开始使用</a>
+      <a class="n1" href="./#faq">常见问题</a>
+      <a class="n3" href="docs.html">使用文档</a>
+      <a class="n3" href="changelog.html">更新记录</a>
+      <a class="gh" href="https://github.com/ZeusSheen/video-agent-bridge"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path stroke-dasharray="32" d="M12 4c1.67 0 2.61 0.4 3 0.5c0.53 -0.43 1.94 -1.5 3.5 -1.5c0.34 1 0.29 2.22 0 3c0.75 1 1 2 1 3.5c0 2.19 -0.48 3.58 -1.5 4.5c-1.02 0.92 -2.11 1.37 -3.5 1.5c0.65 0.54 0.5 1.87 0.5 2.5c0 0.73 0 3 0 3M12 4c-1.67 0 -2.61 0.4 -3 0.5c-0.53 -0.43 -1.94 -1.5 -3.5 -1.5c-0.34 1 -0.29 2.22 0 3c-0.75 1 -1 2 -1 3.5c0 2.19 0.48 3.58 1.5 4.5c1.02 0.92 2.11 1.37 3.5 1.5c-0.65 0.54 -0.5 1.87 -0.5 2.5c0 0.73 0 3 0 3"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.6s" values="32;0"/></path><path stroke-dasharray="10" stroke-dashoffset="10" d="M9 19c-1.41 0 -2.84 -0.56 -3.69 -1.19c-0.84 -0.63 -1.09 -1.66 -2.31 -2.31"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.7s" dur="0.2s" to="0"/></path></g></svg></span>GitHub</a>
+      <a class="lang" href="../install.html" hreflang="en" lang="en" data-lang="en">English</a>
+    </nav>
+  </header>
+  <main class="page">
+    <p class="crumb"><a href="docs.html">全部文档</a></p>
+    <article class="doc own" id="install">
+      <h1>怎么安装，一步一步来</h1>
+      <p class="meta"><span>更新于 <time datetime="2026-12-13">2026 年 12 月 13 日</time></span></p>
+      <p class="summary">下载 zip，运行安装窗口，打开两处开发人员模式，启动桥。只要做一次。大部分步骤也可以让 AI 助手替你做，方法在首页。</p>
+      <h3 id="install-zip">用 zip 安装</h3>
+      <ol>
+        <li><p>从<a href="./#start">首页</a>下载 zip。右键点它，选<b>「全部解压缩」</b>。</p></li>
+        <li><p>在解压出来的文件夹里，双击 <code>1 Install Video Agent Bridge.bat</code>。安装窗口会检查 Python、Premiere、UXP Developer Tool 和开发人员模式。缺什么，旁边就有按钮或说明；弄好后回到这个窗口，它会再查一遍。</p></li>
+        <li><p><b>UXP Developer Tool：</b>在 Creative Cloud 应用里安装 <b>UXP Developer Tools</b>。打开它一次，点 <b>Enable Developer Mode</b>，Windows 会要求管理员权限。</p></li>
+        <li><p><b>在 Premiere 里：</b>打开 <b>首选项 → 增效工具</b>，勾选<b>启用开发人员模式</b>，然后重启 Premiere。</p></li>
+        <li><p>回到安装窗口，打开<b>「桌面快捷方式」</b>。</p></li>
+        <li><p>双击 <b>Video Agent Bridge</b> 快捷方式，剪辑期间别关那个黑色窗口。再打开 Premiere 和面板：<b>窗口 → UXP 增效工具 → Video Agent Bridge</b>。面板应该显示<b>「已连接」</b>。</p></li>
+        <li><p>面板上还有两步：在这次工作的文件夹里打开 Claude Code 或 Codex，再把现成的第一句话粘贴进去。</p></li>
+      </ol>
+      <div class="notes">
+        <p>也想用 After Effects？在同一个安装窗口里打开<b>「同时连接 After Effects」</b>，见<a href="after-effects.html">连接 After Effects</a>。</p>
+        <p>可选：<b>FFmpeg</b>（缩放片段和回听检查要用）和 <b>faster-whisper</b>（在自己电脑上转录要用）。安装窗口里都有。</p>
+      </div>
+      <h3 id="install-exe">用安装程序（.exe）</h3>
+      <ol>
+        <li><p>在<a href="https://github.com/ZeusSheen/video-agent-bridge/releases/latest">发布页</a>下载名字是 <code>VideoAgentBridge-Setup-</code> 加版本号的文件（约 25 MB）。它自带 Python，不需要管理员权限。</p></li>
+        <li><p>运行它。它还没有代码签名，Windows 可能会提示<b>「Windows 已保护你的电脑」</b>。不想运行没签名的文件，就用 zip，效果一样。</p></li>
+        <li><p>装完会打开安装窗口。UXP Developer Tool 和开发人员模式还是要你自己来：按上面的第 3、4 步做。</p></li>
+      </ol>
+    </article>
+    <nav class="others" aria-label="文章">
+      <ul class="toc">
+        <li><a href="after-effects.html"><span class="t">连接 After Effects</span></a></li>
+        <li><a href="mcp-server.html"><span class="t">MCP 是什么，我需要吗？</span></a></li>
+        <li><a href="docs.html#update-uninstall"><span class="t">怎么更新，怎么卸载</span></a></li>
+        <li><a href="docs.html#asks-first"><span class="t">为什么 AI 助手有时会先问你</span></a></li>
+        <li><a href="docs.html#not-connected"><span class="t">面板显示“未连接”</span></a></li>
+        <li><a href="docs.html#what-we-keep"><span class="t">我们在你电脑上放了什么、放在哪、留多久</span></a></li>
+        <li><a href="docs.html#why-uxp"><span class="t">我们为什么把开发资源都放在 UXP 上</span></a></li>
+      </ul>
+    </nav>
+    <p class="docs-end">缺了什么或者写错了？<a href="https://github.com/ZeusSheen/video-agent-bridge/issues">到 GitHub 上告诉我</a>。</p>
+  </main>
+  <footer class="site">
+    <nav class="more" aria-label="更多"><a href="./">首页</a> <a href="docs.html">使用文档</a> <a href="changelog.html">更新记录</a> <a href="../install.html" hreflang="en" lang="en" data-lang="en">English</a> <a href="https://github.com/ZeusSheen/video-agent-bridge">GitHub</a></nav>
+    <p>Video Agent Bridge（支持 Adobe Premiere 和 After Effects）免费开源（MIT 许可证）。<a href="https://github.com/ZeusSheen/video-agent-bridge">GitHub 上的源代码</a>。</p>
+    <p>本项目并非由 Adobe、Anthropic 或 OpenAI 制作，也未获其认可。Adobe、After Effects 和 Premiere 是 Adobe 在美国和/或其他国家的注册商标或商标。</p>
+    <p>图标：Material Line Icons，作者 Vjacheslav Trushkin（MIT）。文字排版：<a href="https://github.com/chenglou/pretext">Pretext</a>，作者 Cheng Lou（MIT）。</p>
+    <p>动画：<a href="https://gsap.com">GSAP</a>（按 GreenSock 标准许可免费使用）。</p>
+  </footer>
+</div>
+
+</body>
+</html>

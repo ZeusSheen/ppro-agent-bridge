@@ -251,14 +251,24 @@ button, .btn, summary { -webkit-user-select: none; user-select: none; }
   .doc ol > li { padding-left: 46px; }
   .group li { padding-left: 26px; }
 }
+
+/* an article on a page of its own */
+.crumb { padding-top: 28px; font-size: 16px; }
+.crumb a { color: var(--muted); }
+.doc.own { padding-top: 22px; }
+.doc.own h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(36px, 5vw, 54px); line-height: 1.1; letter-spacing: -0.01em; text-wrap: balance; }
+.others { margin-top: 72px; }
+.doc h2 a { text-decoration: none; }
+.open-page { margin-top: 14px; font-size: 18px; }
+.open-page a { color: var(--text); }
 </style>
 </head>
 <body class="changelog-page">
 <div class="wrap">
   <header class="top">
     <a class="brand" href="./">
-      <span class="mark" aria-hidden="true"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><linearGradient id="rim-44" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.12"/><stop offset="1" stop-color="#fff" stop-opacity="0.26"/></linearGradient><clipPath id="tile-44"><rect width="256" height="256" rx="56"/></clipPath></defs><rect width="256" height="256" rx="56" fill="#14143F"/><g clip-path="url(#tile-44)"><path d="M0 96L64 96L64 160L176 160L176 208L0 208Z" fill="#9999FF"/><path d="M80 96L256 96L256 208L192 208L192 144L80 144Z" fill="#C2C2FF"/></g><path d="M96 32H160V64L136 88V224H120V88L96 64Z" fill="#FF7A1A"/><rect width="256" height="256" rx="56" fill="none" stroke="url(#rim-44)" stroke-width="2"
-        vector-effect="non-scaling-stroke" clip-path="url(#tile-44)"/></svg></span>
+      <span class="mark" aria-hidden="true"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><linearGradient id="rim-50" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.12"/><stop offset="1" stop-color="#fff" stop-opacity="0.26"/></linearGradient><clipPath id="tile-50"><rect width="256" height="256" rx="56"/></clipPath></defs><rect width="256" height="256" rx="56" fill="#14143F"/><g clip-path="url(#tile-50)"><path d="M0 96L64 96L64 160L176 160L176 208L0 208Z" fill="#9999FF"/><path d="M80 96L256 96L256 208L192 208L192 144L80 144Z" fill="#C2C2FF"/></g><path d="M96 32H160V64L136 88V224H120V88L96 64Z" fill="#FF7A1A"/><rect width="256" height="256" rx="56" fill="none" stroke="url(#rim-50)" stroke-width="2"
+        vector-effect="non-scaling-stroke" clip-path="url(#tile-50)"/></svg></span>
       <span class="name">Video Agent Bridge</span>
     </a>
     <nav class="links" aria-label="页面导航">
@@ -283,7 +293,7 @@ button, .btn, summary { -webkit-user-select: none; user-select: none; }
       <section class="group">
         <h3>新增</h3>
         <ul>
-          <li>AI 助手现在也能操作 After Effects (Beta) 27.1：建合成、加图层和文字、打关键帧、写表达式、加效果、蒙版和形状，还能跑渲染队列。在安装窗口里打开一次<b>「同时连接 After Effects」</b>就行。<a href="docs.html#after-effects">怎么用</a>。</li>
+          <li>AI 助手现在也能操作 After Effects (Beta) 27.1：建合成、加图层和文字、打关键帧、写表达式、加效果、蒙版和形状，还能跑渲染队列。在安装窗口里打开一次<b>「同时连接 After Effects」</b>就行。<a href="after-effects.html">怎么用</a>。</li>
           <li>在 After Effects 里，一次请求就是 编辑 › 撤销 里的一步，哪怕它搭了一整个合成。</li>
         </ul>
       </section>

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Video Agent Bridge：让 AI 操作 Adobe Premiere 和 After Effects</title>
-<meta name="description" content="免费开源。把你自己的 AI 助手（Claude Code 或 Codex）接进 Adobe Premiere 和 After Effects（Beta）。适用于 Windows。">
+<title>Video Agent Bridge：让 Claude Code 操作 Premiere Pro 和 After Effects</title>
+<meta name="description" content="让 Claude Code 或 Codex 直接在你开着的 Adobe Premiere Pro 和 After Effects（Beta）工程里剪辑。免费开源，适用于 Windows，自带 MCP 服务器。">
 <link rel="canonical" href="https://zeussheen.github.io/video-agent-bridge/zh/">
 <link rel="alternate" hreflang="en" href="https://zeussheen.github.io/video-agent-bridge/">
 <link rel="alternate" hreflang="zh-Hans" href="https://zeussheen.github.io/video-agent-bridge/zh/">
@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="google-site-verification" content="KbTk2aY6AsoDSUZLnQb9U4_D2hhTkhuV-vbnmOCa-sc" />
 <meta property="og:type" content="website">
-<meta property="og:title" content="Video Agent Bridge：让 AI 操作 Adobe Premiere 和 After Effects">
+<meta property="og:title" content="Video Agent Bridge：让 Claude Code 操作 Premiere Pro 和 After Effects">
 <meta property="og:description" content="把你的 AI 接进 Premiere 和 After Effects。免费开源。">
 <meta property="og:url" content="https://zeussheen.github.io/video-agent-bridge/zh/">
 <meta property="og:locale" content="zh_CN">
@@ -43,7 +43,9 @@
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "Video Agent Bridge",
-  "description": "一个免费、开源的工具，让 Claude Code、Codex 这样的 AI 助手在 Adobe Premiere 里剪视频，也能操作 After Effects。",
+  "alternateName": "Premiere Agent Bridge",
+  "sameAs": "https://github.com/ZeusSheen/video-agent-bridge",
+  "description": "一个免费、开源的工具，让 Claude Code、Codex 这样的 AI 助手在 Adobe Premiere Pro 里剪视频，也能操作 After Effects（Beta）。自带 MCP 服务器。",
   "inLanguage": "zh-Hans",
   "applicationCategory": "MultimediaApplication",
   "operatingSystem": "Windows",
@@ -524,8 +526,8 @@ html:lang(zh) .say h1 { font-size: clamp(36px, 4.6vw, 66px); line-height: 1.2; }
 <div class="wrap">
   <header class="top">
     <a class="brand" href="./">
-      <span class="mark" aria-hidden="true"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><linearGradient id="rim-42" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.12"/><stop offset="1" stop-color="#fff" stop-opacity="0.26"/></linearGradient><clipPath id="tile-42"><rect width="256" height="256" rx="56"/></clipPath></defs><rect width="256" height="256" rx="56" fill="#14143F"/><g clip-path="url(#tile-42)"><path d="M0 96L64 96L64 160L176 160L176 208L0 208Z" fill="#9999FF"/><path d="M80 96L256 96L256 208L192 208L192 144L80 144Z" fill="#C2C2FF"/></g><path d="M96 32H160V64L136 88V224H120V88L96 64Z" fill="#FF7A1A"/><rect width="256" height="256" rx="56" fill="none" stroke="url(#rim-42)" stroke-width="2"
-        vector-effect="non-scaling-stroke" clip-path="url(#tile-42)"/></svg></span>
+      <span class="mark" aria-hidden="true"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><linearGradient id="rim-48" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.12"/><stop offset="1" stop-color="#fff" stop-opacity="0.26"/></linearGradient><clipPath id="tile-48"><rect width="256" height="256" rx="56"/></clipPath></defs><rect width="256" height="256" rx="56" fill="#14143F"/><g clip-path="url(#tile-48)"><path d="M0 96L64 96L64 160L176 160L176 208L0 208Z" fill="#9999FF"/><path d="M80 96L256 96L256 208L192 208L192 144L80 144Z" fill="#C2C2FF"/></g><path d="M96 32H160V64L136 88V224H120V88L96 64Z" fill="#FF7A1A"/><rect width="256" height="256" rx="56" fill="none" stroke="url(#rim-48)" stroke-width="2"
+        vector-effect="non-scaling-stroke" clip-path="url(#tile-48)"/></svg></span>
       <span class="name">Video Agent Bridge</span>
     </a>
     <nav class="links" aria-label="页面导航">
@@ -792,7 +794,7 @@ html:lang(zh) .say h1 { font-size: clamp(36px, 4.6vw, 66px); line-height: 1.2; }
       <h3 class="or-self">或者自己动手，三步</h3>
       <ol class="steps">
         <li><span class="num">1</span><div><h3>下载</h3><p>点下载按钮，zip 文件会存到“下载”文件夹。右键点它，选<b>「全部解压缩」</b>。</p></div></li>
-        <li><span class="num">2</span><div><h3>运行安装</h3><p>在解压出来的文件夹里，双击 <b>1 Install Video Agent Bridge</b>。会打开一个窗口检查你的电脑，帮你补齐缺的东西，并在桌面上放一个 <b>Video Agent Bridge</b> 快捷方式。也用 After Effects？在同一个窗口里<a href="docs.html#after-effects">打开它</a>。</p></div></li>
+        <li><span class="num">2</span><div><h3>运行安装</h3><p>在解压出来的文件夹里，双击 <b>1 Install Video Agent Bridge</b>。会打开一个窗口检查你的电脑，帮你补齐缺的东西，并在桌面上放一个 <b>Video Agent Bridge</b> 快捷方式。也用 After Effects？在同一个窗口里<a href="after-effects.html">打开它</a>。</p></div></li>
         <li><span class="num">3</span><div><h3>启动，开始剪</h3><p>双击 <b>Video Agent Bridge</b> 快捷方式，再打开 Premiere 和它的 Video Agent Bridge 面板（<b>窗口 → UXP 增效工具 → Video Agent Bridge</b>）。面板会告诉你该对 AI 助手说什么。</p></div></li>
       </ol>
       <p class="after"><a class="btn primary" href="https://github.com/ZeusSheen/video-agent-bridge/releases/download/v0.9.0/ppro-agent-bridge-v0.9.0.zip"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path fill="currentColor" fill-opacity="0" stroke-dasharray="20" d="M12 4h2v6h2.5l-4.5 4.5M12 4h-2v6h-2.5l4.5 4.5"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.5s" values="20;0"/><animate fill="freeze" attributeName="fill-opacity" begin="0.7s" dur="0.4s" to="1"/></path><path fill="none" stroke-dasharray="14" stroke-dashoffset="14" d="M6 19h12"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.5s" dur="0.2s" to="0"/></path></g></svg></span>下载 zip（1.9 MB）</a></p>
@@ -807,11 +809,11 @@ html:lang(zh) .say h1 { font-size: clamp(36px, 4.6vw, 66px); line-height: 1.2; }
       <h2 id="need-h">你需要准备什么</h2>
       <ul class="need">
         <li><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-dasharray="26" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 11l6 6l10 -10"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.6s" values="26;0"/></path></svg></span><span><b>一台 Windows 电脑。</b><span class="m">在 Windows 11 上测试过。暂不支持 Mac。</span></span></li>
-        <li><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-dasharray="26" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 11l6 6l10 -10"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.6s" values="26;0"/></path></svg></span><span><b>Premiere 26.3 或更新版本。</b><span class="m">Beta 版也可以。要用 After Effects，需要 After Effects（Beta）27.1：正式版暂时还连不上。</span></span></li>
+        <li><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-dasharray="26" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 11l6 6l10 -10"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.6s" values="26;0"/></path></svg></span><span><b>Adobe Premiere Pro（现在叫 Premiere）26.3 或更新版本。</b><span class="m">Beta 版也可以。要用 After Effects，需要 After Effects（Beta）27.1：正式版暂时还连不上。</span></span></li>
         <li><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-dasharray="26" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 11l6 6l10 -10"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.6s" values="26;0"/></path></svg></span><span><b>一个 AI 助手。</b><span class="m">Claude Code 或 Codex。</span></span></li>
         <li><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-dasharray="26" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 11l6 6l10 -10"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.6s" values="26;0"/></path></svg></span><span><b>两个免费工具。</b><span class="m">Python 3.10 或更新版本，以及 Adobe 的 UXP Developer Tool。安装窗口会告诉你怎么装。</span></span></li>
       </ul>
-      <p class="need-more">安装窗口还会带你打开开发人员模式：在 UXP Developer Tool 里打开一次，在 Premiere 里再打开一次（<b>首选项 → 增效工具 → 启用开发人员模式</b>）。可选：FFmpeg（缩放片段和回听检查要用）、faster-whisper（在你电脑上转录要用）。一步一步的说明见<a href="docs.html#install">怎么安装</a>。</p>
+      <p class="need-more">安装窗口还会带你打开开发人员模式：在 UXP Developer Tool 里打开一次，在 Premiere 里再打开一次（<b>首选项 → 增效工具 → 启用开发人员模式</b>）。可选：FFmpeg（缩放片段和回听检查要用）、faster-whisper（在你电脑上转录要用）。一步一步的说明见<a href="install.html">怎么安装</a>。</p>
     </section>
 
     <section id="faq" aria-labelledby="faq-h">
@@ -819,12 +821,12 @@ html:lang(zh) .say h1 { font-size: clamp(36px, 4.6vw, 66px); line-height: 1.2; }
       <div class="faq">
         <details><summary>免费吗？<span class="plus" aria-hidden="true">+</span></summary><p>免费。它是开源软件，采用 MIT 许可证。你可以用、可以改、可以分享。</p></details>
         <details><summary>是 Adobe 做的吗？<span class="plus" aria-hidden="true">+</span></summary><p>不是。这是一个独立项目。它用的是 Adobe 官方给 Premiere 和 After Effects 添加插件的方式。</p></details>
-        <details><summary>没有 After Effects，能用吗？<span class="plus" aria-hidden="true">+</span></summary><p>能。Premiere 里的功能一样不少。After Effects 是附加的：需要 After Effects（Beta）27.1，再在安装窗口里<a href="docs.html#after-effects">打开一个开关</a>。</p></details>
+        <details><summary>没有 After Effects，能用吗？<span class="plus" aria-hidden="true">+</span></summary><p>能。Premiere 里的功能一样不少。After Effects 是附加的：需要 After Effects（Beta）27.1，再在安装窗口里<a href="after-effects.html">打开一个开关</a>。</p></details>
         <details><summary>会把我的项目弄乱吗？<span class="plus" aria-hidden="true">+</span></summary><p>它动手之前会先检查，几乎每个改动按一次 Ctrl+Z 就能撤销。少数撤不回来的步骤，<a href="docs.html#asks-first">它会先问你</a>。不过第一次还是先在项目副本上试。</p></details>
         <details><summary>AI 怎么知道该剪哪里？<span class="plus" aria-hidden="true">+</span></summary><p>它看三样东西：大家说了什么、你的时间线怎么排、剪出来实际听起来和看起来怎么样。它会回听音频，再看几张静帧。</p></details>
         <details><summary>Premiere 更新以后还能用吗？<span class="plus" aria-hidden="true">+</span></summary><p>它建立在 UXP 上，这是 Adobe 现在给 Premiere 添加插件的方式，而不是 Adobe 打算淘汰的旧 CEP 系统。新版 Premiere 改了什么的时候，安装窗口和桥会告诉你。</p></details>
         <details><summary>Mac 能用吗？<span class="plus" aria-hidden="true">+</span></summary><p>暂时不行。现在只支持 Windows。</p></details>
-        <details><summary>哪些 AI 助手能用？<span class="plus" aria-hidden="true">+</span></summary><p>Claude Code 和 Codex。其他能在你电脑上运行命令的 AI 助手也能用。</p></details>
+        <details><summary>哪些 AI 助手能用？<span class="plus" aria-hidden="true">+</span></summary><p>Claude Code 和 Codex。别的 AI 软件，只要能在你电脑上运行命令，或者<a href="mcp-server.html">能用 MCP 连接</a>，也可以。</p></details>
         <details><summary>面板显示“未连接”，怎么办？<span class="plus" aria-hidden="true">+</span></summary><p>多数情况是桥的窗口关了：点面板上的<b>「启动桥」</b>，或者双击 <b>Video Agent Bridge</b> 快捷方式。还不行，就按<a href="docs.html#not-connected">使用文档里的排查步骤</a>一步一步查。</p></details>
       </div>
     </section>

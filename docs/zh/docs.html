@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>使用文档：Video Agent Bridge</title>
-<meta name="description" content="Video Agent Bridge 的使用说明：安装、连接 After Effects、更新和卸载、面板显示未连接怎么办，以及它在你电脑上留下什么。">
+<title>使用文档 | Video Agent Bridge</title>
+<meta name="description" content="Video Agent Bridge 使用文档：安装、连接 After Effects、当作 MCP 服务器用、更新和卸载，以及面板连不上怎么办。">
 <link rel="canonical" href="https://zeussheen.github.io/video-agent-bridge/zh/docs.html">
 <link rel="alternate" hreflang="en" href="https://zeussheen.github.io/video-agent-bridge/docs.html">
 <link rel="alternate" hreflang="zh-Hans" href="https://zeussheen.github.io/video-agent-bridge/zh/docs.html">
@@ -12,8 +12,8 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#000000">
 <meta property="og:type" content="article">
-<meta property="og:title" content="使用文档：Video Agent Bridge">
-<meta property="og:description" content="Video Agent Bridge 的使用说明：安装、连接 After Effects、更新和卸载、面板显示未连接怎么办，以及它在你电脑上留下什么。">
+<meta property="og:title" content="使用文档 | Video Agent Bridge">
+<meta property="og:description" content="Video Agent Bridge 使用文档：安装、连接 After Effects、当作 MCP 服务器用、更新和卸载，以及面板连不上怎么办。">
 <meta property="og:url" content="https://zeussheen.github.io/video-agent-bridge/zh/docs.html">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://zeussheen.github.io/video-agent-bridge/og-image.png?v=0.9.0">
@@ -251,14 +251,24 @@ button, .btn, summary { -webkit-user-select: none; user-select: none; }
   .doc ol > li { padding-left: 46px; }
   .group li { padding-left: 26px; }
 }
+
+/* an article on a page of its own */
+.crumb { padding-top: 28px; font-size: 16px; }
+.crumb a { color: var(--muted); }
+.doc.own { padding-top: 22px; }
+.doc.own h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(36px, 5vw, 54px); line-height: 1.1; letter-spacing: -0.01em; text-wrap: balance; }
+.others { margin-top: 72px; }
+.doc h2 a { text-decoration: none; }
+.open-page { margin-top: 14px; font-size: 18px; }
+.open-page a { color: var(--text); }
 </style>
 </head>
 <body class="docs-page">
 <div class="wrap">
   <header class="top">
     <a class="brand" href="./">
-      <span class="mark" aria-hidden="true"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><linearGradient id="rim-46" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.12"/><stop offset="1" stop-color="#fff" stop-opacity="0.26"/></linearGradient><clipPath id="tile-46"><rect width="256" height="256" rx="56"/></clipPath></defs><rect width="256" height="256" rx="56" fill="#14143F"/><g clip-path="url(#tile-46)"><path d="M0 96L64 96L64 160L176 160L176 208L0 208Z" fill="#9999FF"/><path d="M80 96L256 96L256 208L192 208L192 144L80 144Z" fill="#C2C2FF"/></g><path d="M96 32H160V64L136 88V224H120V88L96 64Z" fill="#FF7A1A"/><rect width="256" height="256" rx="56" fill="none" stroke="url(#rim-46)" stroke-width="2"
-        vector-effect="non-scaling-stroke" clip-path="url(#tile-46)"/></svg></span>
+      <span class="mark" aria-hidden="true"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><linearGradient id="rim-52" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.12"/><stop offset="1" stop-color="#fff" stop-opacity="0.26"/></linearGradient><clipPath id="tile-52"><rect width="256" height="256" rx="56"/></clipPath></defs><rect width="256" height="256" rx="56" fill="#14143F"/><g clip-path="url(#tile-52)"><path d="M0 96L64 96L64 160L176 160L176 208L0 208Z" fill="#9999FF"/><path d="M80 96L256 96L256 208L192 208L192 144L80 144Z" fill="#C2C2FF"/></g><path d="M96 32H160V64L136 88V224H120V88L96 64Z" fill="#FF7A1A"/><rect width="256" height="256" rx="56" fill="none" stroke="url(#rim-52)" stroke-width="2"
+        vector-effect="non-scaling-stroke" clip-path="url(#tile-52)"/></svg></span>
       <span class="name">Video Agent Bridge</span>
     </a>
     <nav class="links" aria-label="页面导航">
@@ -283,8 +293,9 @@ button, .btn, summary { -webkit-user-select: none; user-select: none; }
     </div>
     <nav aria-label="文章">
       <ul class="toc">
-        <li data-doc="install"><a href="#install"><span class="t">怎么安装，一步一步来</span><span class="s">下载 zip，运行安装窗口，打开两处开发人员模式，启动桥。只要做一次。大部分步骤也可以让 AI 助手替你做，方法在首页。</span></a></li>
-        <li data-doc="after-effects"><a href="#after-effects"><span class="t">连接 After Effects</span><span class="s">After Effects 是可选的，默认不连。你需要 After Effects（Beta）27.1，再在安装窗口里打开一个开关。</span></a></li>
+        <li data-doc="install"><a href="install.html"><span class="t">怎么安装，一步一步来</span><span class="s">下载 zip，运行安装窗口，打开两处开发人员模式，启动桥。只要做一次。大部分步骤也可以让 AI 助手替你做，方法在首页。</span></a></li>
+        <li data-doc="after-effects"><a href="after-effects.html"><span class="t">连接 After Effects</span><span class="s">After Effects 是可选的，默认不连。你需要 After Effects（Beta）27.1，再在安装窗口里打开一个开关。</span></a></li>
+        <li data-doc="mcp-server"><a href="mcp-server.html"><span class="t">MCP 是什么，我需要吗？</span><span class="s">大多数人不用看这一页。用 Claude Code 或 Codex 的话，按普通方式装好桥就能剪，什么都不用多设置。</span></a></li>
         <li data-doc="update-uninstall"><a href="#update-uninstall"><span class="t">怎么更新，怎么卸载</span><span class="s">更新：换掉桥的文件夹，再启动一次。卸载：删掉快捷方式、面板和文件夹。最后列出哪些东西会留下。</span></a></li>
         <li data-doc="asks-first"><a href="#asks-first"><span class="t">为什么 AI 助手有时会先问你</span><span class="s">从 0.8 起，有几种操作要等你点头才会做：用 编辑 › 撤销 撤不回来的，或者会改动 Premiere 本身的。下面说清楚是哪些、怎么回答，以及哪些功能暂时关掉了。</span></a></li>
         <li data-doc="not-connected"><a href="#not-connected"><span class="t">面板显示“未连接”</span><span class="s">按顺序一项一项查。多数时候第一步就解决了。</span></a></li>
@@ -292,75 +303,20 @@ button, .btn, summary { -webkit-user-select: none; user-select: none; }
         <li data-doc="why-uxp"><a href="#why-uxp"><span class="t">我们为什么把开发资源都放在 UXP 上</span><span class="s">UXP 是 Adobe 最新的插件接口，插件靠它跟 Premiere 打交道。桥的开发全部放在 UXP 上，不用老一代的脚本。下面说说为什么这么选，以及要付出什么代价。</span></a></li>
       </ul>
     </nav>
-    <article class="doc" id="install" aria-labelledby="install-h" data-doc="install">
-      <h2 id="install-h">怎么安装，一步一步来</h2>
-      <p class="meta"><span>更新于 <time datetime="2026-12-13">2026 年 12 月 13 日</time></span><a href="#install">#&nbsp;链接</a><button type="button" class="copy-link" data-copy="install" hidden>复制链接</button></p>
+    <article class="doc" id="install" aria-labelledby="install-h" data-doc="install" data-page="install.html" data-words="用 zip 安装 从 首页 下载 zip。右键点它，选 「全部解压缩」 。 在解压出来的文件夹里，双击 1 Install Video Agent Bridge.bat 。安装窗口会检查 Python、Premiere、UXP Developer Tool 和开发人员模式。缺什么，旁边就有按钮或说明；弄好后回到这个窗口，它会再查一遍。 UXP Developer Tool： 在 Creative Cloud 应用里安装 UXP Developer Tools 。打开它一次，点 Enable Developer Mode ，Windows 会要求管理员权限。 在 Premiere 里： 打开 首选项 → 增效工具 ，勾选 启用开发人员模式 ，然后重启 Premiere。 回到安装窗口，打开 「桌面快捷方式」 。 双击 Video Agent Bridge 快捷方式，剪辑期间别关那个黑色窗口。再打开 Premiere 和面板： 窗口 → UXP 增效工具 → Video Agent Bridge 。面板应该显示 「已连接」 。 面板上还有两步：在这次工作的文件夹里打开 Claude Code 或 Codex，再把现成的第一句话粘贴进去。 也想用 After Effects？在同一个安装窗口里打开 「同时连接 After Effects」 ，见 连接 After Effects 。 可选： FFmpeg （缩放片段和回听检查要用）和 faster-whisper （在自己电脑上转录要用）。安装窗口里都有。 用安装程序（.exe） 在 发布页 下载名字是 VideoAgentBridge-Setup- 加版本号的文件（约 25 MB）。它自带 Python，不需要管理员权限。 运行它。它还没有代码签名，Windows 可能会提示 「Windows 已保护你的电脑」 。不想运行没签名的文件，就用 zip，效果一样。 装完会打开安装窗口。UXP Developer Tool 和开发人员模式还是要你自己来：按上面的第 3、4 步做。">
+      <span id="install-zip"></span><span id="install-exe"></span><h2 id="install-h"><a href="install.html">怎么安装，一步一步来</a></h2>
       <p class="summary">下载 zip，运行安装窗口，打开两处开发人员模式，启动桥。只要做一次。大部分步骤也可以让 AI 助手替你做，方法在首页。</p>
-      <h3 id="install-zip">用 zip 安装</h3>
-      <ol>
-        <li><p>从<a href="./#start">首页</a>下载 zip。右键点它，选<b>「全部解压缩」</b>。</p></li>
-        <li><p>在解压出来的文件夹里，双击 <code>1 Install Video Agent Bridge.bat</code>。安装窗口会检查 Python、Premiere、UXP Developer Tool 和开发人员模式。缺什么，旁边就有按钮或说明；弄好后回到这个窗口，它会再查一遍。</p></li>
-        <li><p><b>UXP Developer Tool：</b>在 Creative Cloud 应用里安装 <b>UXP Developer Tools</b>。打开它一次，点 <b>Enable Developer Mode</b>，Windows 会要求管理员权限。</p></li>
-        <li><p><b>在 Premiere 里：</b>打开 <b>首选项 → 增效工具</b>，勾选<b>启用开发人员模式</b>，然后重启 Premiere。</p></li>
-        <li><p>回到安装窗口，打开<b>「桌面快捷方式」</b>。</p></li>
-        <li><p>双击 <b>Video Agent Bridge</b> 快捷方式，剪辑期间别关那个黑色窗口。再打开 Premiere 和面板：<b>窗口 → UXP 增效工具 → Video Agent Bridge</b>。面板应该显示<b>「已连接」</b>。</p></li>
-        <li><p>面板上还有两步：在这次工作的文件夹里打开 Claude Code 或 Codex，再把现成的第一句话粘贴进去。</p></li>
-      </ol>
-      <div class="notes">
-        <p>也想用 After Effects？在同一个安装窗口里打开<b>「同时连接 After Effects」</b>，见<a href="#after-effects">连接 After Effects</a>。</p>
-        <p>可选：<b>FFmpeg</b>（缩放片段和回听检查要用）和 <b>faster-whisper</b>（在自己电脑上转录要用）。安装窗口里都有。</p>
-      </div>
-      <h3 id="install-exe">用安装程序（.exe）</h3>
-      <ol>
-        <li><p>在<a href="https://github.com/ZeusSheen/video-agent-bridge/releases/latest">发布页</a>下载名字是 <code>VideoAgentBridge-Setup-</code> 加版本号的文件（约 25 MB）。它自带 Python，不需要管理员权限。</p></li>
-        <li><p>运行它。它还没有代码签名，Windows 可能会提示<b>「Windows 已保护你的电脑」</b>。不想运行没签名的文件，就用 zip，效果一样。</p></li>
-        <li><p>装完会打开安装窗口。UXP Developer Tool 和开发人员模式还是要你自己来：按上面的第 3、4 步做。</p></li>
-      </ol>
+      <p class="open-page"><a href="install.html">打开这篇 &rarr;</a></p>
     </article>
-    <article class="doc" id="after-effects" aria-labelledby="after-effects-h" data-doc="after-effects">
-      <h2 id="after-effects-h">连接 After Effects</h2>
-      <p class="meta"><span>更新于 <time datetime="2026-12-13">2026 年 12 月 13 日</time></span><a href="#after-effects">#&nbsp;链接</a><button type="button" class="copy-link" data-copy="after-effects" hidden>复制链接</button></p>
+    <article class="doc" id="after-effects" aria-labelledby="after-effects-h" data-doc="after-effects" data-page="after-effects.html" data-words="需要它吗？ 只在 Premiere 里剪，就不需要。 没装 After Effects，桥在 Premiere 里的功能一样不少。 要用 After Effects，得装 Beta 版 27.1 或更新版本。 在 Creative Cloud 应用的 Beta 应用里安装。正式版的 After Effects 暂时连不上：Adobe 目前只在 Beta 版里开放了这种插件方式。 先把桥装好： 怎么安装 。 打开它 打开安装窗口：双击 ppro-agent-bridge 文件夹里的 setup_bridge.bat ，或者 zip 里的 1 Install Video Agent Bridge.bat 。 点到 「启动桥接」 ，打开 「同时连接 After Effects」 。只要做一次。 如果桥的窗口开着，先关掉，再照平常的方式启动：现在 Video Agent Bridge 快捷方式会同时连两个软件。 打开 After Effects（Beta）。桥会自动把插件加载进去。After Effects 里没有要打开的面板。 对 AI 助手说：“检查一下 After Effects 连上没有。” 只想临时连一次？不用打开开关，也不用快捷方式，双击桥文件夹里的 start_bridge_ae.bat 就行。 用安装程序装的？开始菜单里的 Video Agent Bridge Setup 打开的就是这个窗口。 连不上 AI 助手报 NO_PANEL ： No After Effects panel connected. Is After Effects (Beta) open with the Video Agent Bridge panel loaded? 多半是开关没打开，或者桥是在打开开关之前启动的。检查一下开关，关掉桥的窗口，再启动一次。 看看 After Effects：如果有启动提示在等你点，它就连不上，先点掉。桥会试三次，三次都不成就重启 After Effects。 自己打开 UXP Developer Tool 并让它开着，再重启 After Effects（Beta）。 AI 助手能在里面做什么 新建和修改合成、图层、文字、形状和蒙版、关键帧、表达式、效果，还会存一帧画面检查自己的活。 设置渲染队列，并渲染。 一次请求在 编辑 › 撤销 里只占一步。做出来的都是普通的图层、效果和关键帧，你可以接着手动改。 这些事它会先问你： 保存项目，开始、暂停或停止渲染，清理缓存，写表达式，以及影响整个项目的改动（项目设置、替换字体、清理没用到的素材）。 现在还做不到的 播放预览。 测试时用这种方式开始、停止播放，会让 After Effects 崩溃，所以没做。要预览请自己按空格。 导出动态图形模板（.mogrt）。 AI 助手可以准备好，导出要你自己点。 打开、新建或关闭项目。 请先自己打开项目。 After Effects 支持是 0.9 新加的，只在一个 Beta 版本（27.1，build 71）上测过。先在项目副本上试。">
+      <span id="ae-need"></span><span id="ae-start"></span><span id="ae-not-connected"></span><span id="ae-can"></span><span id="ae-cannot"></span><h2 id="after-effects-h"><a href="after-effects.html">连接 After Effects</a></h2>
       <p class="summary">After Effects 是可选的，默认不连。你需要 After Effects（Beta）27.1，再在安装窗口里打开一个开关。</p>
-      <h3 id="ae-need">需要它吗？</h3>
-      <ol>
-        <li><p><b>只在 Premiere 里剪，就不需要。</b>没装 After Effects，桥在 Premiere 里的功能一样不少。</p></li>
-        <li><p><b>要用 After Effects，得装 Beta 版 27.1 或更新版本。</b>在 Creative Cloud 应用的 Beta 应用里安装。正式版的 After Effects 暂时连不上：Adobe 目前只在 Beta 版里开放了这种插件方式。</p></li>
-        <li><p>先把桥装好：<a href="#install">怎么安装</a>。</p></li>
-      </ol>
-      <h3 id="ae-start">打开它</h3>
-      <ol>
-        <li><p>打开安装窗口：双击 <code>ppro-agent-bridge</code> 文件夹里的 <code>setup_bridge.bat</code>，或者 zip 里的 <code>1 Install Video Agent Bridge.bat</code>。</p></li>
-        <li><p>点到<b>「启动桥接」</b>，打开<b>「同时连接 After Effects」</b>。只要做一次。</p></li>
-        <li><p>如果桥的窗口开着，先关掉，再照平常的方式启动：现在 <b>Video Agent Bridge</b> 快捷方式会同时连两个软件。</p></li>
-        <li><p>打开 After Effects（Beta）。桥会自动把插件加载进去。After Effects 里没有要打开的面板。</p></li>
-        <li><p>对 AI 助手说：“检查一下 After Effects 连上没有。”</p></li>
-      </ol>
-      <div class="notes">
-        <p>只想临时连一次？不用打开开关，也不用快捷方式，双击桥文件夹里的 <code>start_bridge_ae.bat</code> 就行。</p>
-        <p>用安装程序装的？开始菜单里的 <b>Video Agent Bridge Setup</b> 打开的就是这个窗口。</p>
-      </div>
-      <h3 id="ae-not-connected">连不上</h3>
-      <ol>
-        <li><p>AI 助手报 <code>NO_PANEL</code>：</p><samp>No After Effects panel connected. Is After Effects (Beta) open with the Video Agent Bridge panel loaded?</samp><p>多半是开关没打开，或者桥是在打开开关之前启动的。检查一下开关，关掉桥的窗口，再启动一次。</p></li>
-        <li><p>看看 After Effects：如果有启动提示在等你点，它就连不上，先点掉。桥会试三次，三次都不成就重启 After Effects。</p></li>
-        <li><p>自己打开 UXP Developer Tool 并让它开着，再重启 After Effects（Beta）。</p></li>
-      </ol>
-      <h3 id="ae-can">AI 助手能在里面做什么</h3>
-      <ol>
-        <li><p>新建和修改合成、图层、文字、形状和蒙版、关键帧、表达式、效果，还会存一帧画面检查自己的活。</p></li>
-        <li><p>设置渲染队列，并渲染。</p></li>
-        <li><p>一次请求在 编辑 › 撤销 里只占一步。做出来的都是普通的图层、效果和关键帧，你可以接着手动改。</p></li>
-        <li><p><b>这些事它会先问你：</b>保存项目，开始、暂停或停止渲染，清理缓存，写表达式，以及影响整个项目的改动（项目设置、替换字体、清理没用到的素材）。</p></li>
-      </ol>
-      <h3 id="ae-cannot">现在还做不到的</h3>
-      <ol>
-        <li><p><b>播放预览。</b>测试时用这种方式开始、停止播放，会让 After Effects 崩溃，所以没做。要预览请自己按空格。</p></li>
-        <li><p><b>导出动态图形模板（.mogrt）。</b>AI 助手可以准备好，导出要你自己点。</p></li>
-        <li><p><b>打开、新建或关闭项目。</b>请先自己打开项目。</p></li>
-      </ol>
-      <div class="notes">
-        <p>After Effects 支持是 0.9 新加的，只在一个 Beta 版本（27.1，build 71）上测过。先在项目副本上试。</p>
-      </div>
+      <p class="open-page"><a href="after-effects.html">打开这篇 &rarr;</a></p>
+    </article>
+    <article class="doc" id="mcp-server" aria-labelledby="mcp-server-h" data-doc="mcp-server" data-page="mcp-server.html" data-words="它是什么 AI 助手想好怎么剪以后，要把活儿交给桥，桥再去 Premiere Pro 或 After Effects 里动手。交活儿的办法有两种。 普通方式： AI 助手自己看桥的说明书，然后一条一条下命令。桥装好就是这样。 MCP 方式： 把桥会做的事做成一排按钮，直接摆在 AI 助手面前。要多设置一次。 两种方式能做的事完全一样， 剪出来的片子也一样。 我该用哪种？ 用 Claude Code 或 Codex： 普通方式。 用别的 AI 软件，而且它说要“通过 MCP”连接： MCP 方式。它可能只认这一种。 MCP 好在哪 每一步快一点点， 大约快四分之一秒。活儿特别长的时候才感觉得到。 删东西更小心。 它先只说会删掉什么，确认以后才真的删。 MCP 麻烦在哪 AI 助手会更早忘事。 它一次能记住的东西有限，那排按钮一开始就占掉一部分。聊得久了，前面说过的话会忘得更快。 要自己多设置一次。 在 Claude Code 里，每换一个文件夹都要再设一次。 每次更新桥之后， 要把 AI 软件关掉再打开。 怎么打开 先把桥装好： 怎么安装 。 剩下的让 AI 助手来做。把这段话发给它： 请读一下桥文件夹里的 manual/mcp.md，帮我把桥设置成 MCP。每一步用大白话告诉我你在做什么，改任何东西之前先问我。 自己动手（给懂命令行的人） 安装 Python 的 MCP 组件： python -m pip install &quot;mcp&amp;gt;=2.3,&amp;lt;3&quot; Claude Code： 在 ppro-agent-bridge 文件夹里打开终端，运行 claude mcp add ppro-bridge -- python -m ppro_bridge.mcp 以后在这个文件夹里打开 Claude Code，就有这些工具。 Codex： 在 ~/.codex/config.toml 里加一段 [mcp_servers.ppro-bridge] ，写上 command = &quot;python&quot; 、 args = [&quot;-m&quot;, &quot;ppro_bridge.mcp&quot;] ，再把 cwd 设成 ppro-agent-bridge 文件夹。 直接列出 35 个常用工具，其余的要搜索，包括 After Effects（ ae ）。要用 After Effects，还得打开 它的开关 。MCP 服务器走 stdio，不开端口。细节见 manual/mcp.md 。">
+      <span id="mcp-what"></span><span id="mcp-worth"></span><span id="mcp-pros"></span><span id="mcp-cons"></span><span id="mcp-setup"></span><span id="mcp-how"></span><h2 id="mcp-server-h"><a href="mcp-server.html">MCP 是什么，我需要吗？</a></h2>
+      <p class="summary">大多数人不用看这一页。用 Claude Code 或 Codex 的话，按普通方式装好桥就能剪，什么都不用多设置。</p>
+      <p class="open-page"><a href="mcp-server.html">打开这篇 &rarr;</a></p>
     </article>
     <article class="doc" id="update-uninstall" aria-labelledby="update-uninstall-h" data-doc="update-uninstall">
       <h2 id="update-uninstall-h">怎么更新，怎么卸载</h2>
@@ -423,7 +379,7 @@ button, .btn, summary { -webkit-user-select: none; user-select: none; }
       </ol>
       <div class="notes">
         <p>除此之外，AI 助手做的每一次修改，在 编辑 › 撤销 里都只占一步：按一次就能把它整次请求的改动全部撤回。</p>
-        <p>上面说的是 Premiere。After Effects 的见<a href="#ae-can">AI 助手能在里面做什么</a>。</p>
+        <p>上面说的是 Premiere。After Effects 的见<a href="after-effects.html#ae-can">AI 助手能在里面做什么</a>。</p>
       </div>
       <h3 id="how-to-answer">怎么回答</h3>
       <ol>
@@ -455,7 +411,7 @@ button, .btn, summary { -webkit-user-select: none; user-select: none; }
       <div class="notes">
         <p>如果 AI 助手报 <code>NO_BROKER</code>（“Cannot reach broker at … Is broker.py running?”），说明桥窗口没在运行：从第 1 步开始。如果报 <code>NO_PANEL</code>（“No Premiere panel connected. Is Premiere open with the Video Agent Bridge panel loaded?”），说明桥在运行，但面板不在：在 Premiere 里用<b>窗口 → UXP 增效工具 → Video Agent Bridge</b> 打开它。菜单里没有的话，运行安装窗口：多半是没装 UXP Developer Tool，或者没开开发人员模式。</p>
         <p>关掉面板不会停掉桥，也不会断开连接：在 Premiere 27.1 上，面板关着也在运行，重新打开还是原来的样子。</p>
-        <p>这一页说的是 Premiere。After Effects 连不上，看<a href="#ae-not-connected">连不上</a>。</p>
+        <p>这一页说的是 Premiere。After Effects 连不上，看<a href="after-effects.html#ae-not-connected">连不上</a>。</p>
       </div>
     </article>
     <article class="doc" id="what-we-keep" aria-labelledby="what-we-keep-h" data-doc="what-we-keep">
@@ -492,7 +448,7 @@ button, .btn, summary { -webkit-user-select: none; user-select: none; }
         <li><p><b>全部都试过。</b>在 Premiere 27.1（build 72）上，UXP 一共有 477 个调用。我们在真的 Premiere 上把每一个都试了：桥用了其中 453 个，每个都通过了实机测试；剩下 24 个没用，每个都写明了原因。</p></li>
         <li><p><b>更轻、更安全。</b>UXP 面板就在 Premiere 里运行，不用像老面板那样每个都开一个浏览器。它还必须事先声明自己能连到哪里：我们的面板只能连你自己这台电脑。</p></li>
         <li><p><b>新东西都在这里。</b>光是 Premiere 27.1 build 72 一个版本，就加了剃刀、轨道锁定和静音、片段速度等等，全都在 UXP 里。2026 年 4 月起，UXP 插件还能带上原生代码。</p></li>
-        <li><p><b>其他 Adobe 软件也走同一条路。</b>Photoshop 和 InDesign 已经在用 UXP，After Effects 也在 2026 年 11 月开放了 UXP 公测。从 0.9 起，桥用同样的方式<a href="#after-effects">接上了 After Effects</a>。</p></li>
+        <li><p><b>其他 Adobe 软件也走同一条路。</b>Photoshop 和 InDesign 已经在用 UXP，After Effects 也在 2026 年 11 月开放了 UXP 公测。从 0.9 起，桥用同样的方式<a href="after-effects.html">接上了 After Effects</a>。</p></li>
       </ol>
       <h3 id="cost">代价是什么</h3>
       <ol>
@@ -527,7 +483,11 @@ button, .btn, summary { -webkit-user-select: none; user-select: none; }
   var docs = Array.prototype.slice.call(document.querySelectorAll('article.doc'));
   var toc = Array.prototype.slice.call(document.querySelectorAll('.toc li'));
   function norm(s) { return (s.normalize ? s.normalize('NFKC') : s).toLowerCase(); }
-  var hay = docs.map(function (d) { return norm(d.textContent); });
+  // an old link to a part of an article that now has its own page goes on to it
+  var wanted = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  var moved = wanted && wanted.closest('article.doc[data-page]');
+  if (moved) { location.replace(moved.getAttribute('data-page') + (moved.id === wanted.id ? '' : location.hash)); return; }
+  var hay = docs.map(function (d) { return norm(d.textContent + ' ' + (d.getAttribute('data-words') || '')); });
   function apply() {
     var words = norm(input.value).split(/\s+/).filter(Boolean), shown = 0;
     docs.forEach(function (d, i) {
