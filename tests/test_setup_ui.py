@@ -19,10 +19,11 @@ from pathlib import Path
 from unittest import mock
 
 from ppro_bridge import doctor, setup_ui
+from ppro_bridge import update as updates
 from ppro_bridge._version import VERSION
 
 STATE_KEYS = {"version", "demo", "platform", "repo", "python", "pythonExe", "premiereMin", "checks", "shortcuts",
-              "brokerRunning", "busy", "update"}
+              "brokerRunning", "busy", "update", "afterEffects"}
 CHECK_NAMES = ["Python", "websockets", "UXP Developer Tool", "UXP developer mode", "Premiere Pro (UXP)",
                "Bridge data folder", "Start script", "Broker", "ffmpeg", "ffprobe", "PIL", "faster_whisper"]
 POST_HEADERS = {"X-Bridge-Setup": "1", "Content-Type": "application/json"}
@@ -195,6 +196,9 @@ class DemoServerTest(unittest.TestCase):
         self.assertEqual(act("shortcut-desktop")["state"]["shortcuts"], {"desktop": True, "autostart": False})
         self.assertTrue(act("autostart-on")["state"]["shortcuts"]["autostart"])
         self.assertFalse(act("autostart-off")["state"]["shortcuts"]["autostart"])
+        self.assertFalse(get_state(self.server)["afterEffects"])
+        self.assertTrue(act("after-effects-on")["state"]["afterEffects"])
+        self.assertFalse(act("after-effects-off")["state"]["afterEffects"])
         for name in ("open-ffmpeg", "open-folder"):
             self.assertTrue(act(name)["ok"])
         self.assertTrue(all(c["ok"] for c in get_state(self.server)["checks"]))
@@ -307,6 +311,9 @@ class StubMachine:
     def checks(self, advance=True):
         return [doctor._ok("Broker", "running", required=False)]
 
+    def after_effects(self):
+        return False
+
     def shortcuts(self):
         return {"desktop": True, "autostart": False}
 
@@ -388,6 +395,24 @@ class RealMachineTest(unittest.TestCase):
             remove.assert_called_once_with()
             self.assertTrue(ok)
             self.assertIn(words, message)
+
+    def test_the_after_effects_switch_is_one_setting_and_keeps_the_others(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {updates.DIR_ENV: tmp}):
+            path = Path(tmp) / updates.SETTINGS
+            path.write_text('{"updateCheck": false}', encoding="utf-8")
+            self.assertFalse(self.machine.after_effects())
+            ok, message, _ = self.machine.run("after-effects-on")
+            self.assertTrue(ok, message)
+            self.assertIn("next start", message)
+            self.assertTrue(self.machine.after_effects())
+            self.assertEqual(json.loads(path.read_text(encoding="utf-8")), {"updateCheck": False, "loadAfterEffects": True})
+            self.assertTrue(self.machine.run("after-effects-off")[0])
+            self.assertFalse(self.machine.after_effects())
+            path.write_text("not json", encoding="utf-8")  # a file the bridge cannot read is never overwritten
+            ok, message, _ = self.machine.run("after-effects-on")
+            self.assertFalse(ok)
+            self.assertIn("Could not save", message)
+            self.assertEqual(path.read_text(encoding="utf-8"), "not json")
 
     def test_start_bridge_refuses_when_it_is_running(self):
         with mock.patch.object(doctor, "broker_running", return_value=True), \

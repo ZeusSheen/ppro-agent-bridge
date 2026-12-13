@@ -330,8 +330,11 @@ has changed.
 
 ## After Effects (0.9)
 
-Start the bridge with **`start_bridge_ae.bat`** in place of `start_bridge.bat` (or set the environment variable
-`PPRO_LOAD_AE=1`): the plugin in `plugin_ae/` is then loaded into every After Effects that starts, the way the panel is
+In the setup window (`setup_bridge.bat`), switch on **Connect After Effects too**, or run
+`python -m ppro_bridge.doctor --after-effects on`. From its next start the bridge then connects both apps, however it is
+started: the shortcut, the panel's Start bridge button, or at login. For one session only, start it with
+**`start_bridge_ae.bat`** in place of `start_bridge.bat`. (`PPRO_LOAD_AE=1` or `0` in the environment overrides the
+switch.) The plugin in `plugin_ae/` is then loaded into every After Effects that starts, the way the panel is
 loaded into Premiere, with the same UXP Developer Tool. It has no panel of its own. Then:
 
 ```
@@ -581,7 +584,7 @@ and Reload the panel in UXP Developer Tool.
   `ppro-agent-bridge/<version>`, no cookies and nothing that identifies the machine,
   the user or a project; redirects only to the same host, 5 s timeout. It keeps the
   release's version, date and page URL — the URL only when it is one of
-  [this repository's release pages](https://github.com/ZeusSheen/ppro-agent-bridge/releases)
+  [this repository's release pages](https://github.com/ZeusSheen/video-agent-bridge/releases)
   — in `%USERPROFILE%\.ppro-agent-bridge\update.json`; the release text is never kept or
   shown. ping, the panel ("0.7.1 available · View · Skip this version"), `doctor` and the
   setup window show the result. A failure is quiet (one audit record). **Turn it off**
@@ -653,8 +656,9 @@ Checked against the code and the live tests on 12 Dec 2026.
 
 ## Changelog
 
-- **0.9.0** — **New name: Video Agent Bridge** (was Premiere Agent Bridge). The repository, the zip, `ppro.py`, the
-  plugin ids and `%USERPROFILE%\.ppro-agent-bridge` keep their names; new shortcuts take the place of the old ones,
+- **0.9.0** — **New name: Video Agent Bridge** (was Premiere Agent Bridge). The repository moved to
+  https://github.com/ZeusSheen/video-agent-bridge (GitHub forwards the old address); the zip, `ppro.py`, the plugin ids and
+  `%USERPROFILE%\.ppro-agent-bridge` keep their names; new shortcuts take the place of the old ones,
   and an installer upgrade stays in its folder. **After Effects.** The bridge now drives After Effects (Beta) 27.1 as well, through Adobe's UXP API and
   without ExtendScript: `ppro.py ae` (one MCP tool, `ae`) with `ping`, `inspect`, `query` (24 reads), `apply_ops` (88
   ops), `frame`, `save_project`, `render`, `render_pause`, `render_stop` and `purge`. The ops cover comps, layers, text,
@@ -665,8 +669,12 @@ Checked against the code and the live tests on 12 Dec 2026.
   (`layerRef`, `compRef`, ...), so one request can build and wire a whole comp. `ae render` starts only when the request
   names exactly the queued items and refuses an existing output file; `ae render_stop` answers once After Effects has
   stopped and is never held back by the broker's write limit. The 87 ops in the live suite
-  (`tests/live/ae_live.py`) passed on After Effects; the 88th changes a preference and was run on its own. Start the
-  bridge with the new **`start_bridge_ae.bat`** to load the After Effects plugin; `start_bridge.bat` is as before.
+  (`tests/live/ae_live.py`) passed on After Effects; the 88th changes a preference and was run on its own. **One switch
+  connects it:** "Connect After Effects too" in the setup window, or `python -m ppro_bridge.doctor --after-effects on|off`.
+  It is one setting (`loadAfterEffects` in `settings.json`) that the broker reads when it starts with `--load-panel`, so
+  the shortcuts, the panel's Start bridge button and the start at login all connect both apps. The new
+  **`start_bridge_ae.bat`** does it for one session; without either, the bridge connects Premiere only, as before.
+  The Chinese setup window names Premiere's menu as Premiere does (UXP 增效工具).
   Measured coverage: of 870 API members, 655 are named in the plugin's code and 215 are left out, each with its reason.
   **Playback is left out:** starting and stopping a preview over the API crashed After Effects (five crashes in 86
   rounds on a 12-layer comp; none in 250 rounds of the same steps without playback). The loaders now try an app that

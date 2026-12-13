@@ -3,6 +3,7 @@
   python -m ppro_bridge.doctor                     report only (exit 1 when something required is missing)
   python -m ppro_bridge.doctor --interactive       report, then offer each fix (y/n)
   python -m ppro_bridge.doctor --install-deps --shortcut --autostart     fixes without asking
+  python -m ppro_bridge.doctor --after-effects on|off    connect After Effects (Beta) 27.1+ too, however the bridge starts
 
 Required: Python 3.10+, websockets 14+, UXP Developer Tool (Premiere only loads development plugins through it),
 UXP developer mode, a Premiere Pro the panel runs in (the minVersion in plugin/manifest.json: 26.3+). Optional:
@@ -447,6 +448,12 @@ def update_line() -> str:
         return f"  Updates: unknown ({type(e).__name__})"
 
 
+def after_effects_line() -> str:
+    """One line about the setup window's After Effects switch, as settings.json holds it."""
+    return "  After Effects: " + ("connected too, when the bridge starts" if updates.after_effects_on() else
+                                  "off (--after-effects on; it needs After Effects (Beta) 27.1 or newer)")
+
+
 def report(results) -> str:
     lines = []
     for r in results:
@@ -555,11 +562,22 @@ def main(argv=None) -> int:
     p.add_argument("--autostart", action="store_true", help="start the bridge (minimized) at Windows login")
     p.add_argument("--no-upia", action="store_true",
                    help="skip asking Creative Cloud's plugin installer whether the panel is installed as a .ccx")
+    p.add_argument("--after-effects", choices=("on", "off"), default=None,
+                   help="whether the bridge connects After Effects (Beta) 27.1+ too, from its next start")
     args = p.parse_args(argv)
+
+    if args.after_effects:
+        try:
+            updates.write_setting(updates.AFTER_EFFECTS, args.after_effects == "on")
+            print(f"After Effects: {args.after_effects}, from the bridge's next start (if it is running, close its "
+                  "window and start it again).\n")
+        except updates.SettingsError as e:
+            print(f"After Effects: could not save the setting: {e}\n")
 
     results = checks(upia=not args.no_upia)
     print("Video Agent Bridge - setup check\n" + report(results))
     print(update_line())
+    print(after_effects_line())
     missing_deps = any(r["name"] == "websockets" and not r["ok"] for r in results)
     if args.install_deps or (args.interactive and missing_deps and _ask("\nInstall the Python requirements now?")):
         install_deps()

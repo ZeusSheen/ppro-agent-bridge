@@ -427,6 +427,19 @@ class PairingPolicyTest(unittest.TestCase):
         self.assertEqual(b.panel_auth_policy({"PPRO_PANEL_AUTH": "required"}, {"panelAuth": "legacy"})[0], "required")
         self.assertEqual(b.panel_auth_policy({"PPRO_PANEL_AUTH": "off"}, {})[0], "required")  # only "legacy" opens it
 
+    def test_who_decides_about_after_effects(self):
+        """--load-ae, then PPRO_LOAD_AE (1 or 0), then the setup window's switch - and that only for a --load-panel start."""
+        policy, on = Ipv6BindErrorTest.load_broker().load_ae_policy, {"loadAfterEffects": True}
+        self.assertEqual(policy(False, True, {}, {}), (False, None))
+        self.assertTrue(policy(False, True, {}, on)[0])
+        self.assertIn("setup window", policy(False, True, {}, on)[1])
+        self.assertFalse(policy(False, False, {}, on)[0])  # a broker run by hand or by a test
+        self.assertFalse(policy(False, True, {"PPRO_LOAD_AE": "0"}, on)[0])
+        self.assertTrue(policy(False, False, {"PPRO_LOAD_AE": "1"}, {})[0])
+        self.assertEqual(policy(True, False, {"PPRO_LOAD_AE": "0"}, {}), (True, "--load-ae"))
+        for value in ("true", 1, None, "yes"):  # only JSON true counts
+            self.assertFalse(policy(False, True, {}, {"loadAfterEffects": value})[0], value)
+
     def test_idle_connections_in_the_hello_are_capped(self):
         bridge = Bridge(panel=False, broker_env={"PPRO_MAX_UNPAIRED": 3})
         self.addCleanup(bridge.stop)

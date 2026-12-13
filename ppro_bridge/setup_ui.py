@@ -10,6 +10,7 @@ secrets.token_urlsafe(18) every run; the printed URL carries it):
   GET  /<secret>/             the page
   GET  /<secret>/api/state    {version, demo, platform, repo, python, pythonExe, premiereMin, checks (doctor.checks()
                               verbatim: name, ok, required, detail, fix), shortcuts {desktop, autostart},
+                              afterEffects (the bridge connects After Effects too: settings.json),
                               brokerRunning, busy (the action running now, or null), update (update.status(): the
                               broker's last update check as update.json and settings.json hold it; nothing is sent)}
   POST /<secret>/api/action   {"action": name} -> {ok, action, message, output (the command's last 4000 characters),
@@ -78,12 +79,18 @@ ACTIONS = {
     "shortcut-desktop": "create the desktop shortcut",
     "autostart-on": "start the bridge at login",
     "autostart-off": "stop starting the bridge at login",
+    "after-effects-on": "connect After Effects too",
+    "after-effects-off": "stop connecting After Effects",
     "open-udt": "open UXP Developer Tool",
     "open-cc": "open the Creative Cloud app",
     "open-ffmpeg": "open the FFmpeg download page",
     "open-folder": "open the bridge folder",
     "start-bridge": "start the bridge",
 }
+
+AE_ON = ("From its next start the bridge connects After Effects (Beta) 27.1 or newer too. If it is running now, close its "
+         "window and start it again.")
+AE_OFF = "From its next start the bridge connects Premiere only."
 
 log = logging.getLogger("setup_ui")
 
@@ -199,6 +206,9 @@ class RealMachine:
             out[kind] = bool(link is not None and link.is_file())
         return out
 
+    def after_effects(self) -> bool:
+        return updates.after_effects_on()
+
     def run(self, action) -> tuple[bool, str, str]:
         handler = getattr(self, "_" + action.replace("-", "_"))
         try:
@@ -260,6 +270,21 @@ class RealMachine:
         if doctor.remove_autostart():
             return True, "The bridge no longer starts when you log in.", ""
         return True, "The bridge was not set to start at login.", ""
+
+    # -- After Effects (0.9): one setting the broker reads when it starts, so it counts however the bridge is started
+
+    def _after_effects(self, on):
+        try:
+            updates.write_setting(updates.AFTER_EFFECTS, on)
+        except updates.SettingsError as e:
+            return False, f"Could not save the setting: {e}", ""
+        return True, AE_ON if on else AE_OFF, ""
+
+    def _after_effects_on(self):
+        return self._after_effects(True)
+
+    def _after_effects_off(self):
+        return self._after_effects(False)
 
     # -- programs and pages
 
@@ -338,6 +363,7 @@ class DemoMachine:
         self._lock = threading.Lock()
         self._pending = []  # (check name, detail) the next state read turns ok
         self._shortcuts = {"desktop": False, "autostart": False}
+        self._ae = False
         v = sys.version_info
         fix = doctor.FIXES
         self._checks = [
@@ -373,6 +399,9 @@ class DemoMachine:
     def shortcuts(self) -> dict:
         with self._lock:
             return dict(self._shortcuts)
+
+    def after_effects(self) -> bool:
+        return self._ae
 
     def run(self, action) -> tuple[bool, str, str]:
         time.sleep(self.step_seconds)
@@ -415,6 +444,14 @@ class DemoMachine:
         was_on, self._shortcuts["autostart"] = self._shortcuts["autostart"], False
         return True, ("The bridge no longer starts when you log in." if was_on else
                       "The bridge was not set to start at login."), ""
+
+    def _after_effects_on(self):
+        self._ae = True
+        return True, AE_ON, "(demo)"
+
+    def _after_effects_off(self):
+        self._ae = False
+        return True, AE_OFF, "(demo)"
 
     def _open_udt(self):
         if not self._ok("UXP Developer Tool"):
@@ -683,7 +720,7 @@ class SetupServer:
         return {"version": VERSION, "demo": self.demo, "platform": sys.platform, "repo": info["repo"],
                 "python": platform.python_version(), "pythonExe": info["pythonExe"],
                 "premiereMin": doctor.version_label(doctor.premiere_min()), "checks": checks,
-                "shortcuts": self.machine.shortcuts(),
+                "shortcuts": self.machine.shortcuts(), "afterEffects": self.machine.after_effects(),
                 "brokerRunning": any(c.get("name") == "Broker" and c.get("ok") for c in checks),
                 "busy": self._busy, "update": self.machine.update() if hasattr(self.machine, "update") else None}
 

@@ -40,7 +40,7 @@ from pathlib import Path
 from . import auth
 from ._version import VERSION
 
-REPO_URL = "https://github.com/ZeusSheen/ppro-agent-bridge"   # the only repository the bridge ever points at
+REPO_URL = "https://github.com/ZeusSheen/video-agent-bridge"   # the only repository the bridge ever points at
 RELEASES_URL = REPO_URL + "/releases/"
 ISSUES_URL = REPO_URL + "/issues/new"
 API_URL = REPO_URL.replace("https://github.com/", "https://api.github.com/repos/", 1) + "/releases/latest"
@@ -50,6 +50,7 @@ MAX_BYTES = 2 * 1024 * 1024  # a releases/latest answer is a few KB (0.6.0: abou
 CHECK_ENV = "PPRO_UPDATE_CHECK"
 DIR_ENV = "PPRO_SETTINGS_DIR"
 SETTINGS = "settings.json"
+AFTER_EFFECTS = "loadAfterEffects"  # settings.json: the broker loads the After Effects plugin too (broker.py load_ae_policy)
 CACHE = "update.json"
 OFF_WORDS = ("0", "false", "off", "no")
 
@@ -182,6 +183,11 @@ def write_setting(key: str, value, folder=None) -> dict:
     data[key] = value
     _write_object(path, data)
     return data
+
+
+def after_effects_on(settings=None) -> bool:
+    """The setup window's "Connect After Effects too" switch (0.9): settings.json {"loadAfterEffects": true}."""
+    return (read_settings() if settings is None else settings).get(AFTER_EFFECTS) is True
 
 
 def _off(value) -> bool:

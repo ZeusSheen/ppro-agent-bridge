@@ -30,7 +30,7 @@ module.exports = function (deps) {
   const uxp = deps.uxp;
   const actionNames = new Set(deps.actions || []);
 
-  const REPO_URL = "https://github.com/ZeusSheen/ppro-agent-bridge";
+  const REPO_URL = "https://github.com/ZeusSheen/video-agent-bridge";
   const RELEASES_URL = REPO_URL + "/releases/";
   const ISSUES_URL = REPO_URL + "/issues/new";
   const VERSION_RE = /^(0|[1-9]\d{0,3})\.(0|[1-9]\d{0,3})\.(0|[1-9]\d{0,3})$/;

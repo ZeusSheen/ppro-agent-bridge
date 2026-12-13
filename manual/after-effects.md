@@ -10,8 +10,9 @@ its own (`plugin_ae/`) and shares the broker with Premiere; each app has its own
 ## Before anything else
 
 1. `python ppro.py ae ping`: the app's version and `project.file` (null: never saved). `NO_PANEL`: After Effects is not
-   open or its plugin is not loaded. The bridge loads it when it was started with `start_bridge_ae.bat` (in place of
-   `start_bridge.bat`) or with `PPRO_LOAD_AE=1`; it needs the UXP Developer Tool, as the Premiere panel does.
+   open or its plugin is not loaded. The bridge loads it when the setup window's "Connect After Effects too" switch is
+   on (`python -m ppro_bridge.doctor --after-effects on`, with the user's OK, then the bridge has to be started
+   again), or when it was started with `start_bridge_ae.bat`; it needs the UXP Developer Tool, as the Premiere panel does.
    Proved with a UXP Developer Tool the user had open; the broker starting its own for After Effects is not tested yet,
    so if nothing loads, ask the user to open the tool.
 2. `python ppro.py ae inspect`: the project's items with their ids; `--params '{"comp": "Main"}'`: that comp's layers,

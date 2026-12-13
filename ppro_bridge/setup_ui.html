@@ -714,6 +714,8 @@ const STRINGS = {
     'run.shortcut-desktop': 'Adding the shortcuts…',
     'run.autostart-on': 'Turning on start with Windows…',
     'run.autostart-off': 'Turning off start with Windows…',
+    'run.after-effects-on': 'Turning on After Effects…',
+    'run.after-effects-off': 'Turning off After Effects…',
     'run.open-udt': 'Opening UXP Developer Tool…',
     'run.open-cc': 'Opening Creative Cloud…',
     'run.open-ffmpeg': 'Opening the FFmpeg download page…',
@@ -725,6 +727,8 @@ const STRINGS = {
     'ok.shortcut-desktop': 'Shortcut added to your desktop and the Start menu.',
     'ok.autostart-on': 'The bridge will start with Windows.',
     'ok.autostart-off': 'The bridge won’t start with Windows any more.',
+    'ok.after-effects-on': 'The bridge will connect After Effects too, from its next start. Running now? Close its window and start it again.',
+    'ok.after-effects-off': 'From its next start, the bridge connects Premiere only.',
     'ok.open-udt': 'UXP Developer Tool is opening.',
     'ok.open-cc': 'Creative Cloud is opening. Come back here when you’re done.',
     'ok.open-ffmpeg': 'The FFmpeg page is opening in your browser.',
@@ -802,6 +806,8 @@ const STRINGS = {
     'start.deskHave': 'Already on your desktop.',
     'start.auto': 'Start with Windows',
     'start.autoSub': 'The bridge starts quietly when you sign in.',
+    'start.ae': 'Connect After Effects too',
+    'start.aeSub': 'Optional. Needs After Effects (Beta) 27.1 or newer. Premiere works without it.',
     'start.btn': 'Start the bridge',
     'start.s1': 'Click <b>Start the bridge</b>. A small window opens: leave it open while you edit.',
     'start.s2': 'In Premiere, open <b>Window → UXP Plugins → Video Agent Bridge</b>.',
@@ -890,6 +896,8 @@ const STRINGS = {
     'run.shortcut-desktop': '正在创建快捷方式…',
     'run.autostart-on': '正在开启开机自动启动…',
     'run.autostart-off': '正在关闭开机自动启动…',
+    'run.after-effects-on': '正在打开 After Effects 连接…',
+    'run.after-effects-off': '正在关闭 After Effects 连接…',
     'run.open-udt': '正在打开 UXP Developer Tool…',
     'run.open-cc': '正在打开 Creative Cloud…',
     'run.open-ffmpeg': '正在打开 FFmpeg 下载页面…',
@@ -901,6 +909,8 @@ const STRINGS = {
     'ok.shortcut-desktop': '桌面和开始菜单的快捷方式已创建。',
     'ok.autostart-on': '以后开机会自动启动桥接。',
     'ok.autostart-off': '已关闭开机自动启动。',
+    'ok.after-effects-on': '下次启动桥接时，会同时连接 After Effects。桥接正在运行？关掉它的窗口，再启动一次。',
+    'ok.after-effects-off': '下次启动桥接时，只连接 Premiere。',
     'ok.open-udt': 'UXP Developer Tool 正在打开。',
     'ok.open-cc': 'Creative Cloud 正在打开，弄好后回到这里就行。',
     'ok.open-ffmpeg': 'FFmpeg 页面正在浏览器里打开。',
@@ -973,13 +983,15 @@ const STRINGS = {
     'start.deskHave': '桌面上已经有了。',
     'start.auto': '开机自动启动',
     'start.autoSub': '登录 Windows 后，桥接会在后台安静地启动。',
+    'start.ae': '同时连接 After Effects',
+    'start.aeSub': '可选。需要 After Effects（Beta）27.1 或更新版本。不开也不影响 Premiere。',
     'start.btn': '启动桥接',
     'start.s1': '点 <b>启动桥接</b>，会弹出一个小窗口，剪辑时别关掉它。',
-    'start.s2': '在 Premiere 里打开 <b>窗口 → UXP 插件 → Video Agent Bridge</b>（Window → UXP Plugins → Video Agent Bridge）。',
+    'start.s2': '在 Premiere 里打开 <b>窗口 → UXP 增效工具 → Video Agent Bridge</b>（Window → UXP Plugins → Video Agent Bridge）。',
     'start.isRunning': '运行中',
     'start.notRunning': '未运行',
     'start.allTitle': '全部就绪',
-    'start.all': '打开 Premiere → <b>窗口 → UXP 插件 → Video Agent Bridge</b>（Window → UXP Plugins → Video Agent Bridge），面板会自己加载，圆点变绿就好了。',
+    'start.all': '打开 Premiere → <b>窗口 → UXP 增效工具 → Video Agent Bridge</b>（Window → UXP Plugins → Video Agent Bridge），面板会自己加载，圆点变绿就好了。',
     'start.runningBut': '桥接已经在运行，但 <b>{step}</b> 还需要处理。',
     'start.notReady': '<b>{step}</b> 还没装好：桥接可以先启动，但要等这一步完成，Premiere 里的面板才会加载。',
   },
@@ -1318,10 +1330,13 @@ function switchRows() {
   const sc = (state && state.shortcuts) || {};
   const desk = !!sc.desktop;
   const auto = !!sc.autostart;
+  const ae = !!(state && state.afterEffects);
   return switchRow('desktop', 'monitor-arrow-down', T('start.desk'), T(desk ? 'start.deskHave' : 'start.deskSub'), desk,
       desk ? '' : 'shortcut-desktop', ['shortcut-desktop']) +
     switchRow('autostart', 'sun-rising', T('start.auto'), T('start.autoSub'), auto,
-      auto ? 'autostart-off' : 'autostart-on', ['autostart-on', 'autostart-off']);
+      auto ? 'autostart-off' : 'autostart-on', ['autostart-on', 'autostart-off']) +
+    switchRow('after-effects', 'monitor', T('start.ae'), T('start.aeSub'), ae,
+      ae ? 'after-effects-off' : 'after-effects-on', ['after-effects-on', 'after-effects-off']);
 }
 
 const MAIN = {

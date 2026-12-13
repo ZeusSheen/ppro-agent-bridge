@@ -71,6 +71,19 @@ class DoctorTest(unittest.TestCase):
         self.assertIn("Still missing: UXP Developer Tool", out.getvalue())
         self.assertIn("[opt ] Panel as .ccx: Creative Cloud's plugin installer (UPIA) not found", out.getvalue())
 
+    def test_after_effects_on_and_off(self):
+        patches = self.patched()
+        for p in patches:
+            p.start()
+        self.addCleanup(lambda: [p.stop() for p in patches])
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {doctor.updates.DIR_ENV: tmp}):
+            for word, now in (("on", True), ("off", False)):
+                with redirect_stdout(io.StringIO()) as out:
+                    doctor.main(["--no-upia", "--after-effects", word])
+                self.assertEqual(doctor.updates.after_effects_on(), now)
+                self.assertIn(f"After Effects: {word}, from the bridge's next start", out.getvalue())
+                self.assertIn("connected too" if now else "After Effects: off", out.getvalue())
+
     def test_version_parsing(self):
         self.assertGreaterEqual(doctor._version_tuple("27.1"), (25, 6))
         self.assertLess(doctor._version_tuple("24.6.2"), (25, 6))

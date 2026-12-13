@@ -1,7 +1,8 @@
 @echo off
 rem Start the Video Agent Bridge: the broker, and the panel loaded into Premiere through UXP Developer Tool
 rem (started minimized when it is not running) - every time Premiere starts. Keep this window open while you edit.
-rem start_bridge.bat --load-ae (start_bridge_ae.bat) also loads the After Effects plugin into After Effects 27.1+.
+rem start_bridge.bat --load-ae (start_bridge_ae.bat) also loads the After Effects plugin into After Effects 27.1+;
+rem so does the setup window's "Connect After Effects too" switch, however the bridge is started (0.9).
 rem Python: the installer's own (python\python.exe next to this file) when it is there, else the one on PATH (the
 rem zip and a git checkout).
 chcp 65001 >nul

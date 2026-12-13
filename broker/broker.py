@@ -90,7 +90,7 @@ replaces a loaded panel, so none is loaded over a connected panel that is busy, 
 is an installed package (panel_state: one ping per panel connection) - e.g. the panel whose Start bridge button
 started this broker.
 
---load-ae (or PPRO_LOAD_AE=1, 0.9): the same for After Effects: plugin_ae/ (or --ae-plugin DIR) is loaded into every
+--load-ae (or PPRO_LOAD_AE=1, or the setup window's switch, 0.9): the same for After Effects: plugin_ae/ (or --ae-plugin DIR) is loaded into every
 After Effects that starts (AfterFX.exe, AfterFX (Beta).exe), unless its connected plugin already runs that code
 (codeHash over main.js, manifest.json and lib/*.js). The two loaders share one lock, so UDT is started for one app at a
 time; the other follows that UDT while it runs.
@@ -883,6 +883,20 @@ def panel_auth_policy(environ=None, settings=None) -> tuple[str, str | None]:
     return "required", None
 
 
+def load_ae_policy(asked=False, load_panel=False, environ=None, settings=None) -> tuple[bool, str | None]:
+    """(load the After Effects plugin?, who says so). --load-ae (start_bridge_ae.bat) wins; then PPRO_LOAD_AE, 1 or 0;
+    then settings.json "loadAfterEffects": true, the setup window's switch - only with --load-panel, the way every
+    shortcut starts the broker, so a broker run by hand or by a test never starts UXP Developer Tool for it."""
+    if asked:
+        return True, "--load-ae"
+    value = (os.environ if environ is None else environ).get("PPRO_LOAD_AE", "").strip().lower()
+    if value:
+        return value in ("1", "true", "on", "yes"), f"PPRO_LOAD_AE={value}"
+    if load_panel and updates.after_effects_on(settings or {}):
+        return True, 'the setup window\'s switch (settings.json "loadAfterEffects")'
+    return False, None
+
+
 async def main(load_panel=False, plugin_dir=None, load_ae=False, ae_plugin_dir=None):
     global TOKEN, AUDIT, UPDATES, PANEL_AUTH
     try:
@@ -938,9 +952,10 @@ async def main(load_panel=False, plugin_dir=None, load_ae=False, ae_plugin_dir=N
             log.info("Loading the panel from %s whenever Premiere connects to UXP Developer Tool.", plugin)
             loader = asyncio.get_running_loop().create_task(devloader.watch(plugin, on_event=on_loader_event,
                                                                             panel_state=panel_state, lock=udt_lock))
+        load_ae, ae_from = load_ae_policy(load_ae, load_panel, settings=updates.read_settings())
         if load_ae:
             ae_plugin = Path(ae_plugin_dir).resolve() if ae_plugin_dir else devloader.AE_HOST.plugin_dir
-            log.info("Loading the After Effects plugin from %s whenever After Effects starts.", ae_plugin)
+            log.info("Loading the After Effects plugin from %s whenever After Effects starts (%s).", ae_plugin, ae_from)
             ae_loader = asyncio.get_running_loop().create_task(devloader.watch(
                 ae_plugin, on_event=on_loader_event, panel_state=lambda: panel_state("ae"), host=devloader.AE_HOST,
                 lock=udt_lock))
@@ -964,8 +979,9 @@ if __name__ == "__main__":
     parser.add_argument("--load-panel", action="store_true", default=os.environ.get("PPRO_LOAD_PANEL") == "1",
                         help="load the panel whenever Premiere connects to UXP Developer Tool (no clicking Load)")
     parser.add_argument("--plugin", default=None, help="plugin folder for --load-panel (default: this repo's plugin/)")
-    parser.add_argument("--load-ae", action="store_true", default=os.environ.get("PPRO_LOAD_AE") == "1",
-                        help="0.9: also load the After Effects plugin (plugin_ae/) whenever After Effects starts")
+    parser.add_argument("--load-ae", action="store_true",
+                        help="0.9: also load the After Effects plugin (plugin_ae/) whenever After Effects starts; "
+                             "without it, PPRO_LOAD_AE or the setup window's switch decides (load_ae_policy)")
     parser.add_argument("--ae-plugin", default=None, help="plugin folder for --load-ae (default: this repo's plugin_ae/)")
     cli = parser.parse_args()
     logging.getLogger("websockets").setLevel(logging.WARNING)
