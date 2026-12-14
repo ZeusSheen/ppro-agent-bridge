@@ -209,7 +209,32 @@ button, .btn, summary { -webkit-user-select: none; user-select: none; }
 .wish { text-align: center; margin-top: 130px; }
 .wish p:first-child { font: 400 clamp(32px, 4.6vw, 62px)/1.15 var(--serif); letter-spacing: -0.015em; max-width: 17em; margin: 0 auto; text-wrap: balance; }
 html:lang(zh) .wish p:first-child { line-height: 1.35; font-size: clamp(30px, 4vw, 54px); }
-.wish .btn { margin-top: 28px; }
+/* the highlighted word: three plain bands (red, green, yellow) sweep over it from left to right as the page scrolls
+   (--on, 0 to 1); letters on a band are black, the rest stay white. The same letters twice, each clipped at the edge. */
+.xmas { display: inline-grid; white-space: nowrap; margin: 0 0.1em; }
+.xmas > * { grid-area: 1 / 1; font: inherit; }
+.xmas b { clip-path: inset(-0.2em -0.1em -0.3em calc(var(--on, 0) * 100%)); }
+.xmas i { color: #000; clip-path: inset(0 calc(104% - var(--on, 0) * 108%) 0 -0.1em); }
+.xmas u { text-decoration: none; color: transparent; filter: blur(0.14em); opacity: 0.62; user-select: none; }  /* the same bands, blurred: a little light round them, as far as they have come */
+.xmas u em { display: block; font: inherit; clip-path: inset(0 calc(104% - var(--on, 0) * 108%) 0 -0.1em); }
+.xmas s::before { content: attr(data-w); }  /* the copies are drawn, not written: the word stands in the text once */
+.xmas s {
+  text-decoration: none; margin: 0 -0.09em; padding: 0 0.09em;
+  background: linear-gradient(90deg, #ff3b41 33.333%, #2fd35b 33.333% 66.667%, #ffd21f 66.667%) 0 58% / 100% 1.04em no-repeat;  /* three bands of the same length */
+}
+.wish .btn { margin-top: 44px; min-height: 64px; padding: 8px 36px; font-size: 19px; border-radius: 18px; position: relative; overflow: visible; }
+/* its button: fir green with a gold edge and a gold star, which fills when the word is complete */
+.wish .btn.fir { border: 1px solid transparent; color: #fff; background: linear-gradient(#0b3d26, #0b3d26) padding-box, linear-gradient(calc(95deg + var(--glint, 0.4) * 150deg), #ffe9a8, #c9962f 35%, #7c5a17 65%, #f3cf74) border-box; }
+/* a faint reflection that slides over it as the page scrolls (--glint, 0 to 1, set by the script): still when the page is still */
+.wish .btn.fir::before {
+  content: ""; position: absolute; inset: 0; border-radius: 17px; pointer-events: none;
+  background: linear-gradient(112deg, transparent 38%, rgba(255, 255, 255, 0.04) 43%, rgba(255, 255, 255, 0.13) 49%, rgba(255, 246, 214, 0.13) 52%, rgba(255, 255, 255, 0.03) 57%, transparent 62%) no-repeat;
+  background-size: 260% 100%; background-position: calc(118% - var(--glint, 0.4) * 136%) 0;
+}
+.fir .tip { width: 25px; height: 25px; flex: none; fill: none; stroke: #ffcf4a; stroke-width: 1.6; stroke-linejoin: round; transition: fill 300ms linear, transform 500ms var(--ease); }
+.lit .fir .tip { fill: #ffcf4a; transform: rotate(72deg); }
+@media (hover: hover) { .wish .btn.fir:hover { background: linear-gradient(#0f5233, #0f5233) padding-box, linear-gradient(calc(95deg + var(--glint, 0.4) * 150deg), #fff3cf, #e5b64d 35%, #a87d27 65%, #ffe08f) border-box; } .fir:hover .tip { transform: rotate(144deg); } }
+
 .star-sky { position: fixed; inset: 0; z-index: 60; width: 100%; height: 100%; pointer-events: none; }
 
 /* first screen */
@@ -526,8 +551,8 @@ html:lang(zh) .say h1 { font-size: clamp(36px, 4.6vw, 66px); line-height: 1.2; }
 <div class="wrap">
   <header class="top">
     <a class="brand" href="./">
-      <span class="mark" aria-hidden="true"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><linearGradient id="rim-48" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.12"/><stop offset="1" stop-color="#fff" stop-opacity="0.26"/></linearGradient><clipPath id="tile-48"><rect width="256" height="256" rx="56"/></clipPath></defs><rect width="256" height="256" rx="56" fill="#14143F"/><g clip-path="url(#tile-48)"><path d="M0 96L64 96L64 160L176 160L176 208L0 208Z" fill="#9999FF"/><path d="M80 96L256 96L256 208L192 208L192 144L80 144Z" fill="#C2C2FF"/></g><path d="M96 32H160V64L136 88V224H120V88L96 64Z" fill="#FF7A1A"/><rect width="256" height="256" rx="56" fill="none" stroke="url(#rim-48)" stroke-width="2"
-        vector-effect="non-scaling-stroke" clip-path="url(#tile-48)"/></svg></span>
+      <span class="mark" aria-hidden="true"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><linearGradient id="rim-46" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.12"/><stop offset="1" stop-color="#fff" stop-opacity="0.26"/></linearGradient><clipPath id="tile-46"><rect width="256" height="256" rx="56"/></clipPath></defs><rect width="256" height="256" rx="56" fill="#14143F"/><g clip-path="url(#tile-46)"><path d="M0 96L64 96L64 160L176 160L176 208L0 208Z" fill="#9999FF"/><path d="M80 96L256 96L256 208L192 208L192 144L80 144Z" fill="#C2C2FF"/></g><path d="M96 32H160V64L136 88V224H120V88L96 64Z" fill="#FF7A1A"/><rect width="256" height="256" rx="56" fill="none" stroke="url(#rim-46)" stroke-width="2"
+        vector-effect="non-scaling-stroke" clip-path="url(#tile-46)"/></svg></span>
       <span class="name">Video Agent Bridge</span>
     </a>
     <nav class="links" aria-label="页面导航">
@@ -654,8 +679,8 @@ html:lang(zh) .say h1 { font-size: clamp(36px, 4.6vw, 66px); line-height: 1.2; }
 </script>
 
     <section class="wish" id="wish">
-      <p><span class="nw">圣诞老人，</span><span class="nw">别的我都不要，</span><span class="nw">就给我一万颗星吧。</span></p>
-      <p><a class="btn gh-star" href="https://github.com/ZeusSheen/video-agent-bridge" target="_blank" rel="noopener"><span class="ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path stroke-dasharray="32" d="M12 4c1.67 0 2.61 0.4 3 0.5c0.53 -0.43 1.94 -1.5 3.5 -1.5c0.34 1 0.29 2.22 0 3c0.75 1 1 2 1 3.5c0 2.19 -0.48 3.58 -1.5 4.5c-1.02 0.92 -2.11 1.37 -3.5 1.5c0.65 0.54 0.5 1.87 0.5 2.5c0 0.73 0 3 0 3M12 4c-1.67 0 -2.61 0.4 -3 0.5c-0.53 -0.43 -1.94 -1.5 -3.5 -1.5c-0.34 1 -0.29 2.22 0 3c-0.75 1 -1 2 -1 3.5c0 2.19 0.48 3.58 1.5 4.5c1.02 0.92 2.11 1.37 3.5 1.5c-0.65 0.54 -0.5 1.87 -0.5 2.5c0 0.73 0 3 0 3"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.6s" values="32;0"/></path><path stroke-dasharray="10" stroke-dashoffset="10" d="M9 19c-1.41 0 -2.84 -0.56 -3.69 -1.19c-0.84 -0.63 -1.09 -1.66 -2.31 -2.31"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.7s" dur="0.2s" to="0"/></path></g></svg></span>去 GitHub 点个星</a></p>
+      <p><span class="nw"><span class="xmas"><u aria-hidden="true"><em><s data-w="圣诞老人"></s></em></u><b>圣诞老人</b><i aria-hidden="true"><s data-w="圣诞老人"></s></i></span>，</span><span class="nw">别的我都不要，</span><span class="nw">就给我一万颗星吧。</span></p>
+      <p><a class="btn fir gh-star" href="https://github.com/ZeusSheen/video-agent-bridge" target="_blank" rel="noopener"><svg class="tip" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.95 6.3 6.9.85-5.1 4.72 1.36 6.83L12 17.3l-6.11 3.4 1.36-6.83-5.1-4.72 6.9-.85z"/></svg>去 GitHub 点个星</a></p>
     </section>
 
     <section id="what" aria-labelledby="what-h">
@@ -943,7 +968,11 @@ html:lang(zh) .say h1 { font-size: clamp(36px, 4.6vw, 66px); line-height: 1.2; }
    stars wait and are still falling when the visitor comes back). Each star is aimed at a point of its own, so they
    fill the window evenly; then it tumbles down and out. None of it with reduced motion. */
 (function () {
-  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var still = document.getElementById('wish');   /* everything lit, nothing moving */
+    if (still) { still.querySelector('.xmas').style.setProperty('--on', 1); still.classList.add('lit', 'still'); }
+    return;
+  }
   var COLOURS = ['#1f9d55', '#1f9d55', '#0f6b3a', '#5cc98a', '#e0263c', '#e0263c', '#ffc933', '#ffc933', '#fff4d6'];
   var sky = null, pen = null, stars = [], last = 0, running = false;
   function rand(min, max) { return min + Math.random() * (max - min); }
@@ -1000,11 +1029,25 @@ html:lang(zh) .say h1 { font-size: clamp(36px, 4.6vw, 66px); line-height: 1.2; }
     else { running = false; sky.remove(); sky = null; }
   }
   document.querySelectorAll('.gh-star').forEach(function (b) { b.addEventListener('click', spray); });
-  var wish = document.getElementById('wish');
+  /* The word follows the scroll; when its last letter is lit the button's lights come on and the stars fly, once. */
+  var wish = document.getElementById('wish'), word = wish && wish.querySelector('.xmas'), button = wish && wish.querySelector('.btn');
+  var on = 0, aim = 0, glint = 0, shine = 0, busy = false, done = false;
+  function step() {
+    on += (aim - on) * 0.16;
+    if (Math.abs(aim - on) < 0.002) on = aim;
+    glint += (shine - glint) * 0.12;
+    if (Math.abs(shine - glint) < 0.001) glint = shine;
+    word.style.setProperty('--on', on.toFixed(4));
+    button.style.setProperty('--glint', glint.toFixed(4));
+    if (on > 0.985 && !done) { done = true; wish.classList.add('lit'); spray(); }
+    if (on !== aim || glint !== shine) requestAnimationFrame(step); else busy = false;
+  }
   function look() {
-    if (!wish || scrollY < 40 || document.documentElement.classList.contains('story-open')) return;
-    var box = wish.getBoundingClientRect();
-    if (box.top < innerHeight * 0.72 && box.bottom > innerHeight * 0.2) { removeEventListener('scroll', look); spray(); }
+    if (!word || document.documentElement.classList.contains('story-open')) return;
+    var top = word.getBoundingClientRect().top / innerHeight;
+    aim = scrollY < 40 ? 0 : Math.max(0, Math.min(1, (0.86 - top) / 0.36));
+    shine = Math.max(0, Math.min(1, 1.02 - button.getBoundingClientRect().top / innerHeight));
+    if (!busy && (aim !== on || shine !== glint)) { busy = true; requestAnimationFrame(step); }
   }
   addEventListener('scroll', look, { passive: true });
 })();
