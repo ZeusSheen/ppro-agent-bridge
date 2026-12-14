@@ -1,0 +1,23 @@
+name: 跟我说一声
+description: 你在用吗？三个小问题，想填哪个填哪个。
+title: "反馈："
+body:
+  - type: markdown
+    attributes:
+      value: |
+        谢谢你来留言。想填哪个填哪个，写一句也行。
+
+        **这一页是公开的。**请不要写客户名字、文件名，或者任何私人信息。
+  - type: textarea
+    id: use
+    attributes:
+      label: 你用它剪什么？
+      placeholder: 采访、婚礼、YouTube 视频，或者只是试试……
+  - type: textarea
+    id: good
+    attributes:
+      label: 哪里好用？
+  - type: textarea
+    id: stuck
+    attributes:
+      label: 哪里卡住了，或者还缺什么？

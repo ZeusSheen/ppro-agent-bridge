@@ -1,0 +1,23 @@
+name: Tell me how it goes
+description: Are you using it? Three short questions. Fill in what you like.
+title: "Feedback: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for writing. Answer as much or as little as you like, one line is fine.
+
+        **This page is public.** Please leave out client names, file names and anything private.
+  - type: textarea
+    id: use
+    attributes:
+      label: What do you edit with it?
+      placeholder: Interviews, weddings, YouTube videos, just trying it out...
+  - type: textarea
+    id: good
+    attributes:
+      label: What works well?
+  - type: textarea
+    id: stuck
+    attributes:
+      label: Where did you get stuck, or what is missing?
