@@ -1,0 +1,33 @@
+/* The flow (flow.js): one cloud of points that walks the pipeline, Premiere to After Effects and back.
+   Full-bleed inside .wrap; the canvas sticks while the section scrolls past. */
+#flow { position: relative; height: 720vh; width: 100vw; margin-left: calc(50% - 50vw); margin-top: 40px; }
+#flow .stage { position: sticky; top: 0; height: 100vh; overflow: hidden; border-top: 1px solid var(--hairline); }
+#flow canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#flow .steps { position: absolute; left: max(16px, calc(50vw - 560px)); bottom: 12vh; width: min(360px, calc(100% - 32px)); }
+#flow .step { position: absolute; left: 0; bottom: 0; width: 100%; opacity: 0; will-change: opacity, transform; }
+#flow .step .n { display: block; font-family: var(--mono); font-size: 14px; color: var(--muted); letter-spacing: .04em; margin-bottom: 14px; }
+#flow .step h3 { margin: 0 0 12px; font-size: clamp(28px, 3.2vw, 42px); line-height: 1.12; font-weight: 600; letter-spacing: -0.01em; }
+#flow .step p { margin: 0; color: #d4d4d4; font-size: 18px; line-height: 1.55; }
+#flow .bar { position: absolute; left: max(16px, calc(50vw - 560px)); top: 9vh; display: flex; gap: 6px; }
+#flow .bar i { width: 22px; height: 2px; background: rgba(255,255,255,.18); }
+#flow .bar i b { display: block; height: 100%; width: 0; background: #fff; }
+html:lang(zh-Hans) #flow .step h3 { font-size: clamp(28px, 3vw, 40px); line-height: 1.3; letter-spacing: 0; }
+
+@media (max-width: 760px) {
+  #flow .steps { top: 13vh; bottom: auto; }
+  #flow .step { top: 0; bottom: auto; }
+  #flow .step h3 { font-size: 28px; }
+  #flow .step p { font-size: 17px; }
+  #flow .bar { top: 7vh; }
+}
+
+/* reduced motion, or no WebGL: the finished picture and the three steps as a plain list */
+#flow.still { height: auto; }
+#flow.still .stage { position: relative; height: auto; overflow: visible; padding: 9vh 0 6vh; }
+#flow.still canvas { position: relative; height: 70vh; }
+#flow.still .steps { position: static; width: min(1120px, calc(100% - 32px)); margin: 0 auto; display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 32px 28px; }
+@media (max-width: 760px) { #flow.still .steps { grid-template-columns: 1fr; } }
+#flow.still .step { position: static; opacity: 1; }
+#flow.still .bar { display: none; }
+#flow.nogl canvas { display: none; }

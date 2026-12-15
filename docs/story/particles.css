@@ -1,0 +1,7 @@
+/* particles.css: the points draw the story; the ink drawing and the year's own type step aside.
+   The engine's labels and leader lines stay, over the points. */
+.story .sheet > .pcanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.story.live.particles .stamp, .story.live.particles .scene, .story.live.particles .quote, .story.live.particles .end { position: relative; z-index: 1; }
+.story.live.particles .stamp .year { color: transparent; }
+.story.live.particles .engine-svg path:not(.engine-leader), .story.live.particles .engine-svg .paper-fill,
+.story.live.particles .engine-svg .engine-hand { visibility: hidden; }

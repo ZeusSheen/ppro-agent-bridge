@@ -546,6 +546,8 @@ html:lang(zh) .story .kicker, html:lang(zh) .story .quote footer, html:lang(zh) 
 html:lang(zh) .say h1 { font-size: clamp(36px, 4.6vw, 66px); line-height: 1.2; }
 </style>
 <link rel="stylesheet" href="../story/story.css">
+<link rel="stylesheet" href="../story/particles.css">
+<link rel="stylesheet" href="../flow/flow.css">
 </head>
 <body>
 <div class="wrap">
@@ -677,6 +679,10 @@ html:lang(zh) .say h1 { font-size: clamp(36px, 4.6vw, 66px); line-height: 1.2; }
   });
 })();
 </script>
+
+    <!-- The flow (flow/flow.js): one cloud of points walks the pipeline, Premiere to After Effects and back, one
+         shape per step. Reduced motion or no WebGL: the icon and the seven steps as a plain list. -->
+    <section id="flow" aria-label="怎么工作：从 Premiere 到 After Effects 再回来"><div class="stage"><canvas aria-hidden="true"></canvas><div class="bar" aria-hidden="true"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div><div class="steps"><div class="step"><span class="n">01 / 07</span><h3>在 Premiere 里剪。</h3><p>按说话内容剪：去掉重来的、收紧停顿、放好空镜和图形、调好音量，再回听每一刀。</p></div><div class="step"><span class="n">02 / 07</span><h3>在 After Effects 里做动画。</h3><p>文字、形状、遮罩、摄像机、空对象绑定和预合成，都是还能再改的活图层。</p></div><div class="step"><span class="n">03 / 07</span><h3>什么参数都能打关键帧。</h3><p>位置、缩放、旋转、不透明度，还有每个效果的参数，带缓入缓出，也能用表达式驱动。两边软件都行。</p></div><div class="step"><span class="n">04 / 07</span><h3>效果、转场、调色。</h3><p>加效果、调参数、打关键帧、删效果；在剪辑点加转场；套用你自己的预设；用 Lumetri 调色。</p></div><div class="step"><span class="n">05 / 07</span><h3>回到 Premiere。</h3><p>After Effects 渲染出这个镜头，Premiere 导入并替换上去，原片段的效果和关键帧都保留。</p></div><div class="step"><span class="n">06 / 07</span><h3>导出交付。</h3><p>用你的导出预设渲染，或者导出 AAF、XML 交给下一个人，导出后还会检查文件。</p></div><div class="step"><span class="n">07 / 07</span><h3>一整条流程，自动化。</h3><p>从 Premiere 到 After Effects 再回来，就在你开着的工程里。每一步都能撤销，最后拍板的是你。</p></div></div></div></section>
 
     <section class="wish" id="wish">
       <p><span class="nw"><span class="xmas"><u aria-hidden="true"><em><s data-w="圣诞老人"></s></em></u><b>圣诞老人</b><i aria-hidden="true"><s data-w="圣诞老人"></s></i></span>，</span><span class="nw">别的我都不要，</span><span class="nw">就给我一万颗星吧。</span></p>
@@ -1435,8 +1441,9 @@ if (document.documentElement.lang === 'en') document.fonts.ready.then(() => { if
 <script src="../vendor/gsap/gsap.min.js"></script>
 <script src="../vendor/gsap/ScrollTrigger.min.js"></script>
 <script src="../story/engine.js"></script>
-<script src="../story/clouds.js"></script>
 <script src="../story/overlay.js"></script>
 <script src="../story/story.js"></script>
+<script src="../story/particles.js"></script>
+<script src="../flow/flow.js"></script>
 </body>
 </html>
